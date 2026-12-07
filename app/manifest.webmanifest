@@ -1,0 +1,11 @@
+{
+  "name": "FortDex",
+  "short_name": "FortDex",
+  "description": "Tous les esprits de Fortnite, saison par saison.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070b1a",
+  "theme_color": "#070b1a",
+  "lang": "fr",
+  "icons": [{ "src": "img/brand/app-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}

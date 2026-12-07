@@ -1,0 +1,12 @@
+{
+  "appId": "com.primesyntax.fortdex",
+  "appName": "FortDex",
+  "webDir": "app",
+  "android": {
+    "backgroundColor": "#070b1a",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#070b1a" }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "name": "fortdex",
+  "productName": "FortDex",
+  "version": "1.0.0",
+  "description": "FortDex — tous les esprits de Fortnite, saison par saison. Explore. Découvre. Collectionne.",
+  "author": "PrimeSyntaxTiktok",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.js",
+  "homepage": "https://github.com/PrimeSyntaxTiktok/FORTDEX",
+  "repository": { "type": "git", "url": "https://github.com/PrimeSyntaxTiktok/FORTDEX.git" },
+  "scripts": {
+    "version:sync": "node scripts/sync-version.js",
+    "data": "python scripts/build_data.py",
+    "start": "npm run version:sync && electron .",
+    "dist:win": "npm run version:sync && electron-builder --win nsis --publish never",
+    "android:sync": "npm run version:sync && npx cap sync android",
+    "serve": "npx --yes http-server app -p 5173 -c-1"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/app": "6.0.2",
+    "@capacitor/cli": "6.2.0",
+    "@capacitor/core": "6.2.0",
+    "electron": "39.8.10",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.primesyntax.fortdex",
+    "productName": "FortDex",
+    "copyright": "FortDex — application de fan non officielle",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": [
+      "electron/**/*",
+      "app/**/*",
+      "package.json",
+      "!app/**/*.map"
+    ],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "artifactName": "FortDex-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "FortDex",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "language": "1036"
+    },
+    "publish": [{ "provider": "github", "owner": "PrimeSyntaxTiktok", "repo": "FORTDEX", "releaseType": "release" }]
+  }
+}

@@ -1,0 +1,4331 @@
+{
+ "IS1": {
+  "ID": [
+   {
+    "name": "Nox",
+    "file": "Nox - Item - Fortnite.png",
+    "id": "ESD_NoxSprite"
+   },
+   {
+    "name": "Specks",
+    "file": "Specks - Item - Fortnite.png",
+    "id": "ESD_BookwyrmSprite"
+   },
+   {
+    "name": "Stitchup",
+    "file": "Stitchup - Item - Fortnite.png",
+    "id": "ESD_TriageSprite"
+   },
+   {
+    "name": "Fixem",
+    "file": "Fixem - Item - Fortnite.png",
+    "id": "ESD_MotorheadSprite"
+   },
+   {
+    "name": "Burdie",
+    "file": "Burdie - Item - Fortnite.png",
+    "id": "ESD_BurdeeSprite"
+   },
+   {
+    "name": "Durrry",
+    "file": "Durrry - Item - Fortnite.png",
+    "id": "ESD_ForageableSprite"
+   },
+   {
+    "name": "Maddival",
+    "file": "Maddival - Item - Fortnite.png",
+    "id": "ESD_KnightSprite"
+   },
+   {
+    "name": "Cammo",
+    "file": "Cammo - Item - Fortnite.png",
+    "id": "ESD_CommandoSprite"
+   },
+   {
+    "name": "Dirk",
+    "file": "Dirk - Item - Fortnite.png",
+    "id": "ESD_AssassinSprite"
+   },
+   {
+    "name": "Fin",
+    "file": "Fin - Item - Fortnite.png",
+    "id": "ESD_InfinitySprite"
+   }
+  ],
+  "Base": [
+   {
+    "name": "Nox",
+    "file": "Nox - Item - Fortnite.png",
+    "id": "ESD_NoxSprite_Variant_A"
+   },
+   {
+    "name": "Specks",
+    "file": "Specks - Item - Fortnite.png",
+    "id": "ESD_BookwyrmSprite_Variant_A"
+   },
+   {
+    "name": "Stitchup",
+    "file": "Stitchup - Item - Fortnite.png",
+    "id": "ESD_TriageSprite_Variant_A"
+   },
+   {
+    "name": "Fixem",
+    "file": "Fixem - Item - Fortnite.png",
+    "id": "ESD_MotorheadSprite_Variant_A"
+   },
+   {
+    "name": "Burdie",
+    "file": "Burdie - Item - Fortnite.png",
+    "id": "ESD_BurdeeSprite_Variant_A"
+   },
+   {
+    "name": "Durrry",
+    "file": "Durrry - Item - Fortnite.png",
+    "id": "ESD_ForageableSprite_Variant_A"
+   },
+   {
+    "name": "Maddival",
+    "file": "Maddival - Item - Fortnite.png",
+    "id": "ESD_KnightSprite_Variant_A"
+   },
+   {
+    "name": "Cammo",
+    "file": "Cammo - Item - Fortnite.png",
+    "id": "ESD_CommandoSprite_Variant_A"
+   },
+   {
+    "name": "Dirk",
+    "file": "Dirk - Item - Fortnite.png",
+    "id": "ESD_AssassinSprite_Variant_A"
+   },
+   {
+    "name": "Fin",
+    "file": "Fin - Item - Fortnite.png",
+    "id": "ESD_InfinitySprite_Variant_A"
+   }
+  ],
+  "Infinite": [
+   {
+    "name": "Nox",
+    "file": "Infinite Nox - Item - Fortnite.png",
+    "id": "ESD_NoxSprite_Variant_I"
+   },
+   {
+    "name": "Specks",
+    "file": "Infinite Specks - Item - Fortnite.png",
+    "id": "ESD_BookwyrmSprite_Variant_I"
+   },
+   {
+    "name": "Stitchup",
+    "file": "Infinite Stitchup - Item - Fortnite.png",
+    "id": "ESD_TriageSprite_Variant_I"
+   },
+   {
+    "name": "Fixem",
+    "file": "Infinite Fixem - Item - Fortnite.png",
+    "id": "ESD_MotorheadSprite_Variant_I"
+   },
+   {
+    "name": "Burdie",
+    "file": "Infinite Burdee - Item - Fortnite.png",
+    "id": "ESD_BurdeeSprite_Variant_I"
+   },
+   {
+    "name": "Durrry",
+    "file": "Infinite Durrry - Item - Fortnite.png",
+    "id": "ESD_ForageableSprite_Variant_I"
+   },
+   {
+    "name": "Maddival",
+    "file": "Infinite Maddival - Item - Fortnite.png",
+    "id": "ESD_KnightSprite_Variant_I"
+   },
+   {
+    "name": "Cammo",
+    "file": "Infinite Cammo - Item - Fortnite.png",
+    "id": "ESD_CommandoSprite_Variant_I"
+   },
+   {
+    "name": "Dirk",
+    "file": "Infinite Dirk - Item - Fortnite.png",
+    "id": "ESD_AssassinSprite_Variant_I"
+   },
+   {
+    "name": "Fin",
+    "file": "Infinite Fin - Item - Fortnite.png",
+    "id": "ESD_InfinitySprite_Variant_I"
+   }
+  ],
+  "Out of Time": [
+   {
+    "name": "Nox",
+    "file": "Nox (Out of Time) - Item - Fortnite.png",
+    "id": "ESD_NoxSprite_Variant_Special"
+   }
+  ]
+ },
+ "C7MS": {
+  "ID": [
+   {
+    "name": "Halfpeel'd",
+    "file": "Halfpeel'd - Item - Fortnite.png",
+    "id": "ESD_PeelyBoneSprite"
+   },
+   {
+    "name": "Re-Pete",
+    "file": "Re-Pete - Item - Fortnite.png",
+    "id": "ESD_ParrotSprite"
+   },
+   {
+    "name": "Barry O'Fish",
+    "file": "Barry O'Fish - Item - Fortnite.png",
+    "id": "ESD_BarrelOfFishSprite"
+   },
+   {
+    "name": "Wayfinder",
+    "file": "Wayfinder - Item - Fortnite.png",
+    "id": "ESD_CompassSprite"
+   },
+   {
+    "name": "Chester",
+    "file": "Chester - Item - Fortnite.png",
+    "id": "ESD_TreasureChestSprite"
+   },
+   {
+    "name": "Exmarks",
+    "file": "Exmarks - Item - Fortnite.png",
+    "id": "ESD_TreasureMapSprite"
+   },
+   {
+    "name": "Kelper",
+    "file": "Kelper - Item - Fortnite.png",
+    "id": "ESD_UnbotheredFishSprite"
+   },
+   {
+    "name": "Lil' Squibbly",
+    "file": "Lil' Squibbly - Item - Fortnite.png",
+    "id": "ESD_SquibblySprite"
+   },
+   {
+    "name": "Lil' Flacko",
+    "file": "Lil' Flacko - Item - Fortnite.png",
+    "id": "ESD_PlaymakerBrewerySprite"
+   },
+   {
+    "name": "Transponder Snail",
+    "file": "Transponder Snail - Item - Fortnite.png",
+    "id": "ESD_FeedJetSprite"
+   },
+   {
+    "name": "Sweet Dreams",
+    "file": "Sweet Dreams - Item - Fortnite.png",
+    "id": "ESD_StarLightSprite"
+   },
+   {
+    "name": "Plundarrgh",
+    "file": "Plundarrgh - Item - Fortnite.png",
+    "id": "ESD_CoinPileSprite"
+   },
+   {
+    "name": "Lil' Uzi Vert Jr.",
+    "file": "Lil' Uzi Vert Jr. - Item - Fortnite.png",
+    "id": "ESD_RookGeckoSprite"
+   },
+   {
+    "name": "Squiplash",
+    "file": "Squiplash - Item - Fortnite.png",
+    "id": "ESD_PirateCalamariSprite"
+   },
+   {
+    "name": "Mini Miku",
+    "file": "Mini Miku - Item - Fortnite.png",
+    "id": "ESD_DaffodilChurnSprite"
+   },
+   {
+    "name": "Zee",
+    "file": "Zee - Item - Fortnite.png",
+    "id": "ESD_YortMeleeSprite"
+   },
+   {
+    "name": "Sir Oscar the Second",
+    "file": "Sir Oscar the Second - Item - Fortnite.png",
+    "id": "ESD_WhiteTigerSprite"
+   },
+   {
+    "name": "Halfpeel'd",
+    "file": "Halfpeel'd - Item - Fortnite.png",
+    "id": "ESD_PeelyBoneSprite"
+   },
+   {
+    "name": "Re-Pete",
+    "file": "Re-Pete - Item - Fortnite.png",
+    "id": "ESD_ParrotSprite"
+   },
+   {
+    "name": "Barry O'Fish",
+    "file": "Barry O'Fish - Item - Fortnite.png",
+    "id": "ESD_BarrelOfFishSprite"
+   },
+   {
+    "name": "Wayfinder",
+    "file": "Wayfinder - Item - Fortnite.png",
+    "id": "ESD_CompassSprite"
+   },
+   {
+    "name": "Chester",
+    "file": "Chester - Item - Fortnite.png",
+    "id": "ESD_TreasureChestSprite"
+   },
+   {
+    "name": "Exmarks",
+    "file": "Exmarks - Item - Fortnite.png",
+    "id": "ESD_TreasureMapSprite"
+   },
+   {
+    "name": "Kelper",
+    "file": "Kelper - Item - Fortnite.png",
+    "id": "ESD_UnbotheredFishSprite"
+   },
+   {
+    "name": "Lil' Squibbly",
+    "file": "Lil' Squibbly - Item - Fortnite.png",
+    "id": "ESD_SquibblySprite"
+   },
+   {
+    "name": "Lil' Flacko",
+    "file": "Lil' Flacko - Item - Fortnite.png",
+    "id": "ESD_PlaymakerBrewerySprite"
+   },
+   {
+    "name": "Transponder Snail",
+    "file": "Transponder Snail - Item - Fortnite.png",
+    "id": "ESD_FeedJetSprite"
+   },
+   {
+    "name": "Sweet Dreams",
+    "file": "Sweet Dreams - Item - Fortnite.png",
+    "id": "ESD_StarLightSprite"
+   },
+   {
+    "name": "Plundarrgh",
+    "file": "Plundarrgh - Item - Fortnite.png",
+    "id": "ESD_CoinPileSprite"
+   },
+   {
+    "name": "Lil' Uzi Vert Jr.",
+    "file": "Lil' Uzi Vert Jr. - Item - Fortnite.png",
+    "id": "ESD_RookGeckoSprite"
+   },
+   {
+    "name": "Squiplash",
+    "file": "Squiplash - Item - Fortnite.png",
+    "id": "ESD_PirateCalamariSprite"
+   },
+   {
+    "name": "Mini Miku",
+    "file": "Mini Miku - Item - Fortnite.png",
+    "id": "ESD_DaffodilChurnSprite"
+   },
+   {
+    "name": "Zee",
+    "file": "Zee - Item - Fortnite.png",
+    "id": "ESD_YortMeleeSprite"
+   },
+   {
+    "name": "Sir Oscar the Second",
+    "file": "Sir Oscar the Second - Item - Fortnite.png",
+    "id": "ESD_WhiteTigerSprite"
+   }
+  ],
+  "Base": [
+   {
+    "name": "Halfpeel'd",
+    "file": "Halfpeel'd - Item - Fortnite.png",
+    "id": "ESD_PeelyBoneSprite_Variant_A"
+   },
+   {
+    "name": "Re-Pete",
+    "file": "Re-Pete - Item - Fortnite.png",
+    "id": "ESD_ParrotSprite_Variant_A"
+   },
+   {
+    "name": "Barry O'Fish",
+    "file": "Barry O'Fish - Item - Fortnite.png",
+    "id": "ESD_BarrelOfFishSprite_Variant_A"
+   },
+   {
+    "name": "Wayfinder",
+    "file": "Wayfinder - Item - Fortnite.png",
+    "id": "ESD_CompassSprite_Variant_A"
+   },
+   {
+    "name": "Chester",
+    "file": "Chester - Item - Fortnite.png",
+    "id": "ESD_TreasureChestSprite_Variant_A"
+   },
+   {
+    "name": "Exmarks",
+    "file": "Exmarks - Item - Fortnite.png",
+    "id": "ESD_TreasureMapSprite_Variant_A"
+   },
+   {
+    "name": "Kelper",
+    "file": "Kelper - Item - Fortnite.png",
+    "id": "ESD_UnbotheredFishSprite_Variant_A"
+   },
+   {
+    "name": "Lil' Squibbly",
+    "file": "Lil' Squibbly - Item - Fortnite.png",
+    "id": "ESD_SquibblySprite_Variant_A"
+   },
+   {
+    "name": "Lil' Flacko",
+    "file": "Lil' Flacko - Item - Fortnite.png",
+    "id": "ESD_PlaymakerBrewerySprite_Variant_A"
+   },
+   {
+    "name": "Transponder Snail",
+    "file": "Transponder Snail - Item - Fortnite.png",
+    "id": "ESD_FeedJetSprite_Variant_A"
+   },
+   {
+    "name": "Sweet Dreams",
+    "file": "Sweet Dreams - Item - Fortnite.png",
+    "id": "ESD_StarLightSprite_Variant_A"
+   },
+   {
+    "name": "Plundarrgh",
+    "file": "Plundarrgh - Item - Fortnite.png",
+    "id": "ESD_CoinPileSprite_Variant_A"
+   },
+   {
+    "name": "Lil' Uzi Vert Jr.",
+    "file": "Lil' Uzi Vert Jr. - Item - Fortnite.png",
+    "id": "ESD_RookGeckoSprite_Variant_A"
+   },
+   {
+    "name": "Squiplash",
+    "file": "Squiplash - Item - Fortnite.png",
+    "id": "ESD_PirateCalamariSprite_Variant_A"
+   },
+   {
+    "name": "Mini Miku",
+    "file": "Mini Miku - Item - Fortnite.png",
+    "id": "ESD_DaffodilChurnSprite_Variant_A"
+   },
+   {
+    "name": "Zee",
+    "file": "Zee - Item - Fortnite.png",
+    "id": "ESD_YortMeleeSprite_Variant_A"
+   },
+   {
+    "name": "Sir Oscar the Second",
+    "file": "Sir Oscar the Second - Item - Fortnite.png",
+    "id": "ESD_WhiteTigerSprite_Variant_A"
+   },
+   {
+    "name": "Halfpeel'd",
+    "file": "Halfpeel'd - Item - Fortnite.png",
+    "id": "ESD_PeelyBoneSprite_Variant_A"
+   },
+   {
+    "name": "Re-Pete",
+    "file": "Re-Pete - Item - Fortnite.png",
+    "id": "ESD_ParrotSprite_Variant_A"
+   },
+   {
+    "name": "Barry O'Fish",
+    "file": "Barry O'Fish - Item - Fortnite.png",
+    "id": "ESD_BarrelOfFishSprite_Variant_A"
+   },
+   {
+    "name": "Wayfinder",
+    "file": "Wayfinder - Item - Fortnite.png",
+    "id": "ESD_CompassSprite_Variant_A"
+   },
+   {
+    "name": "Chester",
+    "file": "Chester - Item - Fortnite.png",
+    "id": "ESD_TreasureChestSprite_Variant_A"
+   },
+   {
+    "name": "Exmarks",
+    "file": "Exmarks - Item - Fortnite.png",
+    "id": "ESD_TreasureMapSprite_Variant_A"
+   },
+   {
+    "name": "Kelper",
+    "file": "Kelper - Item - Fortnite.png",
+    "id": "ESD_UnbotheredFishSprite_Variant_A"
+   },
+   {
+    "name": "Lil' Squibbly",
+    "file": "Lil' Squibbly - Item - Fortnite.png",
+    "id": "ESD_SquibblySprite_Variant_A"
+   },
+   {
+    "name": "Lil' Flacko",
+    "file": "Lil' Flacko - Item - Fortnite.png",
+    "id": "ESD_PlaymakerBrewerySprite_Variant_A"
+   },
+   {
+    "name": "Transponder Snail",
+    "file": "Transponder Snail - Item - Fortnite.png",
+    "id": "ESD_FeedJetSprite_Variant_A"
+   },
+   {
+    "name": "Sweet Dreams",
+    "file": "Sweet Dreams - Item - Fortnite.png",
+    "id": "ESD_StarLightSprite_Variant_A"
+   },
+   {
+    "name": "Plundarrgh",
+    "file": "Plundarrgh - Item - Fortnite.png",
+    "id": "ESD_CoinPileSprite_Variant_A"
+   },
+   {
+    "name": "Lil' Uzi Vert Jr.",
+    "file": "Lil' Uzi Vert Jr. - Item - Fortnite.png",
+    "id": "ESD_RookGeckoSprite_Variant_A"
+   },
+   {
+    "name": "Squiplash",
+    "file": "Squiplash - Item - Fortnite.png",
+    "id": "ESD_PirateCalamariSprite_Variant_A"
+   },
+   {
+    "name": "Mini Miku",
+    "file": "Mini Miku - Item - Fortnite.png",
+    "id": "ESD_DaffodilChurnSprite_Variant_A"
+   },
+   {
+    "name": "Zee",
+    "file": "Zee - Item - Fortnite.png",
+    "id": "ESD_YortMeleeSprite_Variant_A"
+   },
+   {
+    "name": "Sir Oscar the Second",
+    "file": "Sir Oscar the Second - Item - Fortnite.png",
+    "id": "ESD_WhiteTigerSprite_Variant_A"
+   }
+  ],
+  "Fortune": [
+   {
+    "name": "Halfpeel'd",
+    "file": "Fortune Halfpeel'd - Item - Fortnite.png",
+    "id": "ESD_PeelyBoneSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Re-Pete",
+    "file": "Fortune Re-Pete - Item - Fortnite.png",
+    "id": "ESD_ParrotSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Barry O'Fish",
+    "file": "Fortune Barry O'Fish - Item - Fortnite.png",
+    "id": "ESD_BarrelOfFishSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Wayfinder",
+    "file": "Fortune Wayfinder - Item - Fortnite.png",
+    "id": "ESD_CompassSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Chester",
+    "file": "Fortune Chester - Item - Fortnite.png",
+    "id": "ESD_TreasureChestSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Exmarks",
+    "file": "Fortune Exmarks - Item - Fortnite.png",
+    "id": "ESD_TreasureMapSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Kelper",
+    "file": "Fortune Kelper - Item - Fortnite.png",
+    "id": "ESD_UnbotheredFishSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Lil' Squibbly",
+    "file": "Fortune Lil' Squibbly - Item - Fortnite.png",
+    "id": "ESD_SquibblySprite_Variant_Jeweled"
+   },
+   {
+    "name": "Lil' Flacko",
+    "file": "Fortune Lil' Flacko - Item - Fortnite.png",
+    "id": "ESD_PlaymakerBrewerySprite_Variant_Jeweled"
+   },
+   {
+    "name": "Plundarrgh",
+    "file": "Fortune Plundarrgh - Item - Fortnite.png",
+    "id": "ESD_CoinPileSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Lil' Uzi Vert Jr.",
+    "file": "Fortune Lil' Uzi Vert Jr. - Item - Fortnite.png",
+    "id": "ESD_RookGeckoSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Squiplash",
+    "file": "Fortune Squiplash - Item - Fortnite.png",
+    "id": "ESD_PirateCalamariSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Mini Miku",
+    "file": "Fortune Mini Miku - Item - Fortnite.png",
+    "id": "ESD_DaffodilChurnSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Sir Oscar the Second",
+    "file": "Fortune Sir Oscar the Second - Item - Fortnite.png",
+    "id": "ESD_WhiteTigerSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Halfpeel'd",
+    "file": "Fortune Halfpeel'd - Item - Fortnite.png",
+    "id": "ESD_PeelyBoneSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Re-Pete",
+    "file": "Fortune Re-Pete - Item - Fortnite.png",
+    "id": "ESD_ParrotSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Barry O'Fish",
+    "file": "Fortune Barry O'Fish - Item - Fortnite.png",
+    "id": "ESD_BarrelOfFishSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Wayfinder",
+    "file": "Fortune Wayfinder - Item - Fortnite.png",
+    "id": "ESD_CompassSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Chester",
+    "file": "Fortune Chester - Item - Fortnite.png",
+    "id": "ESD_TreasureChestSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Exmarks",
+    "file": "Fortune Exmarks - Item - Fortnite.png",
+    "id": "ESD_TreasureMapSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Kelper",
+    "file": "Fortune Kelper - Item - Fortnite.png",
+    "id": "ESD_UnbotheredFishSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Lil' Squibbly",
+    "file": "Fortune Lil' Squibbly - Item - Fortnite.png",
+    "id": "ESD_SquibblySprite_Variant_Jeweled"
+   },
+   {
+    "name": "Lil' Flacko",
+    "file": "Fortune Lil' Flacko - Item - Fortnite.png",
+    "id": "ESD_PlaymakerBrewerySprite_Variant_Jeweled"
+   },
+   {
+    "name": "Plundarrgh",
+    "file": "Fortune Plundarrgh - Item - Fortnite.png",
+    "id": "ESD_CoinPileSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Lil' Uzi Vert Jr.",
+    "file": "Fortune Lil' Uzi Vert Jr. - Item - Fortnite.png",
+    "id": "ESD_RookGeckoSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Squiplash",
+    "file": "Fortune Squiplash - Item - Fortnite.png",
+    "id": "ESD_PirateCalamariSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Mini Miku",
+    "file": "Fortune Mini Miku - Item - Fortnite.png",
+    "id": "ESD_DaffodilChurnSprite_Variant_Jeweled"
+   },
+   {
+    "name": "Sir Oscar the Second",
+    "file": "Fortune Sir Oscar the Second - Item - Fortnite.png",
+    "id": "ESD_WhiteTigerSprite_Variant_Jeweled"
+   }
+  ],
+  "Cursed": [
+   {
+    "name": "Halfpeel'd",
+    "file": "Cursed Halfpeel'd - Item - Fortnite.png",
+    "id": "ESD_PeelyBoneSprite_Variant_Cursed"
+   },
+   {
+    "name": "Re-Pete",
+    "file": "Cursed Re-Pete - Item - Fortnite.png",
+    "id": "ESD_ParrotSprite_Variant_Cursed"
+   },
+   {
+    "name": "Barry O'Fish",
+    "file": "Cursed Barry O'Fish - Item - Fortnite.png",
+    "id": "ESD_BarrelOfFishSprite_Variant_Cursed"
+   },
+   {
+    "name": "Wayfinder",
+    "file": "Cursed Wayfinder - Item - Fortnite.png",
+    "id": "ESD_CompassSprite_Variant_Cursed"
+   },
+   {
+    "name": "Chester",
+    "file": "Cursed Chester - Item - Fortnite.png",
+    "id": "ESD_TreasureChestSprite_Variant_Cursed"
+   },
+   {
+    "name": "Exmarks",
+    "file": "Cursed Exmarks - Item - Fortnite.png",
+    "id": "ESD_TreasureMapSprite_Variant_Cursed"
+   },
+   {
+    "name": "Kelper",
+    "file": "Cursed Kelper - Item - Fortnite.png",
+    "id": "ESD_UnbotheredFishSprite_Variant_Cursed"
+   },
+   {
+    "name": "Lil' Squibbly",
+    "file": "Cursed Lil' Squibbly - Item - Fortnite.png",
+    "id": "ESD_SquibblySprite_Variant_Cursed"
+   },
+   {
+    "name": "Lil' Flacko",
+    "file": "Cursed Lil' Flacko - Item - Fortnite.png",
+    "id": "ESD_PlaymakerBrewerySprite_Variant_Cursed"
+   },
+   {
+    "name": "Plundarrgh",
+    "file": "Cursed Plundarrgh - Item - Fortnite.png",
+    "id": "ESD_CoinPileSprite_Variant_Cursed"
+   },
+   {
+    "name": "Lil' Uzi Vert Jr.",
+    "file": "Cursed Lil' Uzi Vert Jr. - Item - Fortnite.png",
+    "id": "ESD_RookGeckoSprite_Variant_Cursed"
+   },
+   {
+    "name": "Squiplash",
+    "file": "Cursed Squiplash - Item - Fortnite.png",
+    "id": "ESD_PirateCalamariSprite_Variant_Cursed"
+   },
+   {
+    "name": "Mini Miku",
+    "file": "Cursed Mini Miku - Item - Fortnite.png",
+    "id": "ESD_DaffodilChurnSprite_Variant_Cursed"
+   },
+   {
+    "name": "Sir Oscar the Second",
+    "file": "Cursed Sir Oscar the Second - Item - Fortnite.png",
+    "id": "ESD_WhiteTigerSprite_Variant_Cursed"
+   },
+   {
+    "name": "Halfpeel'd",
+    "file": "Cursed Halfpeel'd - Item - Fortnite.png",
+    "id": "ESD_PeelyBoneSprite_Variant_Cursed"
+   },
+   {
+    "name": "Re-Pete",
+    "file": "Cursed Re-Pete - Item - Fortnite.png",
+    "id": "ESD_ParrotSprite_Variant_Cursed"
+   },
+   {
+    "name": "Barry O'Fish",
+    "file": "Cursed Barry O'Fish - Item - Fortnite.png",
+    "id": "ESD_BarrelOfFishSprite_Variant_Cursed"
+   },
+   {
+    "name": "Wayfinder",
+    "file": "Cursed Wayfinder - Item - Fortnite.png",
+    "id": "ESD_CompassSprite_Variant_Cursed"
+   },
+   {
+    "name": "Chester",
+    "file": "Cursed Chester - Item - Fortnite.png",
+    "id": "ESD_TreasureChestSprite_Variant_Cursed"
+   },
+   {
+    "name": "Exmarks",
+    "file": "Cursed Exmarks - Item - Fortnite.png",
+    "id": "ESD_TreasureMapSprite_Variant_Cursed"
+   },
+   {
+    "name": "Kelper",
+    "file": "Cursed Kelper - Item - Fortnite.png",
+    "id": "ESD_UnbotheredFishSprite_Variant_Cursed"
+   },
+   {
+    "name": "Lil' Squibbly",
+    "file": "Cursed Lil' Squibbly - Item - Fortnite.png",
+    "id": "ESD_SquibblySprite_Variant_Cursed"
+   },
+   {
+    "name": "Lil' Flacko",
+    "file": "Cursed Lil' Flacko - Item - Fortnite.png",
+    "id": "ESD_PlaymakerBrewerySprite_Variant_Cursed"
+   },
+   {
+    "name": "Plundarrgh",
+    "file": "Cursed Plundarrgh - Item - Fortnite.png",
+    "id": "ESD_CoinPileSprite_Variant_Cursed"
+   },
+   {
+    "name": "Lil' Uzi Vert Jr.",
+    "file": "Cursed Lil' Uzi Vert Jr. - Item - Fortnite.png",
+    "id": "ESD_RookGeckoSprite_Variant_Cursed"
+   },
+   {
+    "name": "Squiplash",
+    "file": "Cursed Squiplash - Item - Fortnite.png",
+    "id": "ESD_PirateCalamariSprite_Variant_Cursed"
+   },
+   {
+    "name": "Mini Miku",
+    "file": "Cursed Mini Miku - Item - Fortnite.png",
+    "id": "ESD_DaffodilChurnSprite_Variant_Cursed"
+   },
+   {
+    "name": "Sir Oscar the Second",
+    "file": "Cursed Sir Oscar the Second - Item - Fortnite.png",
+    "id": "ESD_WhiteTigerSprite_Variant_Cursed"
+   }
+  ],
+  "Gold": [
+   {
+    "name": "Halfpeel'd",
+    "file": "Gold Halfpeel'd - Item - Fortnite.png",
+    "id": "ESD_PeelyBoneSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Re-Pete",
+    "file": "Gold Re-Pete - Item - Fortnite.png",
+    "id": "ESD_ParrotSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Barry O'Fish",
+    "file": "Gold Barry O'Fish - Item - Fortnite.png",
+    "id": "ESD_BarrelOfFishSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Wayfinder",
+    "file": "Gold Wayfinder - Item - Fortnite.png",
+    "id": "ESD_CompassSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Chester",
+    "file": "Gold Chester - Item - Fortnite.png",
+    "id": "ESD_TreasureChestSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Exmarks",
+    "file": "Gold Exmarks - Item - Fortnite.png",
+    "id": "ESD_TreasureMapSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Kelper",
+    "file": "Gold Kelper - Item - Fortnite.png",
+    "id": "ESD_UnbotheredFishSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Lil' Squibbly",
+    "file": "Gold Lil' Squibbly - Item - Fortnite.png",
+    "id": "ESD_SquibblySprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Lil' Flacko",
+    "file": "Gold Lil' Flacko - Item - Fortnite.png",
+    "id": "ESD_PlaymakerBrewerySprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Plundarrgh",
+    "file": "Gold Plundarrgh - Item - Fortnite.png",
+    "id": "ESD_CoinPileSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Lil' Uzi Vert Jr.",
+    "file": "Gold Lil' Uzi Vert Jr. - Item - Fortnite.png",
+    "id": "ESD_RookGeckoSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Squiplash",
+    "file": "Gold Squiplash - Item - Fortnite.png",
+    "id": "ESD_PirateCalamariSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Mini Miku",
+    "file": "Gold Mini Miku - Item - Fortnite.png",
+    "id": "ESD_DaffodilChurnSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Sir Oscar the Second",
+    "file": "Gold Sir Oscar the Second - Item - Fortnite.png",
+    "id": "ESD_WhiteTigerSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Halfpeel'd",
+    "file": "Gold Halfpeel'd - Item - Fortnite.png",
+    "id": "ESD_PeelyBoneSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Re-Pete",
+    "file": "Gold Re-Pete - Item - Fortnite.png",
+    "id": "ESD_ParrotSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Barry O'Fish",
+    "file": "Gold Barry O'Fish - Item - Fortnite.png",
+    "id": "ESD_BarrelOfFishSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Wayfinder",
+    "file": "Gold Wayfinder - Item - Fortnite.png",
+    "id": "ESD_CompassSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Chester",
+    "file": "Gold Chester - Item - Fortnite.png",
+    "id": "ESD_TreasureChestSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Exmarks",
+    "file": "Gold Exmarks - Item - Fortnite.png",
+    "id": "ESD_TreasureMapSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Kelper",
+    "file": "Gold Kelper - Item - Fortnite.png",
+    "id": "ESD_UnbotheredFishSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Lil' Squibbly",
+    "file": "Gold Lil' Squibbly - Item - Fortnite.png",
+    "id": "ESD_SquibblySprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Lil' Flacko",
+    "file": "Gold Lil' Flacko - Item - Fortnite.png",
+    "id": "ESD_PlaymakerBrewerySprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Plundarrgh",
+    "file": "Gold Plundarrgh - Item - Fortnite.png",
+    "id": "ESD_CoinPileSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Lil' Uzi Vert Jr.",
+    "file": "Gold Lil' Uzi Vert Jr. - Item - Fortnite.png",
+    "id": "ESD_RookGeckoSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Squiplash",
+    "file": "Gold Squiplash - Item - Fortnite.png",
+    "id": "ESD_PirateCalamariSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Mini Miku",
+    "file": "Gold Mini Miku - Item - Fortnite.png",
+    "id": "ESD_DaffodilChurnSprite_Variant_LiquidGold"
+   },
+   {
+    "name": "Sir Oscar the Second",
+    "file": "Gold Sir Oscar the Second - Item - Fortnite.png",
+    "id": "ESD_WhiteTigerSprite_Variant_LiquidGold"
+   }
+  ]
+ },
+ "C7S4": {
+  "ID": [
+   {
+    "name": "Bush Sprite",
+    "file": "Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite"
+   },
+   {
+    "name": "Mega Man Sprite",
+    "file": "Mega Man Sprite - Item - Fortnite.png",
+    "id": "ESD_ImprovedSlideSprite"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite"
+   },
+   {
+    "name": "Bush Sprite",
+    "file": "Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite"
+   },
+   {
+    "name": "Mega Man Sprite",
+    "file": "Mega Man Sprite - Item - Fortnite.png",
+    "id": "ESD_ImprovedSlideSprite"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite"
+   }
+  ],
+  "Base": [
+   {
+    "name": "Bush Sprite",
+    "file": "Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_A"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_A"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_A"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite_Variant_A"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite_Variant_A"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea_Variant_A"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite_Variant_A"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite_Variant_A"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite_Variant_A"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_A"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite_Variant_A"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite_Variant_A"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite_Variant_A"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite_Variant_A"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite_Variant_A"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite_Variant_A"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite_Variant_A"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite_Variant_A"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite_Variant_A"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite_Variant_A"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite_Variant_A"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite_Variant_A"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite_Variant_A"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_A"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite_Variant_A"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite_Variant_A"
+   },
+   {
+    "name": "Bush Sprite",
+    "file": "Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_A"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_A"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_A"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite_Variant_A"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite_Variant_A"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea_Variant_A"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite_Variant_A"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite_Variant_A"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite_Variant_A"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_A"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite_Variant_A"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite_Variant_A"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite_Variant_A"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite_Variant_A"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite_Variant_A"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite_Variant_A"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite_Variant_A"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite_Variant_A"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite_Variant_A"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite_Variant_A"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite_Variant_A"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite_Variant_A"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite_Variant_A"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_A"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite_Variant_A"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite_Variant_A"
+   }
+  ],
+  "Cheat Master": [
+   {
+    "name": "Bush Sprite",
+    "file": "Cheat Master Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_CheatMaster"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Cheat Master Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Cheat Master Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "Cheat Master 8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Cheat Master Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Cheat Master Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea_Variant_CheatMaster"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Cheat Master Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Cheat Master Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Cheat Master Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Cheat Master Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Cheat Master Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Cheat Master Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Cheat Master Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Cheat Master Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "Cheat Master X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Cheat Master Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Cheat Master Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Cheat Master Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Cheat Master Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Cheat Master Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite_Variant_Cheatmaster"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Cheat Master Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite_Variant_Cheatmaster"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "Cheat Master The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite_Variant_Cheatmaster"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Cheat Master Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite_Variant_Cheatmaster"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Cheat Master Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_Cheatmaster"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Cheat Master Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite_Variant_Cheatmaster"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "Cheat Master One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite_Variant_Cheatmaster"
+   },
+   {
+    "name": "Bush Sprite",
+    "file": "Cheat Master Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_CheatMaster"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Cheat Master Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Cheat Master Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "Cheat Master 8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Cheat Master Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Cheat Master Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea_Variant_CheatMaster"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Cheat Master Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Cheat Master Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Cheat Master Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Cheat Master Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Cheat Master Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Cheat Master Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Cheat Master Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Cheat Master Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "Cheat Master X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Cheat Master Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Cheat Master Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Cheat Master Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Cheat Master Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite_Variant_CheatMaster"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Cheat Master Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite_Variant_Cheatmaster"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Cheat Master Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite_Variant_Cheatmaster"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "Cheat Master The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite_Variant_Cheatmaster"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Cheat Master Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite_Variant_Cheatmaster"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Cheat Master Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_Cheatmaster"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Cheat Master Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite_Variant_Cheatmaster"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "Cheat Master One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite_Variant_Cheatmaster"
+   }
+  ],
+  "Gold": [
+   {
+    "name": "Bush Sprite",
+    "file": "Gold Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_Gold"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Gold Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_Gold"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Gold Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_Gold"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "Gold 8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite_Variant_Gold"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Gold Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite_Variant_Gold"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Gold Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea_Variant_Gold"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Gold Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite_Variant_Gold"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Gold Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite_Variant_Gold"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Gold Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite_Variant_Gold"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Gold Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_Gold"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Gold Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite_Variant_Gold"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Gold Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite_Variant_Gold"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Gold Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite_Variant_Gold"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Gold Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite_Variant_Gold"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "Gold X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite_Variant_Gold"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Gold Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite_Variant_Gold"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Gold Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite_Variant_Gold"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Gold Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite_Variant_Gold"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Gold Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite_Variant_Gold"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Gold Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite_Variant_Gold"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Gold Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite_Variant_Gold"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "Gold The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite_Variant_Gold"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Gold Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite_Variant_Gold"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Gold Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_Gold"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Gold Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite_Variant_Gold"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "Gold One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite_Variant_Gold"
+   },
+   {
+    "name": "Bush Sprite",
+    "file": "Gold Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_Gold"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Gold Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_Gold"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Gold Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_Gold"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "Gold 8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite_Variant_Gold"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Gold Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite_Variant_Gold"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Gold Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea_Variant_Gold"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Gold Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite_Variant_Gold"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Gold Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite_Variant_Gold"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Gold Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite_Variant_Gold"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Gold Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_Gold"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Gold Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite_Variant_Gold"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Gold Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite_Variant_Gold"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Gold Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite_Variant_Gold"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Gold Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite_Variant_Gold"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "Gold X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite_Variant_Gold"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Gold Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite_Variant_Gold"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Gold Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite_Variant_Gold"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Gold Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite_Variant_Gold"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Gold Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite_Variant_Gold"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Gold Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite_Variant_Gold"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Gold Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite_Variant_Gold"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "Gold The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite_Variant_Gold"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Gold Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite_Variant_Gold"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Gold Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_Gold"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Gold Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite_Variant_Gold"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "Gold One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite_Variant_Gold"
+   }
+  ],
+  "Loot Hacker": [
+   {
+    "name": "Bush Sprite",
+    "file": "Loot Hacker Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_LootHacker"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Loot Hacker Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_LootHacker"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Loot Hacker Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_LootHacker"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "Loot Hacker 8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Loot Hacker Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Loot Hacker Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea_Variant_LootHacker"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Loot Hacker Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite_Variant_LootHacker"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Loot Hacker Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Loot Hacker Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Loot Hacker Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Loot Hacker Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Loot Hacker Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Loot Hacker Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Loot Hacker Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite_Variant_LootHacker"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "Loot Hacker X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Loot Hacker Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite_Variant_LootHacker"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Loot Hacker Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Loot Hacker Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Loot Hacker Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Loot Hacker Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite_Variant_LootHacker"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Loot Hacker Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite_Variant_LootHacker"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "Loot Hacker The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Loot Hacker Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Loot Hacker Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Loot Hacker Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite_Variant_LootHacker"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "Loot Hacker One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Bush Sprite",
+    "file": "Loot Hacker Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_LootHacker"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Loot Hacker Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_LootHacker"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Loot Hacker Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_LootHacker"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "Loot Hacker 8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Loot Hacker Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Loot Hacker Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea_Variant_LootHacker"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Loot Hacker Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite_Variant_LootHacker"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Loot Hacker Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Loot Hacker Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Loot Hacker Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Loot Hacker Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Loot Hacker Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Loot Hacker Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Loot Hacker Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite_Variant_LootHacker"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "Loot Hacker X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Loot Hacker Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite_Variant_LootHacker"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Loot Hacker Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Loot Hacker Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Loot Hacker Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Loot Hacker Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite_Variant_LootHacker"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Loot Hacker Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite_Variant_LootHacker"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "Loot Hacker The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Loot Hacker Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Loot Hacker Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_LootHacker"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Loot Hacker Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite_Variant_LootHacker"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "Loot Hacker One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite_Variant_LootHacker"
+   }
+  ],
+  "Bounty Hunter": [
+   {
+    "name": "Bush Sprite",
+    "file": "Bounty Hunter Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_Reaper"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Bounty Hunter Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_Reaper"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Bounty Hunter Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_Reaper"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "Bounty Hunter 8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite_Variant_Reaper"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Bounty Hunter Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite_Variant_Reaper"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Bounty Hunter Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea_Variant_Reaper"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Bounty Hunter Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite_Variant_Reaper"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Bounty Hunter Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite_Variant_Reaper"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Bounty Hunter Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite_Variant_Reaper"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Bounty Hunter Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_Reaper"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Bounty Hunter Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite_Variant_Reaper"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Bounty Hunter Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite_Variant_Reaper"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Bounty Hunter Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite_Variant_Reaper"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Bounty Hunter Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite_Variant_Reaper"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "Bounty Hunter X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite_Variant_Reaper"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Bounty Hunter Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite_Variant_Reaper"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Bounty Hunter Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite_Variant_Reaper"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Bounty Hunter Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite_Variant_Reaper"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Bounty Hunter Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite_Variant_Reaper"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Bounty Hunter Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite_Variant_Reaper"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Bounty Hunter Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite_Variant_Reaper"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "Bounty Hunter The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite_Variant_Reaper"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Bounty Hunter Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite_Variant_Reaper"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Bounty Hunter Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_Reaper"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Bounty Hunter Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite_Variant_Reaper"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "Bounty Hunter One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite_Variant_Reaper"
+   },
+   {
+    "name": "Bush Sprite",
+    "file": "Bounty Hunter Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_Reaper"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Bounty Hunter Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_Reaper"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Bounty Hunter Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_Reaper"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "Bounty Hunter 8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite_Variant_Reaper"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Bounty Hunter Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite_Variant_Reaper"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Bounty Hunter Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea_Variant_Reaper"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Bounty Hunter Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite_Variant_Reaper"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Bounty Hunter Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite_Variant_Reaper"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Bounty Hunter Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite_Variant_Reaper"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Bounty Hunter Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_Reaper"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Bounty Hunter Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite_Variant_Reaper"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Bounty Hunter Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite_Variant_Reaper"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Bounty Hunter Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite_Variant_Reaper"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Bounty Hunter Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite_Variant_Reaper"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "Bounty Hunter X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite_Variant_Reaper"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Bounty Hunter Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite_Variant_Reaper"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Bounty Hunter Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite_Variant_Reaper"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Bounty Hunter Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite_Variant_Reaper"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Bounty Hunter Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite_Variant_Reaper"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Bounty Hunter Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite_Variant_Reaper"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Bounty Hunter Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite_Variant_Reaper"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "Bounty Hunter The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite_Variant_Reaper"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Bounty Hunter Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite_Variant_Reaper"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Bounty Hunter Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_Reaper"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Bounty Hunter Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite_Variant_Reaper"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "Bounty Hunter One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite_Variant_Reaper"
+   }
+  ],
+  "Trick or Treat": [
+   {
+    "name": "Bushranger Sprite",
+    "file": "Trick or Treat Bushranger Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_TrickTreat"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Trick or Treat Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Trick or Treat Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "Trick or Treat 8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Trick or Treat Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Trick or Treat Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea_Variant_TrickTreat"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Trick or Treat Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Trick or Treat Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Trick or Treat Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Trick or Treat Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Trick or Treat Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Trick or Treat Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Trick or Treat Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Trick or Treat Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "Trick or Treat X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Trick or Treat Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Trick or Treat Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Trick or Treat Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Trick or Treat Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Trick or Treat Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Trick or Treat Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "Trick or Treat The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Trick or Treat Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Trick or Treat Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Trick or Treat Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite_Variant_TrickTreat"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "Trick or Treat One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Bushranger Sprite",
+    "file": "Trick or Treat Bushranger Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_TrickTreat"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Trick or Treat Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Trick or Treat Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "8-Bit Sprite",
+    "file": "Trick or Treat 8-Bit Sprite - Item - Fortnite.png",
+    "id": "ESD_8BitBlasterSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Killswitch Sprite",
+    "file": "Trick or Treat Killswitch Sprite - Item - Fortnite.png",
+    "id": "ESD_KillswitchSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Sonic Sprite",
+    "file": "Trick or Treat Sonic Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFlea_Variant_TrickTreat"
+   },
+   {
+    "name": "Tails Sprite",
+    "file": "Trick or Treat Tails Sprite - Item - Fortnite.png",
+    "id": "ESD_NarrowFleaMonkeySprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Shadow Sprite",
+    "file": "Trick or Treat Shadow Sprite - Item - Fortnite.png",
+    "id": "ESD_ReloadOverTimeSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Jackrabbit Sprite",
+    "file": "Trick or Treat Jackrabbit Sprite - Item - Fortnite.png",
+    "id": "ESD_DoubleJumpSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Trick or Treat Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Crown Sprite",
+    "file": "Trick or Treat Crown Sprite - Item - Fortnite.png",
+    "id": "ESD_CrownSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Storm Scout Sprite",
+    "file": "Trick or Treat Storm Scout Sprite - Item - Fortnite.png",
+    "id": "ESD_StormScoutSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Onigiri Sprite",
+    "file": "Trick or Treat Onigiri Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerCSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Overshield Sprite",
+    "file": "Trick or Treat Overshield Sprite - Item - Fortnite.png",
+    "id": "ESD_OvershieldSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "X-Ray Sprite",
+    "file": "Trick or Treat X-Ray Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerBSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Pond Sprite",
+    "file": "Trick or Treat Pond Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerASprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Crash Bandicoot Sprite",
+    "file": "Trick or Treat Crash Bandicoot Sprite - Item - Fortnite.png",
+    "id": "ESD_BodySlamSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Blinky Sprite",
+    "file": "Trick or Treat Blinky Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostDamageSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Morgana Sprite",
+    "file": "Trick or Treat Morgana Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreaseHealsSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Birthday Sprite",
+    "file": "Trick or Treat Birthday Sprite - Item - Fortnite.png",
+    "id": "ESD_BirthdaySprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Dumpster Dive Sprite",
+    "file": "Trick or Treat Dumpster Dive Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerDSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "The Deer Sprite",
+    "file": "Trick or Treat The Deer Sprite - Item - Fortnite.png",
+    "id": "ESD_IncreasedMeleeSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Vampire Sprite",
+    "file": "Trick or Treat Vampire Sprite - Item - Fortnite.png",
+    "id": "ESD_HealthSiphonSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Trick or Treat Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_TrickTreat"
+   },
+   {
+    "name": "Honey Sprite",
+    "file": "Trick or Treat Honey Sprite - Item - Fortnite.png",
+    "id": "ESD_WinnerESprite_Variant_TrickTreat"
+   },
+   {
+    "name": "One Wish Willow Sprite",
+    "file": "Trick or Treat One Wish Willow Sprite - Item - Fortnite.png",
+    "id": "ESD_CargoLyingSprite_Variant_TrickTreat"
+   }
+  ],
+  "Quack": [
+   {
+    "name": "Bush Sprite",
+    "file": "Quack Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_Quack"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Quack Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_Quack"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Quack Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_Quack"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Quack Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_Quack"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Quack Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_Quack"
+   },
+   {
+    "name": "Bush Sprite",
+    "file": "Quack Bush Sprite - Item - Fortnite.png",
+    "id": "ESD_BushRanger_Variant_Quack"
+   },
+   {
+    "name": "Jonesy Sprite",
+    "file": "Quack Jonesy Sprite - Item - Fortnite.png",
+    "id": "ESD_JonesySprite_Variant_Quack"
+   },
+   {
+    "name": "Adventure Sprite",
+    "file": "Quack Adventure Sprite - Item - Fortnite.png",
+    "id": "ESD_DwarfSprite_Variant_Quack"
+   },
+   {
+    "name": "Klombo Sprite",
+    "file": "Quack Klombo Sprite - Item - Fortnite.png",
+    "id": "ESD_KlomboSprite_Variant_Quack"
+   },
+   {
+    "name": "Spooky Dash Sprite",
+    "file": "Quack Spooky Dash Sprite - Item - Fortnite.png",
+    "id": "ESD_PhaseDashSprite_Variant_Quack"
+   }
+  ]
+ },
+ "C7S3": {
+  "ID": [
+   {
+    "name": "Water Sprite",
+    "file": "Water Sprite (v41.00) - Item - Fortnite.png",
+    "id": "ESD_Water"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire"
+   },
+   {
+    "name": "Fishy Sprite",
+    "file": "Fishy Sprite - Item - Fortnite.png",
+    "id": "ESD_FishySprite"
+   },
+   {
+    "name": "Air Sprite",
+    "file": "Air Sprite (v41.10) - Item - Fortnite.png",
+    "id": "ESD_AirSprite"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite"
+   },
+   {
+    "name": "Demon Sprite",
+    "file": "Demon Sprite - Item - Fortnite.png",
+    "id": "ESD_DemonSprite"
+   },
+   {
+    "name": "King Sprite",
+    "file": "King Sprite - Item - Fortnite.png",
+    "id": "ESD_KingSprite"
+   },
+   {
+    "name": "Striker Sprite",
+    "file": "Striker Sprite - Item - Fortnite.png",
+    "id": "ESD_SoccerSprite"
+   },
+   {
+    "name": "Aura Sprite",
+    "file": "Aura Sprite - Item - Fortnite.png",
+    "id": "ESD_DrifterSprite"
+   },
+   {
+    "name": "Dream Sprite",
+    "file": "Dream Sprite - Item - Fortnite.png",
+    "id": "ESD_SleepySprite"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite"
+   },
+   {
+    "name": "Boss Sprite",
+    "file": "Boss Sprite - Item - Fortnite.png",
+    "id": "ESD_BossSprite"
+   },
+   {
+    "name": "Seven Sprite",
+    "file": "Seven Sprite - Item - Fortnite.png",
+    "id": "ESD_SevenSprite"
+   },
+   {
+    "name": "Peeky Peely Sprite",
+    "file": "Peeky Peely Sprite - Item - Fortnite.png",
+    "id": "ESD_PeelySprite"
+   },
+   {
+    "name": "Lootin' Llama Sprite",
+    "file": "Lootin' Llama Sprite - Item - Fortnite.png",
+    "id": "ESD_LlamaSprite"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite"
+   },
+   {
+    "name": "Burnt Peanut Sprite",
+    "file": "Burnt Peanut - Item - Fortnite.png",
+    "id": "EID_BurntPeanut"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite"
+   },
+   {
+    "name": "Vini Jr. Sprite",
+    "file": "Vini Jr. Sprite - Item - Fortnite.png",
+    "id": "ESD_CokeParmesan"
+   },
+   {
+    "name": "Pollo Sprite",
+    "file": "Pollo Sprite - Item - Fortnite.png",
+    "id": "ESD_CompanyStargazer"
+   },
+   {
+    "name": "John Wick Sprite",
+    "file": "John Wick Sprite - Item - Fortnite.png",
+    "id": "ESD_FillerGruntSprite"
+   },
+   {
+    "name": "Ironmouse Sprite",
+    "file": "Ironmouse Sprite - Item - Fortnite.png",
+    "id": "ESD_PedicureAntacid"
+   },
+   {
+    "name": "Water Sprite",
+    "file": "Water Sprite (v41.00) - Item - Fortnite.png",
+    "id": "ESD_Water"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire"
+   },
+   {
+    "name": "Fishy Sprite",
+    "file": "Fishy Sprite - Item - Fortnite.png",
+    "id": "ESD_FishySprite"
+   },
+   {
+    "name": "Air Sprite",
+    "file": "Air Sprite (v41.10) - Item - Fortnite.png",
+    "id": "ESD_AirSprite"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite"
+   },
+   {
+    "name": "Demon Sprite",
+    "file": "Demon Sprite - Item - Fortnite.png",
+    "id": "ESD_DemonSprite"
+   },
+   {
+    "name": "King Sprite",
+    "file": "King Sprite - Item - Fortnite.png",
+    "id": "ESD_KingSprite"
+   },
+   {
+    "name": "Striker Sprite",
+    "file": "Striker Sprite - Item - Fortnite.png",
+    "id": "ESD_SoccerSprite"
+   },
+   {
+    "name": "Aura Sprite",
+    "file": "Aura Sprite - Item - Fortnite.png",
+    "id": "ESD_DrifterSprite"
+   },
+   {
+    "name": "Dream Sprite",
+    "file": "Dream Sprite - Item - Fortnite.png",
+    "id": "ESD_SleepySprite"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite"
+   },
+   {
+    "name": "Boss Sprite",
+    "file": "Boss Sprite - Item - Fortnite.png",
+    "id": "ESD_BossSprite"
+   },
+   {
+    "name": "Seven Sprite",
+    "file": "Seven Sprite - Item - Fortnite.png",
+    "id": "ESD_SevenSprite"
+   },
+   {
+    "name": "Peeky Peely Sprite",
+    "file": "Peeky Peely Sprite - Item - Fortnite.png",
+    "id": "ESD_PeelySprite"
+   },
+   {
+    "name": "Lootin' Llama Sprite",
+    "file": "Lootin' Llama Sprite - Item - Fortnite.png",
+    "id": "ESD_LlamaSprite"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite"
+   },
+   {
+    "name": "Burnt Peanut Sprite",
+    "file": "Burnt Peanut - Item - Fortnite.png",
+    "id": "EID_BurntPeanut"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite"
+   },
+   {
+    "name": "Vini Jr. Sprite",
+    "file": "Vini Jr. Sprite - Item - Fortnite.png",
+    "id": "ESD_CokeParmesan"
+   },
+   {
+    "name": "Pollo Sprite",
+    "file": "Pollo Sprite - Item - Fortnite.png",
+    "id": "ESD_CompanyStargazer"
+   },
+   {
+    "name": "John Wick Sprite",
+    "file": "John Wick Sprite - Item - Fortnite.png",
+    "id": "ESD_FillerGruntSprite"
+   },
+   {
+    "name": "Ironmouse Sprite",
+    "file": "Ironmouse Sprite - Item - Fortnite.png",
+    "id": "ESD_PedicureAntacid"
+   }
+  ],
+  "Base": [
+   {
+    "name": "Water Sprite",
+    "file": "Water Sprite (v41.00) - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_A"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_A"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_A"
+   },
+   {
+    "name": "Fishy Sprite",
+    "file": "Fishy Sprite - Item - Fortnite.png",
+    "id": "ESD_FishySprite_Variant_A"
+   },
+   {
+    "name": "Air Sprite",
+    "file": "Air Sprite (v41.10) - Item - Fortnite.png",
+    "id": "ESD_AirSprite_Variant_A"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite_Variant_A"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite_Variant_A"
+   },
+   {
+    "name": "Demon Sprite",
+    "file": "Demon Sprite - Item - Fortnite.png",
+    "id": "ESD_DemonSprite_Variant_A"
+   },
+   {
+    "name": "King Sprite",
+    "file": "King Sprite - Item - Fortnite.png",
+    "id": "ESD_KingSprite_Variant_A"
+   },
+   {
+    "name": "Striker Sprite",
+    "file": "Striker Sprite - Item - Fortnite.png",
+    "id": "ESD_SoccerSprite_Variant_A"
+   },
+   {
+    "name": "Aura Sprite",
+    "file": "Aura Sprite - Item - Fortnite.png",
+    "id": "ESD_DrifterSprite_Variant_A"
+   },
+   {
+    "name": "Dream Sprite",
+    "file": "Dream Sprite - Item - Fortnite.png",
+    "id": "ESD_SleepySprite_Variant_A"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite_Variant_A"
+   },
+   {
+    "name": "Boss Sprite",
+    "file": "Boss Sprite - Item - Fortnite.png",
+    "id": "ESD_BossSprite_Variant_A"
+   },
+   {
+    "name": "Seven Sprite",
+    "file": "Seven Sprite - Item - Fortnite.png",
+    "id": "ESD_SevenSprite_Variant_A"
+   },
+   {
+    "name": "Peeky Peely Sprite",
+    "file": "Peeky Peely Sprite - Item - Fortnite.png",
+    "id": "ESD_PeelySprite_Variant_A"
+   },
+   {
+    "name": "Lootin' Llama Sprite",
+    "file": "Lootin' Llama Sprite - Item - Fortnite.png",
+    "id": "ESD_LlamaSprite_Variant_A"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_A"
+   },
+   {
+    "name": "Burnt Peanut Sprite",
+    "file": "Burnt Peanut - Item - Fortnite.png",
+    "id": "EID_BurntPeanut_Variation_A"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_A"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite_Variant_A"
+   },
+   {
+    "name": "Vini Jr. Sprite",
+    "file": "Vini Jr. Sprite - Item - Fortnite.png",
+    "id": "ESD_CokeParmesan_Variation_A"
+   },
+   {
+    "name": "Pollo Sprite",
+    "file": "Pollo Sprite - Item - Fortnite.png",
+    "id": "ESD_CompanyStargazer_Variant_A"
+   },
+   {
+    "name": "John Wick Sprite",
+    "file": "John Wick Sprite - Item - Fortnite.png",
+    "id": "ESD_FillerGruntSprite_Variant_A"
+   },
+   {
+    "name": "Ironmouse Sprite",
+    "file": "Ironmouse Sprite - Item - Fortnite.png",
+    "id": "ESD_PedicureAntacid_Variant_A"
+   },
+   {
+    "name": "Water Sprite",
+    "file": "Water Sprite (v41.00) - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_A"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_A"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_A"
+   },
+   {
+    "name": "Fishy Sprite",
+    "file": "Fishy Sprite - Item - Fortnite.png",
+    "id": "ESD_FishySprite_Variant_A"
+   },
+   {
+    "name": "Air Sprite",
+    "file": "Air Sprite (v41.10) - Item - Fortnite.png",
+    "id": "ESD_AirSprite_Variant_A"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite_Variant_A"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite_Variant_A"
+   },
+   {
+    "name": "Demon Sprite",
+    "file": "Demon Sprite - Item - Fortnite.png",
+    "id": "ESD_DemonSprite_Variant_A"
+   },
+   {
+    "name": "King Sprite",
+    "file": "King Sprite - Item - Fortnite.png",
+    "id": "ESD_KingSprite_Variant_A"
+   },
+   {
+    "name": "Striker Sprite",
+    "file": "Striker Sprite - Item - Fortnite.png",
+    "id": "ESD_SoccerSprite_Variant_A"
+   },
+   {
+    "name": "Aura Sprite",
+    "file": "Aura Sprite - Item - Fortnite.png",
+    "id": "ESD_DrifterSprite_Variant_A"
+   },
+   {
+    "name": "Dream Sprite",
+    "file": "Dream Sprite - Item - Fortnite.png",
+    "id": "ESD_SleepySprite_Variant_A"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite_Variant_A"
+   },
+   {
+    "name": "Boss Sprite",
+    "file": "Boss Sprite - Item - Fortnite.png",
+    "id": "ESD_BossSprite_Variant_A"
+   },
+   {
+    "name": "Seven Sprite",
+    "file": "Seven Sprite - Item - Fortnite.png",
+    "id": "ESD_SevenSprite_Variant_A"
+   },
+   {
+    "name": "Peeky Peely Sprite",
+    "file": "Peeky Peely Sprite - Item - Fortnite.png",
+    "id": "ESD_PeelySprite_Variant_A"
+   },
+   {
+    "name": "Lootin' Llama Sprite",
+    "file": "Lootin' Llama Sprite - Item - Fortnite.png",
+    "id": "ESD_LlamaSprite_Variant_A"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_A"
+   },
+   {
+    "name": "Burnt Peanut Sprite",
+    "file": "Burnt Peanut - Item - Fortnite.png",
+    "id": "EID_BurntPeanut_Variation_A"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_A"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite_Variant_A"
+   },
+   {
+    "name": "Vini Jr. Sprite",
+    "file": "Vini Jr. Sprite - Item - Fortnite.png",
+    "id": "ESD_CokeParmesan_Variation_A"
+   },
+   {
+    "name": "Pollo Sprite",
+    "file": "Pollo Sprite - Item - Fortnite.png",
+    "id": "ESD_CompanyStargazer_Variant_A"
+   },
+   {
+    "name": "John Wick Sprite",
+    "file": "John Wick Sprite - Item - Fortnite.png",
+    "id": "ESD_FillerGruntSprite_Variant_A"
+   },
+   {
+    "name": "Ironmouse Sprite",
+    "file": "Ironmouse Sprite - Item - Fortnite.png",
+    "id": "ESD_PedicureAntacid_Variant_A"
+   }
+  ],
+  "Gold": [
+   {
+    "name": "Water Sprite",
+    "file": "Gold Water Sprite - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_Gold"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Gold Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_Gold"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Gold Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_Gold"
+   },
+   {
+    "name": "Fishy Sprite",
+    "file": "Gold Fishy Sprite - Item - Fortnite.png",
+    "id": "ESD_FishySprite_Variant_Gold"
+   },
+   {
+    "name": "Air Sprite",
+    "file": "Gold Air Sprite - Item - Fortnite.png",
+    "id": "ESD_AirSprite_Variant_Gold"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Gold Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite_Variant_Gold"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Gold Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite_Variant_Gold"
+   },
+   {
+    "name": "Demon Sprite",
+    "file": "Gold Demon Sprite - Item - Fortnite.png",
+    "id": "ESD_DemonSprite_Variant_Gold"
+   },
+   {
+    "name": "King Sprite",
+    "file": "Gold King Sprite - Item - Fortnite.png",
+    "id": "ESD_KingSprite_Variant_Gold"
+   },
+   {
+    "name": "Striker Sprite",
+    "file": "Gold Striker Sprite - Item - Fortnite.png",
+    "id": "ESD_SoccerSprite_Variant_Gold"
+   },
+   {
+    "name": "Aura Sprite",
+    "file": "Gold Aura Sprite - Item - Fortnite.png",
+    "id": "ESD_DrifterSprite_Variant_Gold"
+   },
+   {
+    "name": "Dream Sprite",
+    "file": "Gold Dream Sprite - Item - Fortnite.png",
+    "id": "ESD_SleepySprite_Variant_Gold"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Gold Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite_Variant_Gold"
+   },
+   {
+    "name": "Boss Sprite",
+    "file": "Gold Boss Sprite - Item - Fortnite.png",
+    "id": "ESD_BossSprite_Variant_Gold"
+   },
+   {
+    "name": "Seven Sprite",
+    "file": "Gold Seven Sprite - Item - Fortnite.png",
+    "id": "ESD_SevenSprite_Variant_Gold"
+   },
+   {
+    "name": "Peeky Peely Sprite",
+    "file": "Gold Peeky Peely Sprite - Item - Fortnite.png",
+    "id": "ESD_PeelySprite_Variant_Gold"
+   },
+   {
+    "name": "Lootin' Llama Sprite",
+    "file": "Gold Lootin' Llama Sprite - Item - Fortnite.png",
+    "id": "ESD_LlamaSprite_Variant_Gold"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Gold Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Gold"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Gold Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_Gold"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Gold Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite_Variant_Gold"
+   },
+   {
+    "name": "Water Sprite",
+    "file": "Gold Water Sprite - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_Gold"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Gold Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_Gold"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Gold Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_Gold"
+   },
+   {
+    "name": "Fishy Sprite",
+    "file": "Gold Fishy Sprite - Item - Fortnite.png",
+    "id": "ESD_FishySprite_Variant_Gold"
+   },
+   {
+    "name": "Air Sprite",
+    "file": "Gold Air Sprite - Item - Fortnite.png",
+    "id": "ESD_AirSprite_Variant_Gold"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Gold Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite_Variant_Gold"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Gold Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite_Variant_Gold"
+   },
+   {
+    "name": "Demon Sprite",
+    "file": "Gold Demon Sprite - Item - Fortnite.png",
+    "id": "ESD_DemonSprite_Variant_Gold"
+   },
+   {
+    "name": "King Sprite",
+    "file": "Gold King Sprite - Item - Fortnite.png",
+    "id": "ESD_KingSprite_Variant_Gold"
+   },
+   {
+    "name": "Striker Sprite",
+    "file": "Gold Striker Sprite - Item - Fortnite.png",
+    "id": "ESD_SoccerSprite_Variant_Gold"
+   },
+   {
+    "name": "Aura Sprite",
+    "file": "Gold Aura Sprite - Item - Fortnite.png",
+    "id": "ESD_DrifterSprite_Variant_Gold"
+   },
+   {
+    "name": "Dream Sprite",
+    "file": "Gold Dream Sprite - Item - Fortnite.png",
+    "id": "ESD_SleepySprite_Variant_Gold"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Gold Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite_Variant_Gold"
+   },
+   {
+    "name": "Boss Sprite",
+    "file": "Gold Boss Sprite - Item - Fortnite.png",
+    "id": "ESD_BossSprite_Variant_Gold"
+   },
+   {
+    "name": "Seven Sprite",
+    "file": "Gold Seven Sprite - Item - Fortnite.png",
+    "id": "ESD_SevenSprite_Variant_Gold"
+   },
+   {
+    "name": "Peeky Peely Sprite",
+    "file": "Gold Peeky Peely Sprite - Item - Fortnite.png",
+    "id": "ESD_PeelySprite_Variant_Gold"
+   },
+   {
+    "name": "Lootin' Llama Sprite",
+    "file": "Gold Lootin' Llama Sprite - Item - Fortnite.png",
+    "id": "ESD_LlamaSprite_Variant_Gold"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Gold Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Gold"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Gold Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_Gold"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Gold Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite_Variant_Gold"
+   }
+  ],
+  "Gummy": [
+   {
+    "name": "Water Sprite",
+    "file": "Gummy Water Sprite - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_Candy"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Gummy Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_Candy"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Gummy Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_Candy"
+   },
+   {
+    "name": "Fishy Sprite",
+    "file": "Gummy Fishy Sprite - Item - Fortnite.png",
+    "id": "ESD_FishySprite_Variant_Candy"
+   },
+   {
+    "name": "Air Sprite",
+    "file": "Gummy Air Sprite - Item - Fortnite.png",
+    "id": "ESD_AirSprite_Variant_Candy"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Gummy Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite_Variant_Candy"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Gummy Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite_Variant_Candy"
+   },
+   {
+    "name": "Demon Sprite",
+    "file": "Gummy Demon Sprite - Item - Fortnite.png",
+    "id": "ESD_DemonSprite_Variant_Candy"
+   },
+   {
+    "name": "King Sprite",
+    "file": "Gummy King Sprite - Item - Fortnite.png",
+    "id": "ESD_KingSprite_Variant_Candy"
+   },
+   {
+    "name": "Striker Sprite",
+    "file": "Gummy Striker Sprite - Item - Fortnite.png",
+    "id": "ESD_SoccerSprite_Variant_Candy"
+   },
+   {
+    "name": "Aura Sprite",
+    "file": "Gummy Aura Sprite - Item - Fortnite.png",
+    "id": "ESD_DrifterSprite_Variant_Candy"
+   },
+   {
+    "name": "Dream Sprite",
+    "file": "Gummy Dream Sprite - Item - Fortnite.png",
+    "id": "ESD_SleepySprite_Variant_Candy"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Gummy Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite_Variant_Candy"
+   },
+   {
+    "name": "Boss Sprite",
+    "file": "Gummy Boss Sprite - Item - Fortnite.png",
+    "id": "ESD_BossSprite_Variant_Candy"
+   },
+   {
+    "name": "Seven Sprite",
+    "file": "Gummy Seven Sprite - Item - Fortnite.png",
+    "id": "ESD_SevenSprite_Variant_Candy"
+   },
+   {
+    "name": "Peeky Peely Sprite",
+    "file": "Gummy Peeky Peely Sprite - Item - Fortnite.png",
+    "id": "ESD_PeelySprite_Variant_Candy"
+   },
+   {
+    "name": "Lootin' Llama Sprite",
+    "file": "Gummy Lootin' Llama Sprite - Item - Fortnite.png",
+    "id": "ESD_LlamaSprite_Variant_Candy"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Gummy Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Candy"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Gummy Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_Candy"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Gummy Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite_Variant_Candy"
+   },
+   {
+    "name": "Water Sprite",
+    "file": "Gummy Water Sprite - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_Candy"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Gummy Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_Candy"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Gummy Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_Candy"
+   },
+   {
+    "name": "Fishy Sprite",
+    "file": "Gummy Fishy Sprite - Item - Fortnite.png",
+    "id": "ESD_FishySprite_Variant_Candy"
+   },
+   {
+    "name": "Air Sprite",
+    "file": "Gummy Air Sprite - Item - Fortnite.png",
+    "id": "ESD_AirSprite_Variant_Candy"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Gummy Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite_Variant_Candy"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Gummy Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite_Variant_Candy"
+   },
+   {
+    "name": "Demon Sprite",
+    "file": "Gummy Demon Sprite - Item - Fortnite.png",
+    "id": "ESD_DemonSprite_Variant_Candy"
+   },
+   {
+    "name": "King Sprite",
+    "file": "Gummy King Sprite - Item - Fortnite.png",
+    "id": "ESD_KingSprite_Variant_Candy"
+   },
+   {
+    "name": "Striker Sprite",
+    "file": "Gummy Striker Sprite - Item - Fortnite.png",
+    "id": "ESD_SoccerSprite_Variant_Candy"
+   },
+   {
+    "name": "Aura Sprite",
+    "file": "Gummy Aura Sprite - Item - Fortnite.png",
+    "id": "ESD_DrifterSprite_Variant_Candy"
+   },
+   {
+    "name": "Dream Sprite",
+    "file": "Gummy Dream Sprite - Item - Fortnite.png",
+    "id": "ESD_SleepySprite_Variant_Candy"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Gummy Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite_Variant_Candy"
+   },
+   {
+    "name": "Boss Sprite",
+    "file": "Gummy Boss Sprite - Item - Fortnite.png",
+    "id": "ESD_BossSprite_Variant_Candy"
+   },
+   {
+    "name": "Seven Sprite",
+    "file": "Gummy Seven Sprite - Item - Fortnite.png",
+    "id": "ESD_SevenSprite_Variant_Candy"
+   },
+   {
+    "name": "Peeky Peely Sprite",
+    "file": "Gummy Peeky Peely Sprite - Item - Fortnite.png",
+    "id": "ESD_PeelySprite_Variant_Candy"
+   },
+   {
+    "name": "Lootin' Llama Sprite",
+    "file": "Gummy Lootin' Llama Sprite - Item - Fortnite.png",
+    "id": "ESD_LlamaSprite_Variant_Candy"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Gummy Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Candy"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Gummy Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_Candy"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Gummy Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite_Variant_Candy"
+   }
+  ],
+  "Galaxy": [
+   {
+    "name": "Water Sprite",
+    "file": "Galaxy Water Sprite - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_Galaxy"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Galaxy Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Galaxy Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_Galaxy"
+   },
+   {
+    "name": "Fishy Sprite",
+    "file": "Galaxy Fishy Sprite - Item - Fortnite.png",
+    "id": "ESD_FishySprite_Variant_Galaxy"
+   },
+   {
+    "name": "Air Sprite",
+    "file": "Galaxy Air Sprite - Item - Fortnite.png",
+    "id": "ESD_AirSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Galaxy Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Galaxy Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Demon Sprite",
+    "file": "Galaxy Demon Sprite - Item - Fortnite.png",
+    "id": "ESD_DemonSprite_Variant_Galaxy"
+   },
+   {
+    "name": "King Sprite",
+    "file": "Galaxy King Sprite - Item - Fortnite.png",
+    "id": "ESD_KingSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Striker Sprite",
+    "file": "Galaxy Striker Sprite - Item - Fortnite.png",
+    "id": "ESD_SoccerSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Aura Sprite",
+    "file": "Galaxy Aura Sprite - Item - Fortnite.png",
+    "id": "ESD_DrifterSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Dream Sprite",
+    "file": "Galaxy Dream Sprite - Item - Fortnite.png",
+    "id": "ESD_SleepySprite_Variant_Galactic"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Galaxy Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Boss Sprite",
+    "file": "Galaxy Boss Sprite - Item - Fortnite.png",
+    "id": "ESD_BossSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Seven Sprite",
+    "file": "Galaxy Seven Sprite - Item - Fortnite.png",
+    "id": "ESD_SevenSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Peeky Peely Sprite",
+    "file": "Galaxy Peeky Peely Sprite - Item - Fortnite.png",
+    "id": "ESD_PeelySprite_Variant_Galaxy"
+   },
+   {
+    "name": "Lootin' Llama Sprite",
+    "file": "Galaxy Lootin' Llama Sprite - Item - Fortnite.png",
+    "id": "ESD_LlamaSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Galaxy Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Galaxy Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Galaxy Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Water Sprite",
+    "file": "Galaxy Water Sprite - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_Galaxy"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Galaxy Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Galaxy Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_Galaxy"
+   },
+   {
+    "name": "Fishy Sprite",
+    "file": "Galaxy Fishy Sprite - Item - Fortnite.png",
+    "id": "ESD_FishySprite_Variant_Galaxy"
+   },
+   {
+    "name": "Air Sprite",
+    "file": "Galaxy Air Sprite - Item - Fortnite.png",
+    "id": "ESD_AirSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Galaxy Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Galaxy Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Demon Sprite",
+    "file": "Galaxy Demon Sprite - Item - Fortnite.png",
+    "id": "ESD_DemonSprite_Variant_Galaxy"
+   },
+   {
+    "name": "King Sprite",
+    "file": "Galaxy King Sprite - Item - Fortnite.png",
+    "id": "ESD_KingSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Striker Sprite",
+    "file": "Galaxy Striker Sprite - Item - Fortnite.png",
+    "id": "ESD_SoccerSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Aura Sprite",
+    "file": "Galaxy Aura Sprite - Item - Fortnite.png",
+    "id": "ESD_DrifterSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Dream Sprite",
+    "file": "Galaxy Dream Sprite - Item - Fortnite.png",
+    "id": "ESD_SleepySprite_Variant_Galactic"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Galaxy Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Boss Sprite",
+    "file": "Galaxy Boss Sprite - Item - Fortnite.png",
+    "id": "ESD_BossSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Seven Sprite",
+    "file": "Galaxy Seven Sprite - Item - Fortnite.png",
+    "id": "ESD_SevenSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Peeky Peely Sprite",
+    "file": "Galaxy Peeky Peely Sprite - Item - Fortnite.png",
+    "id": "ESD_PeelySprite_Variant_Galaxy"
+   },
+   {
+    "name": "Lootin' Llama Sprite",
+    "file": "Galaxy Lootin' Llama Sprite - Item - Fortnite.png",
+    "id": "ESD_LlamaSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Galaxy Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Galaxy Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_Galaxy"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Galaxy Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite_Variant_Galaxy"
+   }
+  ],
+  "Holofoil": [
+   {
+    "name": "Water Sprite",
+    "file": "Holofoil Water Sprite - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_Holofoil"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Holofoil Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_Holofoil"
+   },
+   {
+    "name": "Air Sprite",
+    "file": "Holofoil Air Sprite - Item - Fortnite.png",
+    "id": "ESD_AirSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Holofoil Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Holofoil Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite_Variant_Holofoil"
+   },
+   {
+    "name": "King Sprite",
+    "file": "Holofoil King Sprite - Item - Fortnite.png",
+    "id": "ESD_KingSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Striker Sprite",
+    "file": "Holofoil Striker Sprite - Item - Fortnite.png",
+    "id": "ESD_SoccerSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Seven Sprite",
+    "file": "Holofoil Seven Sprite - Item - Fortnite.png",
+    "id": "ESD_SevenSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Peeky Peely Sprite",
+    "file": "Holofoil Peeky Peely Sprite - Item - Fortnite.png",
+    "id": "ESD_PeelySprite_Variant_Holofoil"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Holofoil Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Holofoil Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Holofoil Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Water Sprite",
+    "file": "Holofoil Water Sprite - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_Holofoil"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Holofoil Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_Holofoil"
+   },
+   {
+    "name": "Air Sprite",
+    "file": "Holofoil Air Sprite - Item - Fortnite.png",
+    "id": "ESD_AirSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Holofoil Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Holofoil Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite_Variant_Holofoil"
+   },
+   {
+    "name": "King Sprite",
+    "file": "Holofoil King Sprite - Item - Fortnite.png",
+    "id": "ESD_KingSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Striker Sprite",
+    "file": "Holofoil Striker Sprite - Item - Fortnite.png",
+    "id": "ESD_SoccerSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Seven Sprite",
+    "file": "Holofoil Seven Sprite - Item - Fortnite.png",
+    "id": "ESD_SevenSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Peeky Peely Sprite",
+    "file": "Holofoil Peeky Peely Sprite - Item - Fortnite.png",
+    "id": "ESD_PeelySprite_Variant_Holofoil"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Holofoil Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Holofoil Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_Holofoil"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Holofoil Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite_Variant_Holofoil"
+   }
+  ],
+  "Cube": [
+   {
+    "name": "Earth Sprite",
+    "file": "Cube Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_Cube"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Cube Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_Cube"
+   },
+   {
+    "name": "Fishy Sprite",
+    "file": "Cube Fishy Sprite - Item - Fortnite.png",
+    "id": "ESD_FishySprite_Variant_Cube"
+   },
+   {
+    "name": "Dream Sprite",
+    "file": "Cube Dream Sprite - Item - Fortnite.png",
+    "id": "ESD_SleepySprite_Variant_Cube"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Cube Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite_Variant_Cube"
+   },
+   {
+    "name": "Boss Sprite",
+    "file": "Cube Boss Sprite - Item - Fortnite.png",
+    "id": "ESD_BossSprite_Variant_Cube"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Cube Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Cube"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Cube Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_Cube"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Cube Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite_Variant_Cube"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Cube Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_Cube"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Cube Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_Cube"
+   },
+   {
+    "name": "Fishy Sprite",
+    "file": "Cube Fishy Sprite - Item - Fortnite.png",
+    "id": "ESD_FishySprite_Variant_Cube"
+   },
+   {
+    "name": "Dream Sprite",
+    "file": "Cube Dream Sprite - Item - Fortnite.png",
+    "id": "ESD_SleepySprite_Variant_Cube"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Cube Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite_Variant_Cube"
+   },
+   {
+    "name": "Boss Sprite",
+    "file": "Cube Boss Sprite - Item - Fortnite.png",
+    "id": "ESD_BossSprite_Variant_Cube"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Cube Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Cube"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Cube Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_Cube"
+   },
+   {
+    "name": "Batman Sprite",
+    "file": "Cube Batman Sprite - Item - Fortnite.png",
+    "id": "ESD_FossilMealSprite_Variant_Cube"
+   }
+  ],
+  "Quack": [
+   {
+    "name": "Water Sprite",
+    "file": "Quack Water Sprite - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_Quack"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Quack Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_Quack"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Quack Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_Quack"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Quack Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Quack"
+   },
+   {
+    "name": "Water Sprite",
+    "file": "Quack Water Sprite - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_Quack"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Quack Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_Quack"
+   },
+   {
+    "name": "Fire Sprite",
+    "file": "Quack Fire Sprite - Item - Fortnite.png",
+    "id": "ESD_Spitfire_Variant_Quack"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Quack Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Quack"
+   }
+  ],
+  "Gem": [
+   {
+    "name": "Water Sprite",
+    "file": "Gem Water Sprite - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_Gem"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Gem Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_Gem"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Gem Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite_Variant_Gem"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Gem Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite_Variant_Gem"
+   },
+   {
+    "name": "Demon Sprite",
+    "file": "Gem Demon Sprite - Item - Fortnite.png",
+    "id": "ESD_DemonSprite_Variant_Gem"
+   },
+   {
+    "name": "Aura Sprite",
+    "file": "Gem Aura Sprite - Item - Fortnite.png",
+    "id": "ESD_DrifterSprite_Variant_Gem"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Gem Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite_Variant_Gem"
+   },
+   {
+    "name": "Lootin' Llama Sprite",
+    "file": "Gem Lootin' Llama Sprite - Item - Fortnite.png",
+    "id": "ESD_LlamaSprite_Variant_Gem"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Gem Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Gem"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Gem Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_Gem"
+   },
+   {
+    "name": "Water Sprite",
+    "file": "Gem Water Sprite - Item - Fortnite.png",
+    "id": "ESD_Water_Variant_Gem"
+   },
+   {
+    "name": "Earth Sprite",
+    "file": "Gem Earth Sprite - Item - Fortnite.png",
+    "id": "ESD_EarthSprite_Variant_Gem"
+   },
+   {
+    "name": "Duck Sprite",
+    "file": "Gem Duck Sprite - Item - Fortnite.png",
+    "id": "ESD_DuckSprite_Variant_Gem"
+   },
+   {
+    "name": "Ghost Sprite",
+    "file": "Gem Ghost Sprite - Item - Fortnite.png",
+    "id": "ESD_GhostSprite_Variant_Gem"
+   },
+   {
+    "name": "Demon Sprite",
+    "file": "Gem Demon Sprite - Item - Fortnite.png",
+    "id": "ESD_DemonSprite_Variant_Gem"
+   },
+   {
+    "name": "Aura Sprite",
+    "file": "Gem Aura Sprite - Item - Fortnite.png",
+    "id": "ESD_DrifterSprite_Variant_Gem"
+   },
+   {
+    "name": "Punk Sprite",
+    "file": "Gem Punk Sprite - Item - Fortnite.png",
+    "id": "ESD_PunkSprite_Variant_Gem"
+   },
+   {
+    "name": "Lootin' Llama Sprite",
+    "file": "Gem Lootin' Llama Sprite - Item - Fortnite.png",
+    "id": "ESD_LlamaSprite_Variant_Gem"
+   },
+   {
+    "name": "Zero Point Sprite",
+    "file": "Gem Zero Point Sprite - Item - Fortnite.png",
+    "id": "ESD_ZeroPointSprite_Variant_Gem"
+   },
+   {
+    "name": "Grim Sprite",
+    "file": "Gem Grim Sprite - Item - Fortnite.png",
+    "id": "ESD_GrimSprite_Variant_Gem"
+   }
+  ]
+ },
+ "Chapter 6": {
+  "ID": [
+   {
+    "name": "Water Sprite",
+    "file": "Water Sprite - Item - Fortnite.png",
+    "id": "WID_Sprite_Held_Water"
+   },
+   {
+    "name": "Air Sprite",
+    "file": "Air Sprite - Item - Fortnite.png",
+    "id": "WID_Sprite_Held_Air"
+   },
+   {
+    "name": "Dash Sprite",
+    "file": "Dash Sprite - Item - Fortnite.png",
+    "id": "WID_Sprite_Held_ZeroPoint"
+   },
+   {
+    "name": "Superman Sprite",
+    "file": "Superman Sprite - Item - Fortnite.png",
+    "id": "WID_Sprite_Held_WhisperRemedySweet"
+   }
+  ]
+ }
+}
