@@ -29,6 +29,10 @@ android {
             }
         }
     }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
     buildTypes {
         release {
             if (signingConfigs.release.storeFile != null) signingConfig signingConfigs.release

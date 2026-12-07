@@ -34,7 +34,11 @@ public class ApkUpdaterPlugin extends Plugin {
         try {
             PackageInfo info = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
             ret.put("versionName", info.versionName);
-            ret.put("versionCode", Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                ret.put("versionCode", info.getLongVersionCode());
+            } else {
+                ret.put("versionCode", (long) info.versionCode);
+            }
         } catch (Exception e) {
             ret.put("versionName", "0.0.0");
         }
@@ -44,7 +48,10 @@ public class ApkUpdaterPlugin extends Plugin {
     @PluginMethod
     public void canInstall(PluginCall call) {
         JSObject ret = new JSObject();
-        boolean allowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getContext().getPackageManager().canRequestPackageInstalls();
+        boolean allowed = true;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            allowed = getContext().getPackageManager().canRequestPackageInstalls();
+        }
         ret.put("allowed", allowed);
         call.resolve(ret);
     }
@@ -97,7 +104,7 @@ public class ApkUpdaterPlugin extends Plugin {
                     break;
                 }
 
-                long total = conn.getContentLengthLong();
+                long total = conn.getContentLength();
                 long done = 0;
                 int lastPercent = -1;
                 try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(apk)) {
