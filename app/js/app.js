@@ -77,6 +77,7 @@
   const rarityName = id => { const r = IDX.rarity[id] || {}; return (EN() ? ({ rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic', world: 'World' }[id]) : r.name) || r.name || '—'; };
   const isLive = sp => !sp.vaulted && sp.seasons.includes(DB.current);
   const spriteSeasons = () => DB.seasons.filter(s => s.available.length);
+  const latestSeason = () => { const l = spriteSeasons(); return l.some(s => s.id === DB.current) ? DB.current : (l.length ? l[l.length - 1].id : 'all'); };
 
   async function loadData() {
     let bundled = null;
@@ -623,7 +624,6 @@
   const fHas = (c, id, v, mode) => !!((((c || {})[id] || {})[mode === 'm' ? 'mforms' : 'forms']) || {})[v];
   const meHas = (id, v, mode) => (mode === 'm' ? hasM(id, v) : hasF(id, v));
   const duoKind = (a, b) => (a && b ? 'both' : a ? 'heneeds' : b ? 'ineed' : 'none');
-  const latestSeason = () => { const l = spriteSeasons(); return l.some(s => s.id === DB.current) ? DB.current : (l.length ? l[l.length - 1].id : 'all'); };
   const saveDuo = () => store.set('fortdex.duo', { filter: DUO.filter, mode: DUO.mode });
   function duoCounts(c, mode, season) {
     const n = { total: 0, mine: 0, his: 0, both: 0, heneeds: 0, ineed: 0, none: 0 };
@@ -839,6 +839,7 @@
     if (r.name === 'esprit') { if (!ROUTE.rendered) { ROUTE = { name: 'esprits', rendered: true }; draw('esprits'); } openDetail(r.arg); return; }
     const same = ROUTE.name === r.name && ROUTE.arg === r.arg;
     if (r.name === 'duo' && !same) DUO.season = null;
+    if (r.name === 'esprits' && (!same || !ROUTE.rendered) && ![...r.params.keys()].length && !F.q.trim()) { F.season = latestSeason(); saveFilters(); }
     ROUTE = Object.assign(r, { rendered: true });
     draw(r.name, r.arg, r.params, keepScroll || false, !same && !keepScroll);
   }
@@ -942,7 +943,7 @@
     if (f) { F[f.dataset.f] = f.dataset.v; saveFilters(); $$(`[data-f="${f.dataset.f}"]`).forEach(b => b.classList.toggle('on', b === f)); renderDexResults(); return; }
     const rar = t.closest('[data-rar]');
     if (rar) { const id = rar.dataset.rar; F.rarity = F.rarity.includes(id) ? F.rarity.filter(x => x !== id) : F.rarity.concat(id); rar.classList.toggle('on'); saveFilters(); renderDexResults(); return; }
-    if (t.closest('[data-reset-filters]')) { F = Object.assign({}, DEF_F, { rarity: [] }); saveFilters(); $('#globalSearch').value = ''; draw('esprits'); return; }
+    if (t.closest('[data-reset-filters]')) { F = Object.assign({}, DEF_F, { rarity: [], season: latestSeason() }); saveFilters(); $('#globalSearch').value = ''; draw('esprits'); return; }
     const vt = t.closest('[data-variant]');
     if (vt) { selVariant = vt.dataset.variant; openDetail(openId, true); return; }
     const act = t.closest('[data-act]');
@@ -1106,7 +1107,9 @@
     let deb;
     gs.addEventListener('input', () => {
       clearTimeout(deb);
-      deb = setTimeout(() => { F.q = gs.value; saveFilters(); if (ROUTE.name !== 'esprits') location.hash = '#/esprits'; else renderDexResults(); }, 120);
+      deb = setTimeout(() => {
+        if (gs.value.trim() && !F.q.trim()) { F.season = 'all'; const ss = $('[data-fsel="season"]'); if (ss) ss.value = 'all'; }
+        F.q = gs.value; saveFilters(); if (ROUTE.name !== 'esprits') location.hash = '#/esprits'; else renderDexResults(); }, 120);
     });
     let frDeb;
     document.addEventListener('input', e => {
