@@ -163,7 +163,6 @@
         <div class="srow-txt">
           <div class="srow-top"><span class="num">${numStr(sp.num)}</span>${rarityPill(sp.rarity)}${live ? '<span class="pill live">En jeu</span>' : ''}</div>
           <h3>${esc(spName(sp))}</h3>
-          <small>${esc(seasonShort(sp.season))}${PREFS.showEn && spAlt(sp) && spAlt(sp) !== spName(sp) ? ' · ' + esc(spAlt(sp)) : ''}</small>
           <p>${esc(spEffect(sp))}</p>
         </div>
         <div class="srow-side">${progHtml(sp)}${crownBtn(sp)}</div>
@@ -201,7 +200,7 @@
     $$('[data-gprog]').forEach(el => { const l = (GROUPS[el.dataset.gprog] || []).map(i => IDX.sprite[i]).filter(Boolean); el.innerHTML = groupProg(stats(l)); });
     const hs = $('#headStat'); if (hs) { const s = stats(); hs.innerHTML = headStat(s); }
   }
-  const headStat = s => `<b>${s.ownedF}<small>/${s.forms}</small></b><span>variantes obtenues · <i class="crown-inline">${ICON.crown}</i> ${s.mastered} maîtrisé${s.mastered > 1 ? 's' : ''}</span>`;
+  const headStat = s => `<b>${s.ownedF}<small>/${s.forms}</small></b><span>variantes · <i class="crown-inline">${ICON.crown}</i> ${s.mastered} maîtrisé${s.mastered > 1 ? 's' : ''}</span>`;
   function mini(sp) {
     const of = ownedForms(sp), tot = sp.variants.length;
     return `<div class="mini" data-open="${sp.id}">${art(sp)}<span class="mbadge ${of === tot ? 'full' : of ? 'part' : ''}">${ICON.star}${of}/${tot}</span><span class="mcrown" ${isMastered(sp) ? '' : 'hidden'} title="Maîtrisé">${ICON.crown}</span><span class="mname">${esc(spName(sp))}</span></div>`;
@@ -270,14 +269,12 @@
     const up = upcomingLeaks();
     return `
     <section class="home-hero">
-      <img class="home-logo" src="img/brand/logo-full.webp" alt="FortDex — Explore. Découvre. Collectionne.">
       <div class="home-hero-txt">
         ${cur ? `<span class="pill live">${esc(cur.chapter)} · ${esc(cur.label)} en cours</span>
         <h1 class="h-display">${esc(cur.name)}</h1>
         <p>${esc(cur.summary)}</p>` : ''}
         <div class="hero-actions">
           <a class="btn primary" href="#/esprits">Tous les esprits</a>
-          ${cur ? `<a class="btn" href="#/esprits?status=live">Disponibles en jeu</a>` : ''}
           <a class="btn ghost" href="#/leaks">${ICON.eye} Leaks</a>
         </div>
       </div>
@@ -286,16 +283,16 @@
     <div class="stats">
       <a class="panel stat" href="#/collection"><b class="grad-text">${st.owned}<small>/${st.total}</small></b><span>esprits obtenus</span></a>
       <a class="panel stat" href="#/collection"><b>${st.ownedF}<small>/${st.forms}</small></b><span>variantes obtenues</span></a>
-      ${cs ? `<a class="panel stat" href="#/esprits?status=live"><b>${cs.ownedF}<small>/${cs.forms}</small></b><span>variantes de la saison en cours</span></a>` : ''}
+      ${cs ? `<a class="panel stat" href="#/esprits?status=live"><b>${cs.ownedF}<small>/${cs.forms}</small></b><span>variantes de la saison</span></a>` : ''}
       <a class="panel stat" href="#/leaks"><b>${up.length}</b><span>leaks à venir</span></a>
     </div>
     ${cur ? `<section class="section">
-      <div class="section-title"><h2 class="h-display">En jeu maintenant</h2><a href="#/esprits?status=live">Cocher mes variantes →</a></div>
+      <div class="section-title"><h2 class="h-display">En jeu maintenant</h2><a href="#/esprits?status=live">Tout voir →</a></div>
       <div class="panel now-grid">${cur.available.map(mini).join('')}</div>
     </section>` : ''}
     <div class="two-col section">
       <section>
-        <div class="section-title"><h2 class="h-display">Prochainement</h2><a href="#/leaks">Tous les leaks →</a></div>
+        <div class="section-title"><h2 class="h-display">Prochainement</h2><a href="#/leaks">Tout voir →</a></div>
         <div class="panel lmini-list">${up.slice(0, 4).map(leakMini).join('') || '<p class="muted">Aucun leak à venir pour le moment.</p>'}</div>
       </section>
       <section>
@@ -314,8 +311,7 @@
   };
 
   views.saisons = function () {
-    let html = `<div class="page-head"><div><h1 class="h-display">Les <span class="grad-text">saisons</span></h1>
-      <p>Chronologie complète depuis l'apparition des esprits. Clique sur une saison pour voir ses esprits, ses formes spéciales et ta progression.</p></div></div><div class="timeline">`;
+    let html = `<div class="page-head"><div><h1 class="h-display">Les <span class="grad-text">saisons</span></h1></div></div><div class="timeline">`;
     let chapter = '';
     DB.seasons.slice().reverse().forEach(s => {
       if (s.chapter !== chapter) { chapter = s.chapter; html += `<div class="chapter-label">${esc(chapter)}</div>`; }
@@ -326,18 +322,15 @@
         return;
       }
       const st = stats(list);
-      const byR = DB.rarities.map(r => ({ r, n: list.filter(x => x.rarity === r.id).length })).filter(x => x.n);
       html += `<div class="panel season has ${isCur ? 'current-s' : ''}" data-href="#/saison/${s.id}">
         <div class="season-top">
           <h3 class="h-display">${esc(seasonTitle(s))}</h3>
           ${isCur ? '<span class="pill live">En cours</span>' : ''}
-          <span class="meta">${fmtDate(s.start)} → ${fmtDate(s.end)} · ${esc(s.map)} · ${esc(s.version)}</span>
+          <span class="meta">${fmtDate(s.start)} → ${fmtDate(s.end)}</span>
           <span class="count">${s.sprites.length}<small>${s.sprites.length > 1 ? 'nouveaux' : 'nouveau'}</small></span>
         </div>
-        <p>${esc(s.summary)}</p>
         <div class="season-faces">${list.slice(0, 18).map(sp => art(sp)).join('')}${list.length > 18 ? `<span class="pill" style="height:46px">+${list.length - 18}</span>` : ''}</div>
-        <div class="rbar">${byR.map(x => `<i style="width:${(x.n / list.length) * 100}%;background:${x.r.color}" title="${esc(x.r.name)} : ${x.n}"></i>`).join('')}</div>
-        <div class="small muted" style="margin-top:8px">${list.length} esprit${list.length > 1 ? 's' : ''} disponible${list.length > 1 ? 's' : ''} · variantes obtenues : ${st.ownedF}/${st.forms} (${st.pf} %)</div>
+        <div class="sfoot">${list.length} esprit${list.length > 1 ? 's' : ''} · ${st.ownedF}/${st.forms} variantes</div>
       </div>`;
     });
     return html + '</div>';
@@ -360,9 +353,7 @@
       <div class="facts">
         ${s.id === DB.current ? '<span class="pill live">En cours</span>' : ''}
         <span class="pill">${fmtDate(s.start)} → ${fmtDate(s.end)}</span>
-        <span class="pill">Carte : ${esc(s.map)}</span><span class="pill">${esc(s.version)}</span>
-        <span class="pill">${s.sprites.length} nouveaux esprits</span>
-        <span class="pill" style="color:var(--ok)">Collection : ${st.owned}/${st.total} · formes ${st.ownedF}/${st.forms}</span>
+        <span class="pill">${esc(s.map)}</span><span class="pill">${esc(s.version)}</span>
       </div>
       <div class="season-nav">
         ${prev ? `<a class="btn sm" href="#/saison/${prev.id}">${ICON.left} ${esc(prev.chapter.replace('Chapitre', 'Ch.'))} ${esc(prev.label)}</a>` : ''}
@@ -371,14 +362,14 @@
       </div>
     </section>`;
     if (vids.length) {
-      html += `<div class="section-title"><h2 class="h-display">Formes spéciales de la saison</h2></div>
-      <div class="variants-strip">${vids.map(v => `<div class="vchip"><b>${esc(IDX.variant[v].name)} <span class="dim small">· ${esc(IDX.variant[v].name_en)}</span></b><span>${esc(IDX.variant[v].effect)}</span></div>`).join('')}</div>`;
+      html += `<div class="section-title"><h2 class="h-display">Formes spéciales</h2></div>
+      <div class="variants-strip">${vids.map(v => `<div class="vchip"><b>${esc(EN() ? IDX.variant[v].name_en : IDX.variant[v].name)}</b><span>${esc(IDX.variant[v].effect)}</span></div>`).join('')}</div>`;
     }
     GROUPS = {};
     const R = id => (IDX.rarity[id] || {}).order || 0;
     const fresh = s.sprites.slice().sort((x, y) => R(y.rarity) - R(x.rarity) || x.num - y.num);
-    if (fresh.length) html += rowsSection('new', `Nouveaux esprits <span class="dim small">(${fresh.length})</span>`, 'Arrivés pendant cette saison', fresh);
-    if (returning.length) html += rowsSection('back', `Toujours disponibles <span class="dim small">(${returning.length})</span>`, 'Esprits des saisons précédentes encore obtenables', returning);
+    if (fresh.length) html += rowsSection('new', `Nouveaux esprits <span class="dim small">(${fresh.length})</span>`, '', fresh);
+    if (returning.length) html += rowsSection('back', `Toujours disponibles <span class="dim small">(${returning.length})</span>`, '', returning);
     VIEW_LIST = fresh.concat(returning).map(x => x.id);
     return html;
   };
@@ -422,12 +413,11 @@
       saveFilters();
     }
     const chip = (key, val, label) => `<button class="chip ${F[key] === val ? 'on' : ''}" data-f="${key}" data-v="${val}">${esc(label)}</button>`;
-    return `<div class="page-head"><div><h1 class="h-display">Les <span class="grad-text">esprits</span></h1>
-      <p>Une ligne par esprit avec toutes ses variantes. Touche l'<b class="star-inline">${ICON.star}</b> d'une variante dès que tu l'as obtenue, et la <b class="crown-inline">${ICON.crown}</b> quand l'esprit est maîtrisé (niveau 5). Touche une image pour ouvrir la fiche.</p></div>
+    return `<div class="page-head"><div><h1 class="h-display">Les <span class="grad-text">esprits</span></h1></div>
       <div class="head-stat" id="headStat">${headStat(stats())}</div></div>
     <div class="panel filters" id="filters">
       <div class="filter-row">
-        ${chip('status', 'all', 'Tous')}${chip('status', 'live', 'En jeu maintenant')}${chip('status', 'missing', 'À compléter')}${chip('status', 'complete', 'Complets')}${chip('status', 'mastered', 'Maîtrisés')}${chip('status', 'unmastered', 'Non maîtrisés')}
+        ${chip('status', 'all', 'Tous')}${chip('status', 'live', 'En jeu')}${chip('status', 'missing', 'À compléter')}${chip('status', 'complete', 'Complets')}${chip('status', 'mastered', 'Maîtrisés')}${chip('status', 'unmastered', 'Non maîtrisés')}
       </div>
       <div class="filter-row">
         ${DB.rarities.filter(r => DB.sprites.some(s => s.rarity === r.id)).map(r => `<button class="chip ${F.rarity.includes(r.id) ? 'on' : ''}" data-rar="${r.id}" style="--c:${r.color}"><i class="sw"></i>${esc(r.name)}</button>`).join('')}
@@ -453,7 +443,7 @@
       const by = {};
       list.forEach(sp => (by[sp.season] = by[sp.season] || []).push(sp));
       const order = DB.seasons.slice().reverse().filter(s => by[s.id]);
-      box.innerHTML = order.map(s => rowsSection(s.id, esc(seasonTitle(s)), `${fmtDate(s.start)} → ${fmtDate(s.end)} · ${esc(s.map)} · ${esc(s.version)}`, by[s.id], s.id === DB.current ? '<span class="pill live">En cours</span>' : '')).join('');
+      box.innerHTML = order.map(s => rowsSection(s.id, esc(seasonTitle(s)), '', by[s.id], s.id === DB.current ? '<span class="pill live">En cours</span>' : '')).join('');
       VIEW_LIST = order.flatMap(s => GROUPS[s.id]);
     } else {
       box.innerHTML = rowsSection('all', 'Résultats', '', list);
@@ -474,7 +464,7 @@
     const cur = IDX.season[DB.current];
     const missingCur = cur ? cur.available.filter(s => !isComplete(s)) : [];
     GROUPS = {};
-    return `<div class="page-head"><div><h1 class="h-display">Ma <span class="grad-text">collection</span></h1><p>Chaque étoile cochée dans la page Esprits compte ici. Ta progression reste sur cet appareil : exporte-la pour la sauvegarder ou la transférer entre ton PC et ton téléphone.</p></div></div>
+    return `<div class="page-head"><div><h1 class="h-display">Ma <span class="grad-text">collection</span></h1></div></div>
     <div class="coll-top">
       <div class="panel ring-card">
         <div class="ring"><svg viewBox="0 0 190 190"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34dcff"/><stop offset="1" stop-color="#1240ff"/></linearGradient></defs><circle class="bg" cx="95" cy="95" r="80"/><circle class="fg" cx="95" cy="95" r="80" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - st.p / 100)}"/></svg>
@@ -486,18 +476,18 @@
           <div class="fact"><small>Esprits %</small><b>${st.p} %</b></div>
         </div>
       </div>
-      <div class="panel bars"><h3 class="h-display" style="font-size:20px;margin:0 0 4px">Variantes par saison</h3>${seasonRows}</div>
+      <div class="panel bars"><h3 class="h-display">Par saison</h3>${seasonRows}</div>
     </div>
     <div class="two-col section" style="margin-top:16px">
-      <div class="panel bars"><h3 class="h-display" style="font-size:20px;margin:0 0 4px">Variantes par rareté</h3>${rarRows}</div>
-      <div class="panel bars"><h3 class="h-display" style="font-size:20px;margin:0 0 4px">Par type de variante</h3>${varRows}</div>
+      <div class="panel bars"><h3 class="h-display">Par rareté</h3>${rarRows}</div>
+      <div class="panel bars"><h3 class="h-display">Par variante</h3>${varRows}</div>
     </div>
-    ${missingCur.length ? `<div class="section">${rowsSection('todo', 'À compléter cette saison', 'Esprits en jeu dont il te manque au moins une variante', missingCur)}</div>` : ''}
+    ${missingCur.length ? `<div class="section">${rowsSection('todo', 'À compléter cette saison', '', missingCur)}</div>` : ''}
     <section class="section"><div class="panel tools">
-      <p><b>Sauvegarde.</b> Exporte ta collection dans un fichier (ou dans le presse-papiers sur Android), puis importe-la sur un autre appareil.</p>
+      <p>Sauvegarde</p>
       <button class="btn primary" data-act="export">${ICON.download} Exporter</button>
-      <button class="btn" data-act="import">${ICON.upload} Importer un fichier</button>
-      <button class="btn" data-act="paste">Coller une sauvegarde</button>
+      <button class="btn" data-act="import">${ICON.upload} Importer</button>
+      <button class="btn ghost" data-act="paste">Coller</button>
       <button class="btn danger" data-act="reset" style="margin-left:auto">Tout réinitialiser</button>
     </div></section>`;
   };
@@ -508,7 +498,7 @@
       const v = [...new Set(s.sprites.flatMap(sp => sp.variants.map(x => x.id)))];
       return { s, v };
     });
-    return `<div class="page-head"><div><h1 class="h-display">Le <span class="grad-text">guide</span></h1><p>Tout comprendre aux esprits : leur fonctionnement selon les époques, la progression, la poussière d'esprit et les formes spéciales.</p></div></div>
+    return `<div class="page-head"><div><h1 class="h-display">Le <span class="grad-text">guide</span></h1></div></div>
     <div class="guide">
       <nav class="panel toc"><a href="#g-intro" data-anchor>Qu'est-ce qu'un esprit ?</a><a href="#g-c6" data-anchor>Chapitre 6 : sanctuaires</a><a href="#g-c7" data-anchor>Chapitre 7 : collection</a><a href="#g-xp" data-anchor>Niveaux et XP</a><a href="#g-dust" data-anchor>Poussière d'esprit</a><a href="#g-forms" data-anchor>Formes spéciales</a><a href="#g-codes" data-anchor>Codes de triche</a><a href="#g-tips" data-anchor>Astuces</a></nav>
       <div>
@@ -553,33 +543,31 @@
   views.parametres = function () {
     const u = Platform.state;
     const plat = { windows: 'Windows', android: 'Android', web: 'Navigateur web' }[Platform.kind];
-    return `<div class="page-head"><div><h1 class="h-display">Réglages</h1><p>Mises à jour, préférences et informations sur FortDex.</p></div></div>
+    return `<div class="page-head"><div><h1 class="h-display">Réglages</h1></div></div>
     <div class="settings">
       <div class="panel setting"><h3 class="h-display">Application</h3>
         <div class="kv"><span>Version</span><b>${esc(Platform.version)}</b></div>
         <div class="kv"><span>Plateforme</span><b>${plat}</b></div>
         ${(() => { const r = store.get('fortdex.reg', {}); const n = r.install || r.visit; return n ? `<div class="kv"><span>${r.install ? 'Installation' : 'Visiteur'}</span><b>n° ${fmtNum(n)}</b></div>` : ''; })()}
         <div class="kv"><span>Mises à jour</span><b id="updState">${updText(u)}</b></div>
-        <div class="btns">${Platform.kind !== 'web' ? `<button class="btn primary" data-act="check-update">${ICON.refresh} Rechercher une mise à jour</button>` : ''}
+        <div class="btns">${Platform.kind !== 'web' ? `<button class="btn primary" data-act="check-update">${ICON.refresh} Vérifier</button>` : ''}
           ${(u.status === 'available' || u.status === 'ready') ? `<button class="btn" data-act="install-update">${u.status === 'ready' ? 'Redémarrer et installer' : 'Installer la mise à jour'}</button>` : ''}</div>
-        <p class="small dim" style="margin-top:12px">${Platform.kind === 'windows' ? "FortDex vérifie GitHub au démarrage puis toutes les 4 h, télécharge la mise à jour en arrière-plan et l'installe au redémarrage." : Platform.kind === 'android' ? "FortDex vérifie GitHub à chaque ouverture et te propose d'installer la nouvelle version en un geste." : 'La version web est toujours à jour.'}</p>
       </div>
-      <div class="panel setting"><h3 class="h-display">Base des esprits</h3>
+      <div class="panel setting"><h3 class="h-display">Données</h3>
         <div class="kv"><span>Esprits</span><b>${DB.sprites.length}</b></div>
         <div class="kv"><span>Version des données</span><b>${esc(DB.dataVersion)}</b></div>
         <div class="kv"><span>Dernière mise à jour</span><b>${fmtDate(DB.updated)}</b></div>
-        <div class="btns"><button class="btn" data-act="refresh-data">${ICON.refresh} Actualiser maintenant</button></div>
-        <p class="small dim" style="margin-top:12px">La liste des esprits se met à jour toute seule depuis GitHub, sans réinstaller l'application, dès qu'un nouvel esprit est ajouté.</p>
+        <div class="btns"><button class="btn" data-act="refresh-data">${ICON.refresh} Actualiser</button></div>
       </div>
       <div class="panel setting"><h3 class="h-display">Préférences</h3>
-        <div class="switch"><span>Noms des esprits<small>Comme dans le jeu : choisis la langue de ton jeu Fortnite.</small></span>
+        <div class="switch"><span>Noms des esprits<small>Comme dans ton jeu.</small></span>
           <div class="seg lang-seg"><button data-lang="fr" class="${!EN() ? 'on' : ''}">Français</button><button data-lang="en" class="${EN() ? 'on' : ''}">English</button></div></div>
-        <label class="switch"><span>Afficher aussi l'autre nom<small>${EN() ? 'Le nom français sous le nom anglais.' : 'Le nom anglais sous le nom français.'}</small></span><input type="checkbox" data-pref="showEn" ${PREFS.showEn ? 'checked' : ''}></label>
-        <label class="switch"><span>Réduire les animations<small>Interface plus sobre et plus rapide.</small></span><input type="checkbox" data-pref="reduceMotion" ${PREFS.reduceMotion ? 'checked' : ''}></label>
-        <label class="switch"><span>Compteur anonyme<small>À la première ouverture, FortDex envoie un identifiant aléatoire (aucune donnée personnelle) pour compter les installations et les visites.</small></span><input type="checkbox" data-pref="stats" ${PREFS.stats ? 'checked' : ''}></label>
-        ${Platform.kind === 'android' ? `<label class="switch"><span>Vérifier les mises à jour au démarrage<small>Recommandé.</small></span><input type="checkbox" data-pref="autoUpdate" ${PREFS.autoUpdate ? 'checked' : ''}></label>` : ''}
+        <label class="switch"><span>${EN() ? 'Afficher aussi le nom français' : 'Afficher aussi le nom anglais'}</span><input type="checkbox" data-pref="showEn" ${PREFS.showEn ? 'checked' : ''}></label>
+        <label class="switch"><span>Réduire les animations</span><input type="checkbox" data-pref="reduceMotion" ${PREFS.reduceMotion ? 'checked' : ''}></label>
+        <label class="switch"><span>Compteur anonyme<small>Identifiant aléatoire, aucune donnée personnelle.</small></span><input type="checkbox" data-pref="stats" ${PREFS.stats ? 'checked' : ''}></label>
+        ${Platform.kind === 'android' ? `<label class="switch"><span>Mises à jour au démarrage</span><input type="checkbox" data-pref="autoUpdate" ${PREFS.autoUpdate ? 'checked' : ''}></label>` : ''}
       </div>
-      <div class="panel setting"><h3 class="h-display">Télécharger FortDex</h3>
+      <div class="panel setting"><h3 class="h-display">Télécharger</h3>
         <div class="downloads">
           <button class="btn" data-dl="exe">${ICON.windows} Windows</button>
           <button class="btn" data-dl="apk">${ICON.android} Android (APK)</button>
@@ -605,17 +593,15 @@
       ['Abandonnés ou contredits', '', all.filter(l => l.status === 'scrapped')],
     ];
     const chip = (val, label) => `<button class="chip ${LF.status === val ? 'on' : ''}" data-lf="${val}">${esc(label)}</button>`;
-    return `<div class="page-head"><div><h1 class="h-display">Les <span class="grad-text">leaks</span></h1>
-      <p>Esprits, variantes, événements et nouveautés repérés avant leur annonce, avec une date de sortie probable quand elle est connue.</p></div></div>
+    return `<div class="page-head"><div><h1 class="h-display">Les <span class="grad-text">leaks</span></h1></div></div>
     <div class="panel leak-notice">
-      <b>Infos non officielles.</b> Elles viennent de dataminers (HYPEX, ShiinaBR, blortzen…) qui analysent les fichiers des mises à jour. Rien n'est garanti tant qu'Epic ne l'a pas annoncé : un contenu peut changer, être repoussé ou abandonné. FortDex ne déchiffre pas le jeu lui-même : il rassemble ce qui a déjà été publié et cite chaque source. Liste mise à jour le ${fmtDate(DB.updated)}.
-      <details class="legend-box"><summary>Comprendre les badges de fiabilité</summary><div class="legend">${Object.keys(CONF).map(k => `<span class="lg">${confBadge({ confidence: k })}<small>${esc(CONF_HELP[k])}</small></span>`).join('')}</div></details>
+      <span><b>Non officiel.</b> Rien n'est garanti tant qu'Epic ne l'a pas annoncé.</span>
+      <details class="legend-box"><summary>Fiabilité</summary><div class="legend">${Object.keys(CONF).map(k => `<span class="lg">${confBadge({ confidence: k })}<small>${esc(CONF_HELP[k])}</small></span>`).join('')}</div></details>
     </div>
     <div class="panel filters">
-      <div class="filter-row">${chip('all', 'Tous')}${chip('upcoming', 'À venir')}${chip('waiting', 'En suspens')}${chip('released', 'Sortis')}${chip('scrapped', 'Abandonnés')}</div>
-      <div class="filter-row"><select class="select" data-lsel="cat"><option value="all">Toutes les catégories</option>${cats.map(c => `<option ${LF.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><span class="result-count">${all.length} info${all.length > 1 ? 's' : ''}</span></div>
+      <div class="filter-row">${chip('all', 'Tous')}${chip('upcoming', 'À venir')}${chip('waiting', 'En suspens')}${chip('released', 'Sortis')}${chip('scrapped', 'Abandonnés')}<select class="select" data-lsel="cat"><option value="all">Toutes les catégories</option>${cats.map(c => `<option ${LF.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><span class="result-count">${all.length} info${all.length > 1 ? 's' : ''}</span></div>
     </div>
-    ${groups.filter(g => g[2].length).map(([h, sub, l]) => `<section class="lgroup"><h2 class="h-display">${esc(h)} <small>${l.length}</small></h2>${sub ? `<p class="dim small lsub">${esc(sub)}</p>` : ''}<div class="leaks">${l.map(leakCard).join('')}</div></section>`).join('') || '<div class="empty"><b>Aucun leak</b>Change de filtre.</div>'}`;
+    ${groups.filter(g => g[2].length).map(([h, sub, l]) => `<section class="lgroup"><h2 class="h-display">${esc(h)} <small>${l.length}</small></h2><div class="leaks">${l.map(leakCard).join('')}</div></section>`).join('') || '<div class="empty"><b>Aucun leak</b>Change de filtre.</div>'}`;
   };
 
   function notFound() { return `<div class="empty"><b>Page introuvable</b><a class="btn" href="#/">Retour à l'accueil</a></div>`; }

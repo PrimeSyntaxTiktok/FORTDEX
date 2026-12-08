@@ -42,7 +42,7 @@ function setupUpdater() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1380, height: 880, minWidth: 420, minHeight: 600,
-    backgroundColor: '#070b1a',
+    backgroundColor: '#090b10',
     title: 'FortDex',
     icon: path.join(__dirname, '..', 'build', 'icon.ico'),
     autoHideMenuBar: true,
