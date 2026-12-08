@@ -624,6 +624,11 @@
   const fHas = (c, id, v, mode) => !!((((c || {})[id] || {})[mode === 'm' ? 'mforms' : 'forms']) || {})[v];
   const meHas = (id, v, mode) => (mode === 'm' ? hasM(id, v) : hasF(id, v));
   const duoKind = (a, b) => (a && b ? 'both' : a ? 'heneeds' : b ? 'ineed' : 'none');
+  const duoTxt = (k, n, name, num = x => x) => {
+    const one = n <= 1, nm = esc(name);
+    if (k === 'heneeds') return L(`Tu as ${num(n)} esprit${one ? '' : 's'} manquant${one ? '' : 's'} à ${nm}`, `You have ${num(n)} sprite${one ? '' : 's'} ${nm} is missing`);
+    return L(`${nm} a ${num(n)} esprit${one ? '' : 's'} qui te manque${one ? '' : 'nt'}`, `${nm} has ${num(n)} sprite${one ? '' : 's'} you're missing`);
+  };
   const saveDuo = () => store.set('fortdex.duo', { filter: DUO.filter, mode: DUO.mode });
   function duoCounts(c, mode, season) {
     const n = { total: 0, mine: 0, his: 0, both: 0, heneeds: 0, ineed: 0, none: 0 };
@@ -684,7 +689,7 @@
       if (!w || (!w.coll && !w.error)) return '<small class="fr-q dim">…</small>';
       if (w.error) return `<small class="fr-q dim">${L('Collection indisponible', 'Collection unavailable')}</small>`;
       const n = duoCounts(w.coll, 'f');
-      return `<small class="fr-q"><span class="t-ok">${L('Te manque', 'You need')} ${n.ineed}</span> · <span class="fr-his">${L('Lui manque', 'They need')} ${n.heneeds}</span></small>`;
+      return `<small class="fr-q"><span class="fr-his">${duoTxt('heneeds', n.heneeds, f.pseudo)}</span><span class="t-ok">${duoTxt('ineed', n.ineed, f.pseudo)}</span></small>`;
     };
     let html = '';
     if (FR.incoming.length) html += `<section class="panel fr-list section"><h3 class="h-display">${L('Demandes reçues', 'Requests')} <span class="pill">${FR.incoming.length}</span></h3>${FR.incoming.map(m => memberRow(m)).join('')}</section>`;
@@ -711,14 +716,14 @@
     if (!DUO.season) DUO.season = latestSeason();
     const c = w.coll, mode = DUO.mode, season = DUO.season, n = duoCounts(c, mode, season);
     const me = (Cloud.profile && Cloud.profile.pseudo) || L('Toi', 'You');
-    const card = (k, label, cls) => `<button class="panel kpi duo-k ${cls} ${DUO.filter === k ? 'on' : ''}" data-duof="${k}"><b>${n[k]}</b><span>${label}</span></button>`;
-    const filters = { ineed: L('Te manque', 'You need'), heneeds: L(`Manque à ${f.pseudo}`, `${f.pseudo} needs`), both: L('Vous deux', 'Both of you'), none: L('Personne', 'Neither') };
+    if (DUO.filter !== 'ineed' && DUO.filter !== 'heneeds') DUO.filter = 'heneeds';
+    const card = (k, cls) => `<button class="panel kpi duo-k ${cls} ${DUO.filter === k ? 'on' : ''}" data-duof="${k}"><span class="duo-txt">${duoTxt(k, n[k], f.pseudo, x => `<b>${x}</b>`)}</span></button>`;
     let html = `<div class="duo-bars panel">
         <div class="duo-bar"><span class="lbl">${esc(me)}</span><div class="track"><i style="width:${pct(n.mine, n.total)}%"></i></div><span class="v">${n.mine}/${n.total}</span></div>
         <div class="duo-bar his"><span class="lbl">${esc(f.pseudo)}</span><div class="track"><i style="width:${pct(n.his, n.total)}%"></i></div><span class="v">${n.his}/${n.total}</span></div>
         <div class="duo-tools"><select class="select" data-duos><option value="all">${L('Toutes les saisons', 'All seasons')}</option>${spriteSeasons().slice().reverse().map(s => `<option value="${s.id}" ${season === s.id ? 'selected' : ''}>${esc(seasonShort(s.id))} — ${esc(seasonNm(s))}</option>`).join('')}</select><div class="seg duo-mode"><button class="${mode === 'f' ? 'on' : ''}" data-duom="f">${ICON.chk} ${L('Obtenues', 'Owned')}</button><button class="${mode === 'm' ? 'on' : ''}" data-duom="m">${ICON.crown} ${L('Maîtrisées', 'Mastered')}</button></div></div>
       </div>
-      <div class="kpis duo-kpis">${card('ineed', filters.ineed, 'k-me')}${card('heneeds', filters.heneeds, 'k-his')}${card('both', filters.both, 'k-both')}${card('none', filters.none, 'k-none')}</div>`;
+      <div class="kpis duo-kpis">${card('heneeds', 'k-his')}${card('ineed', 'k-me')}</div>`;
     const by = {};
     DB.sprites.forEach(sp => {
       if (season !== 'all' && sp.season !== season) return;
