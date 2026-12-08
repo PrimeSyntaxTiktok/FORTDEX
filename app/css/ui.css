@@ -85,6 +85,12 @@ body.gated .app, body.gated #modal { display: none !important; }
 .pf input[disabled] { opacity: .45; }
 .pf.good input { border-color: rgba(61, 220, 140, .35); }
 .pf.bad input { border-color: rgba(255, 90, 110, .7); }
+.pf.gender { grid-column: 1 / -1; }
+.pf-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pf-seg button { height: 46px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(0, 0, 0, .25); color: var(--muted); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
+.pf-seg button:hover { color: var(--text); }
+.pf-seg button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.pf.bad .pf-seg button { border-color: rgba(255, 90, 110, .7); }
 .pf-err { color: #ff9aa8; font-size: 12px; min-height: 0; }
 .pf-err:empty { display: none; }
 .combo { position: relative; }
@@ -373,7 +379,8 @@ body.no-motion .gate-spin, body.no-motion .btn.busy::after { animation: spin .9s
 .duo-bar .track { position: relative; height: 8px; border-radius: 99px; background: var(--surface3); overflow: hidden; }
 .duo-bar .track i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--ok); transition: width .5s; }
 .duo-bar.his .track i { background: var(--cyan); }
-.duo-mode { grid-column: 2; grid-row: 1 / span 2; }
+.duo-tools { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.duo-tools .select { min-width: 220px; }
 .duo-mode button { width: auto; padding: 0 12px; display: inline-flex; gap: 6px; font-weight: 700; font-size: 13px; }
 .duo-mode .chk-svg path { stroke: var(--ok); }
 .duo-mode button:last-child svg { fill: var(--gold); }
@@ -405,7 +412,8 @@ body.no-motion .gate-spin, body.no-motion .btn.busy::after { animation: spin .9s
   .fr-top { grid-template-columns: 1fr; }
   .duo-sp { grid-template-columns: 1fr; gap: 8px; }
   .duo-bars { grid-template-columns: 1fr; }
-  .duo-mode { grid-column: 1; grid-row: auto; justify-self: start; }
+  .duo-tools { grid-column: 1; grid-row: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .duo-tools .select { min-width: 0; flex: 1 1 200px; }
   .duo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 480px) {

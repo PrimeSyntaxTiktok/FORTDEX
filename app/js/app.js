@@ -555,7 +555,7 @@
   let FR = { friends: [], incoming: [], outgoing: [], ready: false };
   const FCOLL = new Map();
   let frUnsub = null, frResults = null, frQuery = '';
-  let DUO = Object.assign({ filter: 'ineed', mode: 'f' }, store.get('fortdex.duo', {}));
+  let DUO = Object.assign({ filter: 'ineed', mode: 'f' }, store.get('fortdex.duo', {}), { season: null });
   const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
   const avatar = (m, cls = '') => `<span class="fr-av ${cls}" style="--h:${hue(m.uid || m.pseudo)}">${esc(String(m.pseudo || '?').slice(0, 1).toUpperCase())}</span>`;
   const regStr = n => n ? `#${fmtNum(n)}` : '';
@@ -623,9 +623,11 @@
   const fHas = (c, id, v, mode) => !!((((c || {})[id] || {})[mode === 'm' ? 'mforms' : 'forms']) || {})[v];
   const meHas = (id, v, mode) => (mode === 'm' ? hasM(id, v) : hasF(id, v));
   const duoKind = (a, b) => (a && b ? 'both' : a ? 'heneeds' : b ? 'ineed' : 'none');
-  function duoCounts(c, mode) {
+  const latestSeason = () => { const l = spriteSeasons(); return l.some(s => s.id === DB.current) ? DB.current : (l.length ? l[l.length - 1].id : 'all'); };
+  const saveDuo = () => store.set('fortdex.duo', { filter: DUO.filter, mode: DUO.mode });
+  function duoCounts(c, mode, season) {
     const n = { total: 0, mine: 0, his: 0, both: 0, heneeds: 0, ineed: 0, none: 0 };
-    DB.sprites.forEach(sp => sp.variants.forEach(v => {
+    DB.sprites.forEach(sp => (!season || season === 'all' || sp.season === season) && sp.variants.forEach(v => {
       const a = meHas(sp.id, v.id, mode), b = fHas(c, sp.id, v.id, mode);
       n.total++; if (a) n.mine++; if (b) n.his++; n[duoKind(a, b)]++;
     }));
@@ -706,18 +708,20 @@
     if (!f) return;
     if (!w || (!w.coll && !w.error)) { box.innerHTML = '<div class="panel"><div class="chart-wait fr-wait"></div></div>'; return; }
     if (w.error) { box.innerHTML = `<div class="empty"><b>${L('Collection indisponible', 'Collection unavailable')}</b></div>`; return; }
-    const c = w.coll, mode = DUO.mode, n = duoCounts(c, mode);
+    if (!DUO.season) DUO.season = latestSeason();
+    const c = w.coll, mode = DUO.mode, season = DUO.season, n = duoCounts(c, mode, season);
     const me = (Cloud.profile && Cloud.profile.pseudo) || L('Toi', 'You');
     const card = (k, label, cls) => `<button class="panel kpi duo-k ${cls} ${DUO.filter === k ? 'on' : ''}" data-duof="${k}"><b>${n[k]}</b><span>${label}</span></button>`;
     const filters = { ineed: L('Te manque', 'You need'), heneeds: L(`Manque à ${f.pseudo}`, `${f.pseudo} needs`), both: L('Vous deux', 'Both of you'), none: L('Personne', 'Neither') };
     let html = `<div class="duo-bars panel">
         <div class="duo-bar"><span class="lbl">${esc(me)}</span><div class="track"><i style="width:${pct(n.mine, n.total)}%"></i></div><span class="v">${n.mine}/${n.total}</span></div>
         <div class="duo-bar his"><span class="lbl">${esc(f.pseudo)}</span><div class="track"><i style="width:${pct(n.his, n.total)}%"></i></div><span class="v">${n.his}/${n.total}</span></div>
-        <div class="seg duo-mode"><button class="${mode === 'f' ? 'on' : ''}" data-duom="f">${ICON.chk} ${L('Obtenues', 'Owned')}</button><button class="${mode === 'm' ? 'on' : ''}" data-duom="m">${ICON.crown} ${L('Maîtrisées', 'Mastered')}</button></div>
+        <div class="duo-tools"><select class="select" data-duos><option value="all">${L('Toutes les saisons', 'All seasons')}</option>${spriteSeasons().slice().reverse().map(s => `<option value="${s.id}" ${season === s.id ? 'selected' : ''}>${esc(seasonShort(s.id))} — ${esc(seasonNm(s))}</option>`).join('')}</select><div class="seg duo-mode"><button class="${mode === 'f' ? 'on' : ''}" data-duom="f">${ICON.chk} ${L('Obtenues', 'Owned')}</button><button class="${mode === 'm' ? 'on' : ''}" data-duom="m">${ICON.crown} ${L('Maîtrisées', 'Mastered')}</button></div></div>
       </div>
       <div class="kpis duo-kpis">${card('ineed', filters.ineed, 'k-me')}${card('heneeds', filters.heneeds, 'k-his')}${card('both', filters.both, 'k-both')}${card('none', filters.none, 'k-none')}</div>`;
     const by = {};
     DB.sprites.forEach(sp => {
+      if (season !== 'all' && sp.season !== season) return;
       const vs = sp.variants.filter(v => duoKind(meHas(sp.id, v.id, mode), fHas(c, sp.id, v.id, mode)) === DUO.filter);
       if (vs.length) (by[sp.season] = by[sp.season] || []).push({ sp, vs });
     });
@@ -834,6 +838,7 @@
     const r = parseHash();
     if (r.name === 'esprit') { if (!ROUTE.rendered) { ROUTE = { name: 'esprits', rendered: true }; draw('esprits'); } openDetail(r.arg); return; }
     const same = ROUTE.name === r.name && ROUTE.arg === r.arg;
+    if (r.name === 'duo' && !same) DUO.season = null;
     ROUTE = Object.assign(r, { rendered: true });
     draw(r.name, r.arg, r.params, keepScroll || false, !same && !keepScroll);
   }
@@ -913,9 +918,9 @@
     const fr = t.closest('[data-fr-remove]');
     if (fr) { ev.preventDefault(); fr.disabled = true; friendAct('remove', fr.dataset.frRemove); return; }
     const df = t.closest('[data-duof]');
-    if (df) { DUO.filter = df.dataset.duof; store.set('fortdex.duo', DUO); paintDuo(); return; }
+    if (df) { DUO.filter = df.dataset.duof; saveDuo(); paintDuo(); return; }
     const dm = t.closest('[data-duom]');
-    if (dm) { DUO.mode = dm.dataset.duom; store.set('fortdex.duo', DUO); paintDuo(); return; }
+    if (dm) { DUO.mode = dm.dataset.duom; saveDuo(); paintDuo(); return; }
     const open = t.closest('[data-open]');
     if (open) { ev.preventDefault(); openDetail(open.dataset.open, false, open.dataset.ov); return; }
     const lg = t.closest('[data-lang]');
@@ -1112,6 +1117,8 @@
     document.addEventListener('change', e => {
       const sel = e.target.closest('[data-fsel]');
       if (sel) { F[sel.dataset.fsel] = sel.value; saveFilters(); renderDexResults(); return; }
+      const ds = e.target.closest('[data-duos]');
+      if (ds) { DUO.season = ds.value; paintDuo(); return; }
       const pref = e.target.closest('[data-pref]');
       if (pref) {
         const k = pref.dataset.pref;

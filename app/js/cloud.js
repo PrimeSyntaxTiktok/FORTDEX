@@ -144,7 +144,20 @@
   /* ───────────── Profil ───────────── */
   const userRef = () => db.collection('fortdexUsers').doc(user.uid);
   const statsRef = () => db.doc('fortdexStats/users');
-  const FIELDS = ['firstName', 'lastName', 'pseudo', 'birthDate', 'country', 'countryCode', 'city', 'lang'];
+  const FIELDS = ['firstName', 'lastName', 'pseudo', 'birthDate', 'gender', 'country', 'countryCode', 'city', 'lang'];
+  /* Genre gardé aussi en local : tant que les règles Firestore n'acceptent pas le champ, le profil reste complet. */
+  const gKey = () => 'fortdex.gender.' + user.uid;
+  const denied = e => !!e && (e.code === 'permission-denied' || /permission/i.test(String(e.message || '')));
+  const noGender = o => { const c = Object.assign({}, o); delete c.gender; return c; };
+  function withGender(p) {
+    if (!p || !user) return p;
+    const g = ls.get(gKey(), '');
+    if (p.gender !== 'm' && p.gender !== 'f' && (g === 'm' || g === 'f')) {
+      p = Object.assign({}, p, { gender: g });
+      if (!MOCK) userRef().update({ gender: g, updatedAt: FV.serverTimestamp() }).catch(() => {});
+    } else if (p.gender && p.gender !== g) ls.set(gKey(), p.gender);
+    return p;
+  }
   const complete = p => !!p && !!p.regNumber && FIELDS.every(k => typeof p[k] === 'string' && p[k].trim());
 
   /* Profil depuis le cache local (immédiat, hors ligne), puis le serveur. */
@@ -152,13 +165,14 @@
     if (!user) return null;
     const key = 'fortdex.profile.' + user.uid;
     const cached = ls.get(key, null);
-    if (MOCK) { profile = cached; return profile; }
+    if (MOCK) { profile = withGender(cached); return profile; }
     const fetchIt = userRef().get().then(s => {
-      profile = s.exists ? plain(s.data()) : null;
+      profile = s.exists ? withGender(plain(s.data())) : null;
       if (profile) ls.set(key, profile); else ls.del(key);
       return profile;
     });
-    if (complete(cached)) { profile = cached; fetchIt.catch(() => {}); return profile; }
+    const cg = withGender(cached);
+    if (complete(cg)) { profile = cg; fetchIt.catch(() => {}); return profile; }
     try { return await withTimeout(fetchIt, 12000); } catch (e) { profile = cached; if (!cached) throw e; return profile; }
   }
   function plain(d) {
@@ -180,8 +194,10 @@
     }
     const ref = userRef();
     const ts = FV.serverTimestamp();
+    ls.set(gKey(), clean.gender);
     if (profile && profile.regNumber) {
-      await withTimeout(ref.update(Object.assign({}, clean, { updatedAt: ts })), 15000);
+      try { await withTimeout(ref.update(Object.assign({}, clean, { updatedAt: ts })), 15000); }
+      catch (e) { if (!denied(e)) throw e; await withTimeout(ref.update(Object.assign(noGender(clean), { updatedAt: ts })), 15000); }
       profile = Object.assign({}, profile, clean);
       ls.set('fortdex.profile.' + user.uid, profile);
       ensurePublic();
@@ -190,7 +206,7 @@
     if (navigator.onLine === false) throw codeErr('unavailable');
     const platRef = ref.collection('platforms').doc(PLAT);
     let isNew = false;
-    await db.runTransaction(async tx => {
+    const create = data => db.runTransaction(async tx => {
       const s = await tx.get(statsRef());
       const u = await tx.get(ref);
       if (u.exists) { isNew = false; return; }
@@ -198,13 +214,14 @@
       const next = { total: (prev.total || 0) + 1, web: prev.web || 0, android: prev.android || 0, windows: prev.windows || 0, updatedAt: ts };
       next[PLAT] += 1;
       tx.set(statsRef(), next);
-      tx.set(ref, Object.assign({}, clean, { regNumber: next.total, firstPlatform: PLAT, createdAt: ts, updatedAt: ts }));
+      tx.set(ref, Object.assign({}, data, { regNumber: next.total, firstPlatform: PLAT, createdAt: ts, updatedAt: ts }));
       tx.set(platRef, { at: ts, version: String(Platform.version || '') });
       isNew = true;
     });
+    try { await create(clean); } catch (e) { if (!denied(e)) throw e; await create(noGender(clean)); }
     if (isNew) ls.set(platKey(), 1);
     const snap = await ref.get();
-    profile = plain(snap.data());
+    profile = withGender(plain(snap.data()));
     ls.set('fortdex.profile.' + user.uid, profile);
     if (isNew) notifyRelay();
     else ensurePlatform();

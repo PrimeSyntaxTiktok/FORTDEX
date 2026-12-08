@@ -159,6 +159,7 @@
           ${field('lastName', L('Nom', 'Last name'), `<input name="lastName" maxlength="40" value="${esc(p.lastName || '')}" autocomplete="family-name">`)}
           ${field('pseudo', L('Pseudo', 'Username'), `<input name="pseudo" maxlength="24" value="${esc(p.pseudo || '')}" autocomplete="nickname">`)}
           ${field('birthDate', L('Date de naissance', 'Date of birth'), `<input name="birthDate" type="date" min="1900-01-01" max="${maxD}" value="${esc(p.birthDate || '')}">`)}
+          <div class="pf gender"><span>${L('Genre', 'Gender')}<em>*</em></span><input type="hidden" name="gender" value="${esc(p.gender === 'm' || p.gender === 'f' ? p.gender : '')}"><div class="pf-seg" role="radiogroup" aria-label="${L('Genre', 'Gender')}">${[['m', L('Homme', 'Male')], ['f', L('Femme', 'Female')]].map(([v, t]) => `<button type="button" role="radio" data-g="${v}" aria-checked="${p.gender === v}" class="${p.gender === v ? 'on' : ''}">${t}</button>`).join('')}</div><small class="pf-err" data-err="gender"></small></div>
           ${field('country', L('Pays', 'Country'), `<div class="combo"><input name="country" value="${esc(p.country || '')}" data-code="${esc(p.countryCode || '')}" placeholder="${L('Rechercher un pays…', 'Search a country…')}" role="combobox" aria-expanded="false"><div class="combo-list" hidden></div></div>`)}
           ${field('city', L('Ville', 'City'), `<div class="combo"><input name="city" value="${esc(p.city || '')}" data-ok="${p.city ? '1' : ''}" placeholder="${L('Rechercher une ville…', 'Search a city…')}" data-min="2" role="combobox" aria-expanded="false" ${p.countryCode ? '' : 'disabled'}><div class="combo-list" hidden></div></div>`)}
           <p class="gate-err" hidden></p>
@@ -175,6 +176,7 @@
         firstName: v => v.trim().length >= 1 || L('Indique ton prénom.', 'Enter your first name.'),
         lastName: v => v.trim().length >= 1 || L('Indique ton nom.', 'Enter your last name.'),
         pseudo: v => v.trim().length >= 2 || L('2 caractères minimum.', 'At least 2 characters.'),
+        gender: v => v === 'm' || v === 'f' || L('Choisis Homme ou Femme.', 'Choose Male or Female.'),
         birthDate: v => { if (!v) return L('Indique ta date de naissance.', 'Enter your date of birth.'); const a = age(v); return (a >= 4 && a <= 120) || L('Date invalide.', 'Invalid date.'); },
         country: () => !!inp('country').dataset.code || L('Choisis un pays dans la liste.', 'Pick a country from the list.'),
         city: () => !!inp('city').dataset.ok || L('Choisis une ville dans la liste.', 'Pick a city from the list.'),
@@ -251,7 +253,15 @@
           .map(x => ({ html: `<b>${esc(x.name)}</b>${x.admin1 ? `<small>${esc(x.admin1)}</small>` : ''}`, name: x.name }));
       }, it => { vInput.value = it.name; vInput.dataset.ok = '1'; touched.city = true; validate(false); });
 
-      card.addEventListener('click', e => { if (e.target.closest('[data-a="cancel"]')) resolve(null); });
+      card.addEventListener('click', e => {
+        if (e.target.closest('[data-a="cancel"]')) { resolve(null); return; }
+        const g = e.target.closest('[data-g]');
+        if (g) {
+          inp('gender').value = g.dataset.g; touched.gender = true;
+          form.querySelectorAll('[data-g]').forEach(b => { const on = b === g; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+          validate(false);
+        }
+      });
       form.addEventListener('submit', async e => {
         e.preventDefault();
         if (!validate(true)) return;
@@ -261,7 +271,7 @@
         try {
           const res = await Cloud.saveProfile({
             firstName: inp('firstName').value, lastName: inp('lastName').value, pseudo: inp('pseudo').value,
-            birthDate: inp('birthDate').value, country: cInput.value, countryCode: cInput.dataset.code, city: vInput.value,
+            birthDate: inp('birthDate').value, gender: inp('gender').value, country: cInput.value, countryCode: cInput.dataset.code, city: vInput.value,
             lang: C.PREFS.lang,
           });
           if (res.isNew && res.profile.regNumber) C.toast(L(`Bienvenue ! Tu es le ${res.profile.regNumber}${res.profile.regNumber === 1 ? 'er' : 'e'} inscrit sur FortDex.`, `Welcome! You are FortDex member #${res.profile.regNumber}.`), 'ok');
