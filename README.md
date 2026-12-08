@@ -14,8 +14,10 @@ Les applications se mettent à jour toutes seules depuis les releases de ce dép
 
 ## Fonctionnalités
 - 84 esprits, 367 formes, 12 saisons (Chapitre 6 → Infinite) ;
-- chronologie des saisons, Dex filtrable, fiches détaillées ;
-- suivi de collection (formes, maîtrise, favoris), export/import ;
+- page Esprits : une ligne par esprit avec toutes ses variantes (glissables sur téléphone), étoile = variante obtenue ;
+- page Leaks : esprits, variantes, événements et nouveautés repérés par les dataminers, avec date probable, fiabilité et sources ;
+- chronologie des saisons, fiches détaillées ;
+- suivi de collection (variantes, maîtrise), export/import ;
 - guide des mécaniques (sanctuaires, extraction, XP, poussière, codes).
 
 ## Structure
@@ -23,7 +25,7 @@ Les applications se mettent à jour toutes seules depuis les releases de ce dép
 app/            application web partagée (HTML/CSS/JS, données, visuels)
 electron/       coque Windows (Electron + electron-updater)
 android/        projet Android (Capacitor) + plugin de mise à jour APK
-scripts/        source.py (base éditable), build_data.py, make_brand.py, release.py
+scripts/        source.py (base éditable), leaks.py, build_data.py, make_brand.py, release.py
 .github/        compilation Windows + Android et publication automatiques
 ```
 
@@ -31,6 +33,10 @@ scripts/        source.py (base éditable), build_data.py, make_brand.py, releas
 1. Modifier `scripts/source.py` (saisons, esprits, formes).
 2. `python scripts/build_data.py --images` (régénère `app/data/esprits.json` et télécharge les visuels manquants).
 3. Commit + push sur `main` : toutes les applications installées récupèrent la nouvelle base automatiquement.
+
+## Mettre à jour les leaks
+1. Modifier `scripts/leaks.py` (une entrée par info, avec sources, date probable et fiabilité).
+2. `python scripts/build_data.py`, puis commit + push sur `main` : la page Leaks se met à jour dans toutes les applications, sans nouvelle version.
 
 ## Publier une nouvelle version de l'application
 1. Écrire `release-notes/vX.Y.Z.md`.

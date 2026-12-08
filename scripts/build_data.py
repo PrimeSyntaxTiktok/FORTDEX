@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import source as S
+import leaks as LK
 
 IMG_DIR = os.path.join(ROOT, 'app', 'img', 'sprites')
 OUT = os.path.join(ROOT, 'app', 'data', 'esprits.json')
@@ -85,12 +86,17 @@ def main():
         current='is1',
         seasons=S.SEASONS, rarities=S.RARITIES,
         variants=[dict(id=k, **v) for k, v in S.VARIANTS.items()],
-        guide=S.GUIDE, sprites=sprites)
+        guide=S.GUIDE, sprites=sprites, leaks=LK.LEAKS)
+    ids = {x['id'] for x in sprites}
+    for lk in LK.LEAKS:
+        bad = [i for i in lk['sprites'] if i not in ids]
+        if bad:
+            raise SystemExit(f"leak {lk['id']}: esprits inconnus {bad}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
     total_forms = sum(len(x['variants']) for x in sprites)
-    print(f'{len(sprites)} esprits, {total_forms} formes, {len(missing)} visuels manquants -> {OUT}')
+    print(f'{len(sprites)} esprits, {total_forms} formes, {len(LK.LEAKS)} leaks, {len(missing)} visuels manquants -> {OUT}')
     if missing:
         print('manquants :', ', '.join(missing))
 
