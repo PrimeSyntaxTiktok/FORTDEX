@@ -30,6 +30,9 @@
     user: '<svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-9 2.2-9 5.5V22h18v-2.5c0-3.3-4.6-5.5-9-5.5z"/></svg>',
     lock: '<svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h8V8a4 4 0 0 0-8 0z"/></svg>',
     logout: '<svg viewBox="0 0 24 24"><path d="M10 17v-3H3v-4h7V7l5 5zm2-15h7a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-7v-2h7V4h-7z"/></svg>',
+    plus: '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>',
+    share: '<svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>',
     edit: '<svg viewBox="0 0 24 24"><path d="M3 17.2V21h3.8l11-11-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z"/></svg>',
   };
   const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="rgba(255,255,255,.22)" d="M50 12c18 0 30 13 30 30v40l-8-5-7 5-8-5-7 5-8-5-7 5-8-5-7 5V42c0-17 12-30 30-30z"/><text x="50" y="58" font-size="30" font-family="Arial" font-weight="900" text-anchor="middle" fill="rgba(255,255,255,.55)">?</text></svg>');
@@ -547,6 +550,207 @@
     </div>`;
   };
 
+  /* ───────────── Amis & mode duo ───────────── */
+  const INVITE_BASE = 'https://primesyntaxtiktok.github.io/FORTDEX/#/amis/';
+  let FR = { friends: [], incoming: [], outgoing: [], ready: false };
+  const FCOLL = new Map();
+  let frUnsub = null, frResults = null, frQuery = '';
+  let DUO = Object.assign({ filter: 'ineed', mode: 'f' }, store.get('fortdex.duo', {}));
+  const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+  const avatar = (m, cls = '') => `<span class="fr-av ${cls}" style="--h:${hue(m.uid || m.pseudo)}">${esc(String(m.pseudo || '?').slice(0, 1).toUpperCase())}</span>`;
+  const regStr = n => n ? `#${fmtNum(n)}` : '';
+  function mockColl(uid) {
+    let seed = hue(uid) * 7919 + 13;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const out = {};
+    DB.sprites.forEach(sp => sp.variants.forEach(v => { if (rnd() < 0.55) { const e = out[sp.id] = out[sp.id] || { forms: {}, mforms: {} }; e.forms[v.id] = true; if (rnd() < 0.35) e.mforms[v.id] = true; } }));
+    return out;
+  }
+  function startFriends() {
+    if (frUnsub) frUnsub();
+    frUnsub = Cloud.watchFriends(d => {
+      const wasReady = FR.ready, prevIn = new Set(FR.incoming.map(x => x.uid)), prevFriends = new Set(FR.friends.map(x => x.uid));
+      FR = d;
+      if (wasReady) {
+        d.incoming.filter(x => !prevIn.has(x.uid)).forEach(x => toast(L(`${x.pseudo} t’a envoyé une demande d’ami`, `${x.pseudo} sent you a friend request`), '', { label: L('Voir', 'View'), fn: () => { location.hash = '#/amis'; } }));
+        d.friends.filter(x => !prevFriends.has(x.uid) && FR.friends.length).forEach(x => { if (!prevIn.has(x.uid)) toast(L(`${x.pseudo} a accepté ta demande`, `${x.pseudo} accepted your request`), 'ok', { label: 'Duo', fn: () => { location.hash = '#/duo/' + x.uid; } }); });
+      }
+      const ids = new Set(d.friends.map(f => f.uid));
+      for (const [uid, w] of FCOLL) if (!ids.has(uid)) { if (w.unsub) w.unsub(); FCOLL.delete(uid); }
+      d.friends.slice(0, 50).forEach(f => {
+        if (FCOLL.has(f.uid)) return;
+        const w = { coll: null, error: null };
+        FCOLL.set(f.uid, w);
+        w.unsub = Cloud.watchMemberColl(f.uid, r => {
+          w.error = r.error || null;
+          w.coll = r.error ? null : (r.mock ? mockColl(f.uid) : migrateColl({ sprites: r.coll || {} }).sprites);
+          onFriendData(f.uid);
+        });
+      });
+      paintFriendBadge();
+      if (ROUTE.name === 'amis') { paintFriends(); paintResults(); paintInvite(); }
+      if (ROUTE.name === 'duo') render(true);
+    });
+  }
+  function paintFriendBadge() {
+    const b = $('#navFriendCount'); if (!b) return;
+    const n = FR.incoming.length;
+    b.textContent = n; b.hidden = !n;
+  }
+  function onFriendData(uid) {
+    if (ROUTE.name === 'amis') paintFriends();
+    if (ROUTE.name === 'duo' && ROUTE.arg === uid) paintDuo();
+  }
+  const relation = uid => {
+    if (Cloud.user && uid === Cloud.user.uid) return 'me';
+    if (FR.friends.some(x => x.uid === uid)) return 'friend';
+    if (FR.incoming.some(x => x.uid === uid)) return 'incoming';
+    if (FR.outgoing.some(x => x.uid === uid)) return 'outgoing';
+    return 'none';
+  };
+  function relBtns(m) {
+    switch (relation(m.uid)) {
+      case 'me': return `<span class="pill">${L('C’est toi', 'That’s you')}</span>`;
+      case 'friend': return `<a class="btn sm primary" href="#/duo/${esc(m.uid)}">Duo ${ICON.right}</a>`;
+      case 'incoming': return `<button class="btn sm primary" data-fr-add="${esc(m.uid)}">${L('Accepter', 'Accept')}</button><button class="btn sm ghost" data-fr-remove="${esc(m.uid)}">${L('Refuser', 'Decline')}</button>`;
+      case 'outgoing': return `<span class="pill">${L('Envoyée', 'Sent')}</span><button class="btn sm ghost" data-fr-remove="${esc(m.uid)}">${L('Annuler', 'Cancel')}</button>`;
+      default: return `<button class="btn sm primary" data-fr-add="${esc(m.uid)}">${ICON.plus} ${L('Ajouter', 'Add')}</button>`;
+    }
+  }
+  const memberRow = (m, extra = '') => `<div class="fr-row">${avatar(m)}<div class="fr-id"><b>${esc(m.pseudo)}</b><small>${regStr(m.regNumber)}</small>${extra}</div><div class="fr-act">${relBtns(m)}</div></div>`;
+
+  /* Comparaison de deux collections */
+  const fHas = (c, id, v, mode) => !!((((c || {})[id] || {})[mode === 'm' ? 'mforms' : 'forms']) || {})[v];
+  const meHas = (id, v, mode) => (mode === 'm' ? hasM(id, v) : hasF(id, v));
+  const duoKind = (a, b) => (a && b ? 'both' : a ? 'heneeds' : b ? 'ineed' : 'none');
+  function duoCounts(c, mode) {
+    const n = { total: 0, mine: 0, his: 0, both: 0, heneeds: 0, ineed: 0, none: 0 };
+    DB.sprites.forEach(sp => sp.variants.forEach(v => {
+      const a = meHas(sp.id, v.id, mode), b = fHas(c, sp.id, v.id, mode);
+      n.total++; if (a) n.mine++; if (b) n.his++; n[duoKind(a, b)]++;
+    }));
+    return n;
+  }
+
+  views.amis = function (arg) {
+    const code = Cloud.myCode();
+    return `${pageHead(L('Amis', 'Friends'))}
+    <div class="fr-top">
+      <div class="panel fr-code">
+        <div><small>${L('Ton code ami', 'Your friend code')}</small><b>${code ? '#' + esc(code) : '—'}</b></div>
+        <div class="fr-code-btns"><button class="btn primary" data-act="fr-share" ${code ? '' : 'disabled'}>${ICON.share} ${L('Partager mon lien', 'Share my link')}</button><button class="btn" data-act="fr-copy" ${code ? '' : 'disabled'}>${L('Copier', 'Copy')}</button></div>
+      </div>
+      <div class="panel fr-search">
+        <label class="search fr-input">${ICON.search}<input type="search" data-frsearch autocomplete="off" spellcheck="false" maxlength="40" placeholder="${L('Pseudo ou #numéro', 'Username or #number')}" value="${esc(frQuery)}"></label>
+        <div id="frResults"></div>
+      </div>
+    </div>
+    ${arg ? `<div id="frInvite" class="section" data-reg="${esc(arg)}"></div>` : ''}
+    <div id="frLists"></div>`;
+  };
+  function paintResults() {
+    const box = $('#frResults'); if (!box) return;
+    if (frResults === null) { box.innerHTML = ''; return; }
+    if (frResults === 'wait') { box.innerHTML = '<div class="chart-wait fr-wait"></div>'; return; }
+    if (frResults === 'err') { box.innerHTML = `<p class="muted fr-note">${L('Recherche impossible pour le moment.', 'Search unavailable right now.')}</p>`; return; }
+    box.innerHTML = frResults.length ? frResults.map(m => memberRow(m)).join('') : `<p class="muted fr-note">${L('Aucun membre trouvé', 'No member found')}</p>`;
+  }
+  let frSeq = 0;
+  async function runSearch(q) {
+    frQuery = q;
+    const t = q.trim();
+    if (!t || (t.length < 2 && !/^#?\d+$/.test(t))) { frResults = null; paintResults(); return; }
+    const seq = ++frSeq;
+    frResults = 'wait'; paintResults();
+    try { const r = await Cloud.searchMembers(t); if (seq === frSeq) { frResults = r; paintResults(); } } catch (e) { if (seq === frSeq) { frResults = 'err'; paintResults(); } }
+  }
+  async function paintInvite() {
+    const box = $('#frInvite'); if (!box) return;
+    if (!box.dataset.done) {
+      box.dataset.done = '1';
+      box.innerHTML = '<div class="panel"><div class="chart-wait fr-wait"></div></div>';
+      try { const r = await Cloud.searchMembers('#' + box.dataset.reg); box._m = r[0] || (Cloud.profile && String(Cloud.profile.regNumber) === box.dataset.reg ? Object.assign({ uid: Cloud.user.uid }, { pseudo: Cloud.profile.pseudo, regNumber: Cloud.profile.regNumber }) : null); } catch (e) { box._m = null; }
+    }
+    if (!$('#frInvite')) return;
+    box.innerHTML = box._m ? `<div class="panel fr-invite"><h3 class="h-display">${L('Invitation', 'Invite')}</h3>${memberRow(box._m)}</div>` : `<div class="panel fr-invite"><p class="muted">${L('Ce code ami n’existe pas.', 'This friend code does not exist.')}</p></div>`;
+  }
+  function paintFriends() {
+    const box = $('#frLists'); if (!box) return;
+    if (!FR.ready) { box.innerHTML = '<div class="panel"><div class="chart-wait fr-wait"></div></div>'; return; }
+    const quick = f => {
+      const w = FCOLL.get(f.uid);
+      if (!w || (!w.coll && !w.error)) return '<small class="fr-q dim">…</small>';
+      if (w.error) return `<small class="fr-q dim">${L('Collection indisponible', 'Collection unavailable')}</small>`;
+      const n = duoCounts(w.coll, 'f');
+      return `<small class="fr-q"><span class="t-ok">${L('Te manque', 'You need')} ${n.ineed}</span> · <span class="fr-his">${L('Lui manque', 'They need')} ${n.heneeds}</span></small>`;
+    };
+    let html = '';
+    if (FR.incoming.length) html += `<section class="panel fr-list section"><h3 class="h-display">${L('Demandes reçues', 'Requests')} <span class="pill">${FR.incoming.length}</span></h3>${FR.incoming.map(m => memberRow(m)).join('')}</section>`;
+    html += `<section class="panel fr-list section"><h3 class="h-display">${L('Mes amis', 'My friends')} <span class="dim small">${FR.friends.length || ''}</span></h3>${FR.friends.length ? FR.friends.map(f => `<a class="fr-row link" href="#/duo/${esc(f.uid)}">${avatar(f)}<div class="fr-id"><b>${esc(f.pseudo)}</b><small>${regStr(f.regNumber)}</small>${quick(f)}</div><span class="fr-go">Duo ${ICON.right}</span></a>`).join('') : `<p class="muted fr-note">${L('Aucun ami pour l’instant', 'No friends yet')}</p>`}</section>`;
+    if (FR.outgoing.length) html += `<section class="panel fr-list section"><h3 class="h-display">${L('Demandes envoyées', 'Sent requests')}</h3>${FR.outgoing.map(m => memberRow(m)).join('')}</section>`;
+    if (FR.error) html += `<p class="muted fr-note">${L('Amis indisponibles pour le moment.', 'Friends unavailable right now.')}</p>`;
+    box.innerHTML = html;
+  }
+
+  views.duo = function (uid) {
+    if (!FR.ready) return `<div class="panel"><div class="chart-wait fr-wait"></div></div>`;
+    const f = FR.friends.find(x => x.uid === uid);
+    if (!f) return `<div class="empty"><b>${L('Cet ami n’est pas dans ta liste', 'This friend is not in your list')}</b><a class="btn" href="#/amis">${L('Amis', 'Friends')}</a></div>`;
+    return `<div class="crumbs duo-crumbs"><a href="#/amis">${L('Amis', 'Friends')}</a> › Duo</div>
+    <div class="page-head duo-head"><div class="duo-vs">${avatar(Cloud.profile ? { uid: Cloud.user.uid, pseudo: Cloud.profile.pseudo } : { uid: 'me', pseudo: '?' })}<span class="vs">VS</span>${avatar(f)}</div><h1 class="h-display">${esc(f.pseudo)}</h1><small class="dim">${regStr(f.regNumber)}</small><button class="btn sm ghost duo-rm" data-act="fr-unfriend" data-uid="${esc(f.uid)}">${L('Retirer', 'Remove')}</button></div>
+    <div id="duoBody"></div>`;
+  };
+  function paintDuo() {
+    const box = $('#duoBody'); if (!box) return;
+    const uid = ROUTE.arg, f = FR.friends.find(x => x.uid === uid), w = FCOLL.get(uid);
+    if (!f) return;
+    if (!w || (!w.coll && !w.error)) { box.innerHTML = '<div class="panel"><div class="chart-wait fr-wait"></div></div>'; return; }
+    if (w.error) { box.innerHTML = `<div class="empty"><b>${L('Collection indisponible', 'Collection unavailable')}</b></div>`; return; }
+    const c = w.coll, mode = DUO.mode, n = duoCounts(c, mode);
+    const me = (Cloud.profile && Cloud.profile.pseudo) || L('Toi', 'You');
+    const card = (k, label, cls) => `<button class="panel kpi duo-k ${cls} ${DUO.filter === k ? 'on' : ''}" data-duof="${k}"><b>${n[k]}</b><span>${label}</span></button>`;
+    const filters = { ineed: L('Te manque', 'You need'), heneeds: L(`Manque à ${f.pseudo}`, `${f.pseudo} needs`), both: L('Vous deux', 'Both of you'), none: L('Personne', 'Neither') };
+    let html = `<div class="duo-bars panel">
+        <div class="duo-bar"><span class="lbl">${esc(me)}</span><div class="track"><i style="width:${pct(n.mine, n.total)}%"></i></div><span class="v">${n.mine}/${n.total}</span></div>
+        <div class="duo-bar his"><span class="lbl">${esc(f.pseudo)}</span><div class="track"><i style="width:${pct(n.his, n.total)}%"></i></div><span class="v">${n.his}/${n.total}</span></div>
+        <div class="seg duo-mode"><button class="${mode === 'f' ? 'on' : ''}" data-duom="f">${ICON.chk} ${L('Obtenues', 'Owned')}</button><button class="${mode === 'm' ? 'on' : ''}" data-duom="m">${ICON.crown} ${L('Maîtrisées', 'Mastered')}</button></div>
+      </div>
+      <div class="kpis duo-kpis">${card('ineed', filters.ineed, 'k-me')}${card('heneeds', filters.heneeds, 'k-his')}${card('both', filters.both, 'k-both')}${card('none', filters.none, 'k-none')}</div>`;
+    const by = {};
+    DB.sprites.forEach(sp => {
+      const vs = sp.variants.filter(v => duoKind(meHas(sp.id, v.id, mode), fHas(c, sp.id, v.id, mode)) === DUO.filter);
+      if (vs.length) (by[sp.season] = by[sp.season] || []).push({ sp, vs });
+    });
+    const seasons = DB.seasons.slice().reverse().filter(s => by[s.id]);
+    const ini = String(f.pseudo || '?').slice(0, 1).toUpperCase(), mi = String(me).slice(0, 1).toUpperCase();
+    html += seasons.length ? seasons.map(s => `<section class="sgroup duo-group"><header class="sgroup-head"><h2 class="h-display"><small class="chap">${esc(chapName(s))}</small>${esc(seasonTitle(s))}</h2><span class="dim small">${by[s.id].reduce((a, x) => a + x.vs.length, 0)}</span></header>
+      <div class="duo-list">${by[s.id].map(({ sp, vs }) => `<div class="duo-sp" style="--rcol: var(--${sp.rarity})"><div class="duo-name" data-open="${sp.id}">${art(sp)}<b>${esc(spName(sp))}</b></div><div class="duo-vs-list">${vs.map(v => {
+        const a = meHas(sp.id, v.id, mode), b = fHas(c, sp.id, v.id, mode);
+        return `<button class="duo-v" data-open="${sp.id}" data-ov="${v.id}" title="${esc(spName(sp))} · ${esc(vLabel(sp, v))}">${art(sp, v.img || sp.img)}<span class="dv-name">${esc(vLabel(sp, v))}</span><span class="dv-marks"><i class="dv-m ${a ? 'on' : ''}" title="${esc(me)}">${esc(mi)}</i><i class="dv-h ${b ? 'on' : ''}" title="${esc(f.pseudo)}">${esc(ini)}</i></span></button>`;
+      }).join('')}</div></div>`).join('')}</div></section>`).join('')
+      : `<div class="empty"><b>${L('Rien ici', 'Nothing here')}</b></div>`;
+    box.innerHTML = html;
+  }
+  async function shareInvite(copyOnly) {
+    const code = Cloud.myCode(); if (!code) return;
+    const url = INVITE_BASE + code;
+    const text = L(`Ajoute-moi en ami sur FortDex ! Mon code : #${code}`, `Add me as a friend on FortDex! My code: #${code}`);
+    if (!copyOnly && navigator.share && Platform.kind !== 'windows') { try { await navigator.share({ title: 'FortDex', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(`${text}\n${url}`); } catch (e) { const t = document.createElement('textarea'); t.value = `${text}\n${url}`; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    toast(L('Lien copié.', 'Link copied.'), 'ok');
+  }
+  async function friendAct(kind, uid) {
+    try {
+      if (kind === 'add') {
+        const r = await Cloud.addFriend(uid);
+        const m = await Cloud.getMember(uid) || { pseudo: '' };
+        if (r === 'sent') toast(L(`Demande envoyée à ${m.pseudo}.`, `Request sent to ${m.pseudo}.`), 'ok');
+        else if (r === 'accepted') toast(L(`${m.pseudo} est maintenant ton ami.`, `${m.pseudo} is now your friend.`), 'ok', { label: 'Duo', fn: () => { location.hash = '#/duo/' + uid; } });
+      } else await Cloud.removeFriend(uid);
+    } catch (e) { toast(e && e.code === 'permission-denied' ? L('Action refusée par le serveur.', 'Action denied by the server.') : L('Impossible pour le moment. Réessaie.', 'Not possible right now. Try again.'), 'err'); }
+    if (ROUTE.name === 'amis') { paintResults(); paintInvite(); }
+  }
+
   function notFound() { return `<div class="empty"><b>${L('Page introuvable', 'Page not found')}</b><a class="btn" href="#/esprits">${L('Esprits', 'Sprites')}</a></div>`; }
   function fmtDate(iso) { if (!iso) return '—'; const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric' }); }
 
@@ -611,6 +815,8 @@
   function refreshViewSoft() {
     if (['esprits', 'saison', 'collection'].includes(ROUTE.name) && $('.srow')) { $$('.srow').forEach(r => syncSprite(r.dataset.sid)); syncGroups(); }
     if (['collection', 'saisons'].includes(ROUTE.name)) render(true);
+    if (ROUTE.name === 'duo') paintDuo();
+    if (ROUTE.name === 'amis') paintFriends();
   }
   function dialog(html) { openId = null; $('#modalPanel').innerHTML = `<button class="icon-btn modal-close" data-close>${ICON.close}</button><div class="dialog">${html}</div>`; $('#modal').hidden = false; }
 
@@ -637,16 +843,18 @@
     const st = view.scrollTop;
     if (name !== 'stats') stopStats();
     view.innerHTML = fn(arg, params && [...params.keys()].length ? params : null);
-    $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.route === (name === 'saison' ? 'saisons' : name)));
+    $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.route === (name === 'saison' ? 'saisons' : name === 'duo' ? 'amis' : name)));
     if (name === 'esprits') { renderDexResults(); const gs = $('#globalSearch'); if (document.activeElement !== gs) gs.value = F.q; }
     else if (name !== 'saison') VIEW_LIST = [];
     if (name === 'stats') startStats();
+    if (name === 'amis') { paintFriends(); paintResults(); paintInvite(); }
+    if (name === 'duo') paintDuo();
     view.scrollTop = keepScroll ? st : 0;
     if (animate && PREFS.motion) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); }
   }
   function applyLang() {
     document.documentElement.lang = EN() ? 'en' : 'fr';
-    const names = { esprits: L('Esprits', 'Sprites'), saisons: L('Saisons', 'Seasons'), collection: L('Collection', 'Collection'), stats: L('Stats', 'Stats'), parametres: L('Réglages', 'Settings') };
+    const names = { esprits: L('Esprits', 'Sprites'), saisons: L('Saisons', 'Seasons'), collection: L('Collection', 'Collection'), amis: L('Amis', 'Friends'), stats: L('Stats', 'Stats'), parametres: L('Réglages', 'Settings') };
     $$('#nav a').forEach(a => { const s = a.querySelector('span'); if (s && names[a.dataset.route]) s.textContent = names[a.dataset.route]; });
     $('#globalSearch').placeholder = L('Rechercher un esprit, un effet, une variante…', 'Search a sprite, an effect, a variant…');
     $('#sidebarFoot').innerHTML = `<b>FortDex ${esc(Platform.version)}</b><br>${L('Application de fan non officielle.', 'Unofficial fan app.')}`;
@@ -700,6 +908,14 @@
       else { pop($(`.srow[data-sid="${id}"] .srow-side .crown`)); toast(L(`${spName(sp)} entièrement maîtrisé !`, `${spName(sp)} fully mastered!`), 'ok'); }
       return;
     }
+    const fa = t.closest('[data-fr-add]');
+    if (fa) { ev.preventDefault(); fa.disabled = true; friendAct('add', fa.dataset.frAdd); return; }
+    const fr = t.closest('[data-fr-remove]');
+    if (fr) { ev.preventDefault(); fr.disabled = true; friendAct('remove', fr.dataset.frRemove); return; }
+    const df = t.closest('[data-duof]');
+    if (df) { DUO.filter = df.dataset.duof; store.set('fortdex.duo', DUO); paintDuo(); return; }
+    const dm = t.closest('[data-duom]');
+    if (dm) { DUO.mode = dm.dataset.duom; store.set('fortdex.duo', DUO); paintDuo(); return; }
     const open = t.closest('[data-open]');
     if (open) { ev.preventDefault(); openDetail(open.dataset.open, false, open.dataset.ov); return; }
     const lg = t.closest('[data-lang]');
@@ -742,6 +958,10 @@
       case 'all-forms': { const sp = IDX.sprite[openId]; sp.variants.forEach(v => setForm(openId, v.id, true)); saveColl(); afterChange(openId); celebrate(openId); break; }
       case 'all-master': { const sp = IDX.sprite[openId]; sp.variants.forEach(v => setMaster(openId, v.id, true)); saveColl(); afterChange(openId); break; }
       case 'no-forms': { const id = openId, snap = snapshot(id); const sp = IDX.sprite[id]; sp.variants.forEach(v => setForm(id, v.id, false)); saveColl(); afterChange(id); toast(L('Variantes retirées.', 'Variants cleared.'), '', { label: L('Annuler', 'Undo'), fn: () => restore(id, snap) }); break; }
+      case 'fr-share': shareInvite(false); break;
+      case 'fr-copy': shareInvite(true); break;
+      case 'fr-unfriend': { const uid = (document.querySelector('[data-act="fr-unfriend"]') || {}).dataset.uid; const f = FR.friends.find(x => x.uid === uid); if (!f) break; dialog(`<h2 class="h-display">${L(`Retirer ${esc(f.pseudo)} ?`, `Remove ${esc(f.pseudo)}?`)}</h2><p class="muted">${L('Vous ne verrez plus vos collections.', 'You will no longer see each other’s collections.')}</p><div class="row-btns"><button class="btn" data-close>${L('Annuler', 'Cancel')}</button><button class="btn danger" data-act="fr-unfriend-ok" data-uid="${esc(uid)}">${L('Retirer', 'Remove')}</button></div>`); break; }
+      case 'fr-unfriend-ok': { const uid = (document.querySelector('[data-act="fr-unfriend-ok"]') || {}).dataset.uid; closeModal(); if (uid) { await friendAct('remove', uid); location.hash = '#/amis'; } break; }
       case 'export': exportColl(); break;
       case 'import': $('#importFile').click(); break;
       case 'paste': dialog(`<h2 class="h-display">${L('Coller une sauvegarde', 'Paste a backup')}</h2><textarea class="json" id="pasteBox" placeholder='{"app":"FortDex",...}'></textarea><div class="row-btns"><button class="btn" data-close>${L('Annuler', 'Cancel')}</button><button class="btn primary" data-act="paste-ok">${L('Importer', 'Import')}</button></div>`); break;
@@ -883,6 +1103,11 @@
       clearTimeout(deb);
       deb = setTimeout(() => { F.q = gs.value; saveFilters(); if (ROUTE.name !== 'esprits') location.hash = '#/esprits'; else renderDexResults(); }, 120);
     });
+    let frDeb;
+    document.addEventListener('input', e => {
+      const fi = e.target.closest('[data-frsearch]');
+      if (fi) { clearTimeout(frDeb); frQuery = fi.value; frDeb = setTimeout(() => runSearch(fi.value), 280); }
+    });
     gs.addEventListener('keydown', e => { if (e.key === 'Enter') { const l = filtered(); if (l.length === 1) openDetail(l[0].id); } });
     document.addEventListener('change', e => {
       const sel = e.target.closest('[data-fsel]');
@@ -948,6 +1173,8 @@
     Cloud.ensurePlatform();
     Cloud.trackSession();
     Cloud.startPresence();
+    Cloud.ensurePublic();
+    startFriends();
     document.body.classList.remove('gated');
     render();
     Platform.onUpdate(onUpdate);

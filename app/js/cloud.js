@@ -184,6 +184,7 @@
       await withTimeout(ref.update(Object.assign({}, clean, { updatedAt: ts })), 15000);
       profile = Object.assign({}, profile, clean);
       ls.set('fortdex.profile.' + user.uid, profile);
+      ensurePublic();
       return { profile, isNew: false };
     }
     if (navigator.onLine === false) throw codeErr('unavailable');
@@ -207,6 +208,7 @@
     ls.set('fortdex.profile.' + user.uid, profile);
     if (isNew) notifyRelay();
     else ensurePlatform();
+    ensurePublic();
     return { profile, isNew };
   }
 
@@ -272,6 +274,120 @@
     const data = JSON.parse(JSON.stringify({ coll: l.coll || {}, prefs: l.prefs || {}, updatedAtMs: Math.round(l.updatedAtMs || Date.now()) }));
     userRef().collection('data').doc('state').set(data).catch(e => console.warn('sauvegarde', e && e.code));
   }
+
+
+  /* ───────────── Amis & mode duo ───────────── */
+  const foldName = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const pairId = (a, b) => (a < b ? `${a}_${b}` : `${b}_${a}`);
+  const pubRef = uid => db.collection('fortdexPublic').doc(uid);
+  const PUB = new Map();
+  const MOCK_MEMBERS = [
+    { uid: 'mock-leo', pseudo: 'LeoSprint', regNumber: 7 },
+    { uid: 'mock-ines', pseudo: 'InesFN', regNumber: 12 },
+    { uid: 'mock-zed', pseudo: 'ZedTheBuilder', regNumber: 31 },
+    { uid: 'mock-mila', pseudo: 'Mila_Glace', regNumber: 58 },
+    { uid: 'mock-tom', pseudo: 'TomNoScope', regNumber: 103 },
+  ];
+  const mockMe = () => ({ uid: user ? user.uid : 'mock-user', pseudo: (profile && profile.pseudo) || 'Moi', regNumber: (profile && profile.regNumber) || 42 });
+
+  /* Fiche publique (pseudo + numéro d'inscrit), seule information visible par les autres membres. */
+  async function ensurePublic() {
+    if (MOCK || !user || !profile || !profile.regNumber || !profile.pseudo) return;
+    const key = 'fortdex.public.' + user.uid, sig = `${profile.pseudo}|${profile.regNumber}`;
+    if (ls.get(key, '') === sig) return;
+    try {
+      await pubRef(user.uid).set({ pseudo: profile.pseudo, pseudoLower: foldName(profile.pseudo).slice(0, 24), regNumber: profile.regNumber, updatedAt: FV.serverTimestamp() });
+      ls.set(key, sig);
+    } catch (e) { console.warn('public', e && e.code); }
+  }
+  const pubOf = d => ({ uid: d.id, pseudo: d.data().pseudo, regNumber: d.data().regNumber });
+  async function getMember(uid) {
+    if (PUB.has(uid)) return PUB.get(uid);
+    if (MOCK) return MOCK_MEMBERS.find(m => m.uid === uid) || null;
+    try { const s = await pubRef(uid).get(); const m = s.exists ? pubOf(s) : null; if (m) PUB.set(uid, m); return m; } catch (e) { return null; }
+  }
+  async function searchMembers(q) {
+    q = String(q || '').trim();
+    const num = /^#?\s*(\d{1,7})$/.exec(q);
+    const me = user && user.uid;
+    if (MOCK) {
+      const f = foldName(q);
+      return MOCK_MEMBERS.filter(m => (num ? m.regNumber === +num[1] : foldName(m.pseudo).startsWith(f))).slice(0, 12);
+    }
+    if (!user) return [];
+    let snap;
+    if (num) snap = await db.collection('fortdexPublic').where('regNumber', '==', +num[1]).limit(1).get();
+    else {
+      const f = foldName(q).slice(0, 24);
+      if (f.length < 2) return [];
+      snap = await db.collection('fortdexPublic').orderBy('pseudoLower').startAt(f).endAt(f + '').limit(12).get();
+    }
+    return snap.docs.map(pubOf).filter(m => m.uid !== me).map(m => { PUB.set(m.uid, m); return m; });
+  }
+
+  /* Liste d'amis et demandes, en temps réel. */
+  function mockFriends() { return ls.get('fortdex.mock.friends', null) || [{ other: 'mock-leo', from: 'mock-leo', status: 'accepted' }, { other: 'mock-ines', from: 'mock-ines', status: 'pending' }]; }
+  let mockFriendCb = null;
+  function emitMockFriends() { if (mockFriendCb) mockFriendCb(buildFriends(mockFriends().map(f => Object.assign({}, f, { to: f.from === 'mock-user' ? f.other : 'mock-user' })), MOCK_MEMBERS)); }
+  function buildFriends(rows, members) {
+    const me = user ? user.uid : 'mock-user';
+    const out = { friends: [], incoming: [], outgoing: [], ready: true };
+    rows.forEach(r => {
+      const m = members.find(x => x.uid === r.other) || { uid: r.other, pseudo: '…', regNumber: 0 };
+      const item = Object.assign({}, m, { since: r.at || 0 });
+      if (r.status === 'accepted') out.friends.push(item);
+      else if (r.to === me) out.incoming.push(item);
+      else out.outgoing.push(item);
+    });
+    out.friends.sort((a, b) => String(a.pseudo).localeCompare(String(b.pseudo)));
+    return out;
+  }
+  function watchFriends(cb) {
+    if (MOCK) { mockFriendCb = cb; setTimeout(emitMockFriends, 150); return () => { mockFriendCb = null; }; }
+    if (!user) return () => {};
+    const me = user.uid;
+    return db.collection('fortdexFriends').where('users', 'array-contains', me).onSnapshot(async q => {
+      const rows = q.docs.map(d => { const x = d.data(); return { other: x.users.find(u => u !== me), from: x.from, to: x.to, status: x.status, at: x.updatedAt && x.updatedAt.toMillis ? x.updatedAt.toMillis() : 0 }; }).filter(r => r.other);
+      const members = (await Promise.all(rows.map(r => getMember(r.other)))).filter(Boolean);
+      cb(buildFriends(rows, members));
+    }, e => { console.warn('amis', e && e.code); cb({ friends: [], incoming: [], outgoing: [], ready: true, error: e && e.code }); });
+  }
+  async function addFriend(uid) {
+    if (!user || uid === user.uid) return 'self';
+    if (MOCK) {
+      const l = mockFriends(); const f = l.find(x => x.other === uid);
+      if (f) { if (f.status === 'pending' && f.from !== 'mock-user') f.status = 'accepted'; }
+      else l.push({ other: uid, from: 'mock-user', status: 'pending' });
+      ls.set('fortdex.mock.friends', l); emitMockFriends();
+      return f ? (f.status === 'accepted' ? 'accepted' : 'pending') : 'sent';
+    }
+    const me = user.uid, ref = db.collection('fortdexFriends').doc(pairId(me, uid));
+    const ts = FV.serverTimestamp();
+    let res = 'sent';
+    await db.runTransaction(async tx => {
+      const s = await tx.get(ref);
+      if (!s.exists) { tx.set(ref, { users: [me, uid].sort(), from: me, to: uid, status: 'pending', createdAt: ts, updatedAt: ts }); res = 'sent'; return; }
+      const d = s.data();
+      if (d.status === 'pending' && d.to === me) { tx.update(ref, { status: 'accepted', updatedAt: ts }); res = 'accepted'; }
+      else res = d.status === 'accepted' ? 'friends' : 'pending';
+    });
+    return res;
+  }
+  async function removeFriend(uid) {
+    if (!user) return;
+    if (MOCK) { ls.set('fortdex.mock.friends', mockFriends().filter(x => x.other !== uid)); emitMockFriends(); return; }
+    await db.collection('fortdexFriends').doc(pairId(user.uid, uid)).delete();
+  }
+
+  /* Collection d'un ami (lecture seule, en temps réel). */
+  function watchMemberColl(uid, cb) {
+    if (MOCK) { setTimeout(() => cb({ mock: true }), 120); return () => {}; }
+    if (!user) return () => {};
+    return db.collection('fortdexUsers').doc(uid).collection('data').doc('state').onSnapshot(
+      s => cb(s.exists ? { coll: s.data().coll || {}, updatedAtMs: s.data().updatedAtMs || 0 } : { coll: {} }),
+      e => cb({ error: (e && e.code) || 'error' }));
+  }
+  const myCode = () => (profile && profile.regNumber) || (MOCK ? 42 : null);
 
   /* ───────────── Fréquentation ───────────── */
   function nowParts() {
@@ -372,5 +488,6 @@
     loadProfile, saveProfile, isComplete: complete, ensurePlatform,
     startSync, stopSync, queueSave, pushNow,
     trackSession, startPresence, watchStats, nowParts,
+    ensurePublic, getMember, searchMembers, watchFriends, addFriend, removeFriend, watchMemberColl, myCode, mockMe,
   };
 })();
