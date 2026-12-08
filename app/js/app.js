@@ -3,6 +3,7 @@
   'use strict';
 
   const REMOTE_BASE = 'https://raw.githubusercontent.com/PrimeSyntaxTiktok/FORTDEX/main/app/';
+  const RELAY_URL = 'https://fortdex-relay.fortdex-relay.workers.dev';
   const LS = { data: 'fortdex.data', coll: 'fortdex.collection', prefs: 'fortdex.prefs', filters: 'fortdex.filters.v2' };
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -30,6 +31,7 @@
     android: '<svg viewBox="0 0 24 24"><path d="M17.6 9.5 19.4 6.4l-.9-.5-1.8 3.1A10.8 10.8 0 0 0 12 8a10.8 10.8 0 0 0-4.7 1L5.5 5.9l-.9.5 1.8 3.1A9.9 9.9 0 0 0 2 17h20a9.9 9.9 0 0 0-4.4-7.5zM7 14.3a1.1 1.1 0 1 1 0-2.3 1.1 1.1 0 0 1 0 2.3zm10 0a1.1 1.1 0 1 1 0-2.3 1.1 1.1 0 0 1 0 2.3z"/></svg>',
     globe: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4zm.8 2h3a15.7 15.7 0 0 0 1.4 3.6A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.4-3.6A15.7 15.7 0 0 0 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.4 1.4-3.6h3a8 8 0 0 1-4.4 3.6zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4z"/></svg>',
     github: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>',
+    crown: '<svg viewBox="0 0 24 24"><path d="M2.5 7.5 7 11.2 12 4l5 7.2 4.5-3.7L19.6 18H4.4zM4.5 19.5h15V21h-15z"/></svg>',
     eye: '<svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 8.6 1 12c1.7 3.4 5.5 7 11 7s9.3-3.6 11-7c-1.7-3.4-5.5-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>',
     upload: '<svg viewBox="0 0 24 24"><path d="M11 20h2v-9l3.5 3.5 1.4-1.4L12 7.2l-5.9 5.9 1.4 1.4L11 11zM5 4h14v2H5z"/></svg>',
   };
@@ -92,7 +94,7 @@
   /* ───────────── Collection & préférences ───────────── */
   let COLL = store.get(LS.coll, { v: 1, sprites: {} });
   if (!COLL.sprites) COLL = { v: 1, sprites: {} };
-  let PREFS = Object.assign({ showEn: true, reduceMotion: false, view: 'grid', autoUpdate: true }, store.get(LS.prefs, {}));
+  let PREFS = Object.assign({ showEn: true, reduceMotion: false, view: 'grid', autoUpdate: true, stats: true }, store.get(LS.prefs, {}));
   const saveColl = () => { COLL.updated = new Date().toISOString(); store.set(LS.coll, COLL); };
   const savePrefs = () => store.set(LS.prefs, PREFS);
   const entry = id => COLL.sprites[id] || { forms: {} };
@@ -137,6 +139,10 @@
       <button class="vt-art" data-open="${sp.id}" data-ov="${v.id}" title="${esc(sp.name)} · ${esc(vName(v.id))}">${art(sp, v.img || sp.img)}</button>
       <span class="vt-name">${esc(vName(v.id))}</span>${starBtn(sp, v, on)}</div>`;
   }
+  function crownBtn(sp, cls = '') {
+    const on = isMastered(sp);
+    return `<button class="crown ${cls} ${on ? 'on' : ''}" data-crown="${sp.id}" aria-pressed="${on}" title="${on ? 'Maîtrisé (niveau 5) · toucher pour retirer' : 'Marquer comme maîtrisé (niveau 5)'}">${ICON.crown}</button>`;
+  }
   function progHtml(sp) {
     const of = ownedForms(sp), tot = sp.variants.length;
     return `<span class="sprog ${of === tot ? 'full' : of ? 'part' : ''}" title="Variantes obtenues">${ICON.star}<b>${of}</b>/${tot}</span>`;
@@ -152,13 +158,13 @@
           <small>${esc(seasonShort(sp.season))}${PREFS.showEn && sp.name_en !== sp.name ? ' · ' + esc(sp.name_en) : ''}</small>
           <p>${esc(sp.effect)}</p>
         </div>
-        ${progHtml(sp)}
+        <div class="srow-side">${progHtml(sp)}${crownBtn(sp)}</div>
       </div>
       <div class="vstrip">${sp.variants.map(v => vtile(sp, v)).join('')}</div>
     </article>`;
   }
   let GROUPS = {};
-  const groupProg = s => `<span>${ICON.star} ${s.ownedF}/${s.forms}</span><div class="track"><i style="width:${s.pf}%"></i></div>`;
+  const groupProg = s => `<span class="gm">${ICON.crown} ${s.mastered}/${s.total}</span><span>${ICON.star} ${s.ownedF}/${s.forms}</span><div class="track"><i style="width:${s.pf}%"></i></div>`;
   function rowsSection(key, title, sub, list, extra = '') {
     GROUPS[key] = list.map(s => s.id);
     return `<section class="sgroup">
@@ -179,16 +185,18 @@
         b.title = on ? 'Obtenue · toucher pour retirer' : 'Marquer comme obtenue';
       });
       const p = row.querySelector('.sprog'); if (p) p.outerHTML = progHtml(sp);
+      const c = row.querySelector('.crown'); if (c) c.outerHTML = crownBtn(sp);
     });
+    $$(`.mini[data-open="${id}"] .mcrown`).forEach(m => { m.hidden = !isMastered(sp); });
   }
   function syncGroups() {
     $$('[data-gprog]').forEach(el => { const l = (GROUPS[el.dataset.gprog] || []).map(i => IDX.sprite[i]).filter(Boolean); el.innerHTML = groupProg(stats(l)); });
     const hs = $('#headStat'); if (hs) { const s = stats(); hs.innerHTML = headStat(s); }
   }
-  const headStat = s => `<b>${s.ownedF}<small>/${s.forms}</small></b><span>variantes obtenues</span>`;
+  const headStat = s => `<b>${s.ownedF}<small>/${s.forms}</small></b><span>variantes obtenues · <i class="crown-inline">${ICON.crown}</i> ${s.mastered} maîtrisé${s.mastered > 1 ? 's' : ''}</span>`;
   function mini(sp) {
     const of = ownedForms(sp), tot = sp.variants.length;
-    return `<div class="mini" data-open="${sp.id}">${art(sp)}<span class="mbadge ${of === tot ? 'full' : of ? 'part' : ''}">${ICON.star}${of}/${tot}</span><span class="mname">${esc(sp.name)}</span></div>`;
+    return `<div class="mini" data-open="${sp.id}">${art(sp)}<span class="mbadge ${of === tot ? 'full' : of ? 'part' : ''}">${ICON.star}${of}/${tot}</span><span class="mcrown" ${isMastered(sp) ? '' : 'hidden'} title="Maîtrisé">${ICON.crown}</span><span class="mname">${esc(sp.name)}</span></div>`;
   }
 
   /* Leaks */
@@ -381,6 +389,8 @@
         case 'live': if (!isLive(sp)) return false; break;
         case 'missing': if (isComplete(sp)) return false; break;
         case 'complete': if (!isComplete(sp)) return false; break;
+        case 'mastered': if (!isMastered(sp)) return false; break;
+        case 'unmastered': if (isMastered(sp)) return false; break;
       }
       return true;
     });
@@ -405,11 +415,11 @@
     }
     const chip = (key, val, label) => `<button class="chip ${F[key] === val ? 'on' : ''}" data-f="${key}" data-v="${val}">${esc(label)}</button>`;
     return `<div class="page-head"><div><h1 class="h-display">Les <span class="grad-text">esprits</span></h1>
-      <p>Une ligne par esprit avec toutes ses variantes. Touche l'<b class="star-inline">${ICON.star}</b> d'une variante dès que tu l'as obtenue. Touche une image pour ouvrir la fiche.</p></div>
+      <p>Une ligne par esprit avec toutes ses variantes. Touche l'<b class="star-inline">${ICON.star}</b> d'une variante dès que tu l'as obtenue, et la <b class="crown-inline">${ICON.crown}</b> quand l'esprit est maîtrisé (niveau 5). Touche une image pour ouvrir la fiche.</p></div>
       <div class="head-stat" id="headStat">${headStat(stats())}</div></div>
     <div class="panel filters" id="filters">
       <div class="filter-row">
-        ${chip('status', 'all', 'Tous')}${chip('status', 'live', 'En jeu maintenant')}${chip('status', 'missing', 'À compléter')}${chip('status', 'complete', 'Complets')}
+        ${chip('status', 'all', 'Tous')}${chip('status', 'live', 'En jeu maintenant')}${chip('status', 'missing', 'À compléter')}${chip('status', 'complete', 'Complets')}${chip('status', 'mastered', 'Maîtrisés')}${chip('status', 'unmastered', 'Non maîtrisés')}
       </div>
       <div class="filter-row">
         ${DB.rarities.filter(r => DB.sprites.some(s => s.rarity === r.id)).map(r => `<button class="chip ${F.rarity.includes(r.id) ? 'on' : ''}" data-rar="${r.id}" style="--c:${r.color}"><i class="sw"></i>${esc(r.name)}</button>`).join('')}
@@ -526,7 +536,7 @@
         <section class="panel gsec" id="g-tips"><h2 class="h-display">Astuces</h2>
           <ul><li>Les coffres à esprits garantissent un esprit (la forme reste aléatoire). Les zones autour des points d'extraction sont plus riches.</li>
           <li>Les formes <b>Coin-coin</b> et l'esprit <b>Specks</b> partagent leur XP : idéal pour monter plusieurs esprits à la fois.</li>
-          <li>Dans la page Esprits, touche l'étoile de chaque variante obtenue : ta progression par saison, par rareté et par type de variante se met à jour toute seule.</li>
+          <li>Dans la page Esprits, touche la couronne d'un esprit quand il atteint le niveau 5 (maîtrise), et l'étoile de chaque variante obtenue : ta progression par saison, par rareté et par type de variante se met à jour toute seule.</li>
           <li>Raccourcis clavier (Windows) : <code>Ctrl K</code> ou <code>/</code> pour chercher, <code>←</code> <code>→</code> pour passer d'une fiche à l'autre, <code>Échap</code> pour fermer.</li></ul></section>
       </div>
     </div>`;
@@ -540,6 +550,7 @@
       <div class="panel setting"><h3 class="h-display">Application</h3>
         <div class="kv"><span>Version</span><b>${esc(Platform.version)}</b></div>
         <div class="kv"><span>Plateforme</span><b>${plat}</b></div>
+        ${(() => { const r = store.get('fortdex.reg', {}); const n = r.install || r.visit; return n ? `<div class="kv"><span>${r.install ? 'Installation' : 'Visiteur'}</span><b>n° ${fmtNum(n)}</b></div>` : ''; })()}
         <div class="kv"><span>Mises à jour</span><b id="updState">${updText(u)}</b></div>
         <div class="btns">${Platform.kind !== 'web' ? `<button class="btn primary" data-act="check-update">${ICON.refresh} Rechercher une mise à jour</button>` : ''}
           ${(u.status === 'available' || u.status === 'ready') ? `<button class="btn" data-act="install-update">${u.status === 'ready' ? 'Redémarrer et installer' : 'Installer la mise à jour'}</button>` : ''}</div>
@@ -555,6 +566,7 @@
       <div class="panel setting"><h3 class="h-display">Préférences</h3>
         <label class="switch"><span>Afficher les noms anglais<small>Sous le nom français, dans les fiches et la liste.</small></span><input type="checkbox" data-pref="showEn" ${PREFS.showEn ? 'checked' : ''}></label>
         <label class="switch"><span>Réduire les animations<small>Interface plus sobre et plus rapide.</small></span><input type="checkbox" data-pref="reduceMotion" ${PREFS.reduceMotion ? 'checked' : ''}></label>
+        <label class="switch"><span>Compteur anonyme<small>À la première ouverture, FortDex envoie un identifiant aléatoire (aucune donnée personnelle) pour compter les installations et les visites.</small></span><input type="checkbox" data-pref="stats" ${PREFS.stats ? 'checked' : ''}></label>
         ${Platform.kind === 'android' ? `<label class="switch"><span>Vérifier les mises à jour au démarrage<small>Recommandé.</small></span><input type="checkbox" data-pref="autoUpdate" ${PREFS.autoUpdate ? 'checked' : ''}></label>` : ''}
       </div>
       <div class="panel setting"><h3 class="h-display">Télécharger FortDex</h3>
@@ -623,6 +635,7 @@
       </div>
       <div class="detail-info">
         <div class="detail-head">
+          ${crownBtn(sp, 'big')}
           <div><div class="num">${numStr(sp.num)}</div><h2 class="h-display">${esc(sp.name)}</h2>${PREFS.showEn && sp.name_en !== sp.name ? `<div class="en">${esc(sp.name_en)}</div>` : ''}</div>
         </div>
         <div class="tags">${rarityPill(sp.rarity)}${live ? '<span class="pill live">Disponible en jeu</span>' : `<span class="pill">Retiré${sp.vaulted ? ' depuis ' + esc(seasonShort(sp.vaulted)) : ''}</span>`}${(sp.tags || []).map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>
@@ -641,7 +654,7 @@
           <b>Variantes obtenues</b> <span class="muted small">— ${ownedForms(sp)}/${sp.variants.length}</span>
           <div class="forms">${sp.variants.map(x => `<button class="form-toggle star ${e.forms[x.id] ? 'on' : ''}" data-form="${x.id}">${e.forms[x.id] ? ICON.star : ICON.starO}${esc(vName(x.id))}</button>`).join('')}</div>
           <div class="collect-actions">
-            <button class="form-toggle ${e.mastered ? 'on' : ''}" data-act="mastered"><span class="box">${ICON.check}</span>Maîtrisé (niveau 5)</button>
+            <button class="form-toggle crownt ${e.mastered ? 'on' : ''}" data-crown="${sp.id}">${ICON.crown}${e.mastered ? 'Maîtrisé (niveau 5)' : 'Pas encore maîtrisé'}</button>
             ${sp.variants.length > 1 ? `<button class="btn sm ghost" data-act="all-forms">Toutes obtenues</button><button class="btn sm ghost" data-act="no-forms">Tout retirer</button>` : ''}
           </div>
         </div>
@@ -712,6 +725,17 @@
       celebrate(id, on);
       return;
     }
+    const crown = t.closest('[data-crown]');
+    if (crown) {
+      ev.preventDefault();
+      const id = crown.dataset.crown;
+      const e = ensure(id); e.mastered = !e.mastered; if (!e.mastered) delete e.mastered; saveColl();
+      if (openId === id) openDetail(id, true);
+      syncSprite(id); syncGroups();
+      const b = (openId === id && $('#modalPanel .crown.big')) || $(`.srow[data-sid="${id}"] .crown`);
+      if (b && e.mastered) { b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 420); toast(`${IDX.sprite[id].name} maîtrisé !`, 'ok'); }
+      return;
+    }
     const open = t.closest('[data-open]');
     if (open) { ev.preventDefault(); openDetail(open.dataset.open, false, open.dataset.ov); return; }
     const lf = t.closest('[data-lf]');
@@ -752,7 +776,6 @@
   async function action(a) {
     const sp = openId && IDX.sprite[openId];
     switch (a) {
-      case 'mastered': ensure(openId).mastered = !entry(openId).mastered; saveColl(); openDetail(openId, true); break;
       case 'all-forms': setAllForms(openId, true); openDetail(openId, true); syncSprite(openId); syncGroups(); celebrate(openId, true); break;
       case 'no-forms': setAllForms(openId, false); openDetail(openId, true); syncSprite(openId); syncGroups(); break;
       case 'export': exportColl(); break;
@@ -865,6 +888,33 @@
     el.textContent = n; el.hidden = !n;
   }
 
+  /* Compteur anonyme : une seule fois par appareil (installation) ou par navigateur (visite du site). */
+  function anonId() {
+    let id = store.get('fortdex.anonId', null);
+    if (!id) {
+      const b = new Uint8Array(16); crypto.getRandomValues(b);
+      id = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+      store.set('fortdex.anonId', id);
+    }
+    return id;
+  }
+  async function registerOnce() {
+    if (!PREFS.stats || !/^https:/.test(RELAY_URL)) return;
+    if (Platform.kind === 'web' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+    const kind = Platform.kind === 'web' ? 'visit' : 'install';
+    const reg = store.get('fortdex.reg', {});
+    if (reg[kind]) return;
+    try {
+      const r = await fetch(RELAY_URL + '/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: anonId(), kind, platform: Platform.kind, version: Platform.version }) });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (!d.n) return;
+      reg[kind] = d.n; store.set('fortdex.reg', reg);
+      if (d.new) toast(kind === 'install' ? `Bienvenue ! Tu es la ${d.n}${d.n === 1 ? 're' : 'e'} personne à installer FortDex.` : `Bienvenue ! Tu es le ${d.n}${d.n === 1 ? 'er' : 'e'} visiteur de FortDex.`, 'ok');
+      if (ROUTE.name === 'parametres') render(true);
+    } catch (e) { /* hors ligne : nouvel essai au prochain lancement */ }
+  }
+
   /* ───────────── Démarrage ───────────── */
   async function init() {
     document.body.classList.toggle('reduce-motion', !!PREFS.reduceMotion);
@@ -891,7 +941,7 @@
       const sel = e.target.closest('[data-fsel]');
       if (sel) { F[sel.dataset.fsel] = sel.value; saveFilters(); renderDexResults(); return; }
       const pref = e.target.closest('[data-pref]');
-      if (pref) { PREFS[pref.dataset.pref] = pref.checked; savePrefs(); document.body.classList.toggle('reduce-motion', !!PREFS.reduceMotion); if (pref.dataset.pref === 'showEn') render(true); }
+      if (pref) { PREFS[pref.dataset.pref] = pref.checked; savePrefs(); if (pref.dataset.pref === 'stats' && pref.checked) registerOnce(); document.body.classList.toggle('reduce-motion', !!PREFS.reduceMotion); if (pref.dataset.pref === 'showEn') render(true); }
     });
     $('#importFile').addEventListener('change', async e => { const f = e.target.files[0]; if (f) importColl(await f.text()); e.target.value = ''; });
     document.addEventListener('keydown', e => {
@@ -917,6 +967,7 @@
     render();
     Platform.onUpdate(onUpdate);
     setTimeout(() => refreshRemote(false), 1500);
+    setTimeout(registerOnce, 3000);
     setInterval(() => refreshRemote(false), 3 * 3600 * 1000);
     if (Platform.kind === 'android' && PREFS.autoUpdate) { setTimeout(() => Platform.check(false), 2500); setInterval(() => Platform.check(false), 6 * 3600 * 1000); }
   }

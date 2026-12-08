@@ -17,7 +17,8 @@ Les applications se mettent à jour toutes seules depuis les releases de ce dép
 - page Esprits : une ligne par esprit avec toutes ses variantes (glissables sur téléphone), étoile = variante obtenue ;
 - page Leaks : esprits, variantes, événements et nouveautés repérés par les dataminers, avec date probable, fiabilité et sources ;
 - chronologie des saisons, fiches détaillées ;
-- suivi de collection (variantes, maîtrise), export/import ;
+- suivi de collection : étoile = variante obtenue, couronne = esprit maîtrisé, export/import ;
+- compteur anonyme des installations et des visites, annoncé sur Discord via un relais Cloudflare ;
 - guide des mécaniques (sanctuaires, extraction, XP, poussière, codes).
 
 ## Structure
@@ -25,6 +26,7 @@ Les applications se mettent à jour toutes seules depuis les releases de ce dép
 app/            application web partagée (HTML/CSS/JS, données, visuels)
 electron/       coque Windows (Electron + electron-updater)
 android/        projet Android (Capacitor) + plugin de mise à jour APK
+relay/          relais Cloudflare (compteur d'installations → Discord)
 scripts/        source.py (base éditable), leaks.py, build_data.py, make_brand.py, release.py
 .github/        compilation Windows + Android et publication automatiques
 ```
@@ -37,6 +39,13 @@ scripts/        source.py (base éditable), leaks.py, build_data.py, make_brand.
 ## Mettre à jour les leaks
 1. Modifier `scripts/leaks.py` (une entrée par info, avec sources, date probable et fiabilité).
 2. `python scripts/build_data.py`, puis commit + push sur `main` : la page Leaks se met à jour dans toutes les applications, sans nouvelle version.
+
+## Relais Cloudflare (compteur + Discord)
+Le dossier `relay/` contient un Cloudflare Worker (`fortdex-relay.fortdex-relay.workers.dev`) qui compte les nouvelles installations et les nouveaux visiteurs (identifiant aléatoire, une fois par appareil) et poste un message sur Discord.
+- Le lien du webhook Discord est un **secret Cloudflare** (`DISCORD_WEBHOOK`), jamais dans le dépôt.
+- Déployer : `cd relay && npm install && npx wrangler deploy`.
+- Changer de webhook : `npx wrangler secret put DISCORD_WEBHOOK`.
+- Totaux publics : `https://fortdex-relay.fortdex-relay.workers.dev/stats`.
 
 ## Publier une nouvelle version de l'application
 1. Écrire `release-notes/vX.Y.Z.md`.

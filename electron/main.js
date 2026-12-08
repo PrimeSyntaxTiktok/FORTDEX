@@ -77,7 +77,7 @@ function createWindow() {
       const img = await win.webContents.capturePage();
       require('fs').writeFileSync(process.env.FORTDEX_SNAPSHOT, img.toPNG());
       app.quit();
-    }, 3000));
+    }, Number(process.env.FORTDEX_SNAPSHOT_DELAY) || 3000));
   }
 }
 

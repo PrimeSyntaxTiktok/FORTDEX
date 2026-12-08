@@ -1,0 +1,20 @@
+# Relais FortDex : compte les nouvelles installations / visites et prévient Discord.
+# Le lien du webhook n'est PAS ici : il est stocké en secret Cloudflare (wrangler secret put DISCORD_WEBHOOK).
+name = "fortdex-relay"
+main = "src/worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "STATS"
+class_name = "Stats"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Counter"]
+
+# v2 : remise à zéro après les tests de mise en service (nouvelle classe = stockage vierge)
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Stats"]
+deleted_classes = ["Counter"]

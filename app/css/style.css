@@ -437,6 +437,23 @@ textarea.json { width: 100%; min-height: 160px; border-radius: 12px; border: 1px
 .form-toggle.star.on svg { fill: var(--mythic); }
 .block a.lk { color: var(--cyan); font-weight: 700; }
 
+.srow-side { align-self: stretch; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.crown { width: 38px; height: 38px; flex: none; border-radius: 12px; border: 1px solid var(--line2); background: rgba(0, 0, 0, .25); color: var(--dim); display: grid; place-items: center; cursor: pointer; transition: transform .12s, color .15s, background .15s, border-color .15s; -webkit-tap-highlight-color: transparent; }
+.crown svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.crown:hover { color: #ffe9a8; border-color: rgba(255, 210, 63, .6); }
+.crown.on { color: #ffd23f; border-color: rgba(255, 210, 63, .75); background: linear-gradient(160deg, rgba(255, 210, 63, .28), rgba(255, 155, 47, .12)); box-shadow: 0 0 14px rgba(255, 210, 63, .35); }
+.crown.on svg { fill: currentColor; stroke: none; }
+.crown.pop { animation: starPop .4s cubic-bezier(.2, .9, .3, 1.4); }
+.crown.big { width: 46px; height: 46px; }
+.crown.big svg { width: 26px; height: 26px; }
+.crown-inline svg { width: 15px; height: 15px; fill: var(--mythic); vertical-align: -2px; }
+.gprog .gm { color: #ffe9a8; }
+.form-toggle.crownt svg { width: 18px; height: 18px; fill: none; stroke: var(--dim); stroke-width: 1.8; }
+.form-toggle.crownt.on { color: #fff1b8; border-color: rgba(255, 210, 63, .6); background: rgba(255, 210, 63, .12); }
+.form-toggle.crownt.on svg { fill: var(--mythic); stroke: none; }
+.mcrown { position: absolute; top: 6px; left: 6px; z-index: 2; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(45, 32, 0, .88); box-shadow: 0 0 0 1px rgba(255, 210, 63, .6); }
+.mcrown svg { width: 14px; height: 14px; fill: var(--mythic); }
+
 /* ───── Accueil ───── */
 .home-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: 230px minmax(0, 1fr) auto; gap: 28px; align-items: center; padding: 24px 30px; border-radius: 22px; border: 1px solid var(--line2);
   background: radial-gradient(600px 300px at 80% 20%, rgba(47, 212, 255, .22), transparent 70%), linear-gradient(135deg, #0f1d44 0%, #0a1230 60%, #081026 100%); box-shadow: var(--shadow); }
