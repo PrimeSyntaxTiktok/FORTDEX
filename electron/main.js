@@ -1,6 +1,8 @@
 // FortDex — processus principal Electron (Windows).
 const { app, BrowserWindow, ipcMain, protocol, net, shell, Menu } = require('electron');
 const path = require('path');
+const http = require('http');
+const { execFile } = require('child_process');
 const { pathToFileURL } = require('url');
 const { autoUpdater } = require('electron-updater');
 
@@ -37,6 +39,70 @@ function setupUpdater() {
   const check = () => autoUpdater.checkForUpdates().catch(() => {});
   setTimeout(check, 4000);
   setInterval(check, 4 * 60 * 60 * 1000);
+}
+
+
+/* Connexion Google : Google refuse les fenêtres intégrées, on passe par le navigateur de l'ordinateur.
+   La page de connexion renvoie le jeton vers un petit serveur local éphémère (127.0.0.1). */
+const AUTH_PAGE = 'https://primesyntaxtiktok.github.io/FORTDEX/auth.html';
+let authFlow = null;
+function stopAuth(err) {
+  if (!authFlow) return;
+  const f = authFlow; authFlow = null;
+  clearTimeout(f.timer);
+  setTimeout(() => { try { f.srv.close(); } catch (e) { /* déjà fermé */ } }, 800);
+  if (err) f.reject(err);
+}
+function authPage(ok, en) {
+  const t = ok ? (en ? 'Signed in!' : 'Connexion réussie !') : (en ? 'Sign-in failed' : 'Échec de la connexion');
+  const m = ok ? (en ? 'You can close this tab and go back to FortDex.' : 'Tu peux fermer cet onglet et revenir dans FortDex.') : (en ? 'Go back to FortDex and try again.' : 'Reviens dans FortDex et réessaie.');
+  return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FortDex</title><body style="margin:0;height:100vh;display:grid;place-items:center;background:#090b10;color:#f3f5f9;font-family:Segoe UI,system-ui,sans-serif;text-align:center"><div><div style="font-size:54px">${ok ? '✅' : '⚠️'}</div><h1 style="margin:12px 0 6px;font-size:22px">${t}</h1><p style="color:#98a1b3;margin:0">${m}</p></div><script>setTimeout(function(){window.close()},1200)</script></body>`;
+}
+function signIn(opts) {
+  return new Promise((resolve, reject) => {
+    const state = String(opts && opts.state || '');
+    const en = opts && opts.lang === 'en';
+    if (!/^[a-f0-9]{32}$/.test(state)) { reject(new Error('state')); return; }
+    stopAuth(new Error('cancelled'));
+    const srv = http.createServer((req, res) => {
+      const u = new URL(req.url, 'http://127.0.0.1');
+      if (u.pathname !== '/cb') { res.writeHead(404); res.end(); return; }
+      const id = u.searchParams.get('id');
+      const ok = u.searchParams.get('state') === state && !!id && id.length < 8000;
+      res.writeHead(ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(authPage(ok, en));
+      if (!ok) return;
+      stopAuth();
+      resolve({ state, idToken: id });
+      if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+    });
+    srv.on('error', e => { stopAuth(); reject(e); });
+    srv.listen(0, '127.0.0.1', () => {
+      const port = srv.address().port;
+      authFlow = { srv, reject, timer: setTimeout(() => stopAuth(new Error('timeout')), 10 * 60 * 1000) };
+      shell.openExternal(`${AUTH_PAGE}?app=windows&port=${port}&state=${state}&lang=${en ? 'en' : 'fr'}`);
+    });
+  });
+}
+
+/* Windows Hello (visage, empreinte ou code PIN Windows) via l'API WinRT UserConsentVerifier. */
+const HELLO_PS = `param([string]$Mode,[string]$Msg)
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+$asTask=([System.WindowsRuntimeSystemExtensions].GetMethods()|Where-Object{$_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation\`1'})[0]
+function Await($op,[Type]$t){$k=$asTask.MakeGenericMethod($t).Invoke($null,@($op));$k.Wait(-1)|Out-Null;$k.Result}
+$null=[Windows.Security.Credentials.UI.UserConsentVerifier,Windows.Security.Credentials.UI,ContentType=WindowsRuntime]
+if($Mode -eq 'check'){Await ([Windows.Security.Credentials.UI.UserConsentVerifier]::CheckAvailabilityAsync()) ([Windows.Security.Credentials.UI.UserConsentVerifierAvailability])}
+else{Await ([Windows.Security.Credentials.UI.UserConsentVerifier]::RequestVerificationAsync($Msg)) ([Windows.Security.Credentials.UI.UserConsentVerificationResult])}`;
+function hello(mode, msg) {
+  return new Promise(resolve => {
+    if (process.platform !== 'win32') { resolve(''); return; }
+    const script = `& {${HELLO_PS}} -Mode '${mode === 'verify' ? 'verify' : 'check'}' -Msg '${String(msg || 'FortDex').replace(/'/g, "''").slice(0, 120)}'`;
+    const enc = Buffer.from(script, 'utf16le').toString('base64');
+    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-EncodedCommand', enc], { windowsHide: true, timeout: mode === 'verify' ? 120000 : 15000 }, (err, out) => {
+      resolve(err ? '' : String(out || '').trim());
+    });
+  });
 }
 
 function createWindow() {
@@ -94,6 +160,13 @@ app.whenReady().then(() => {
   ipcMain.handle('fortdex:install', () => { if (updateState.status === 'ready') setImmediate(() => autoUpdater.quitAndInstall(false, true)); });
   ipcMain.handle('fortdex:state', () => updateState);
   ipcMain.handle('fortdex:open', (e, url) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); });
+  ipcMain.handle('fortdex:signin', (e, opts) => signIn(opts));
+  ipcMain.handle('fortdex:signin-cancel', () => stopAuth(new Error('cancelled')));
+  ipcMain.handle('fortdex:hello', async (e, mode, msg) => {
+    const r = await hello(mode, msg);
+    if (mode === 'verify' && win && !win.isDestroyed()) win.focus();
+    return r;
+  });
 
   createWindow();
   if (app.isPackaged) setupUpdater();

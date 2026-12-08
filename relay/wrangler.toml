@@ -5,6 +5,10 @@ main = "src/worker.js"
 compatibility_date = "2025-09-01"
 workers_dev = true
 
+# Projet Firebase (identifiant public) : sert à vérifier les jetons de connexion Google.
+[vars]
+FIREBASE_PROJECT_ID = "budget-master-pro-27c23"
+
 [[durable_objects.bindings]]
 name = "STATS"
 class_name = "Stats"

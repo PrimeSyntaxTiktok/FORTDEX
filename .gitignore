@@ -26,3 +26,6 @@ relay/.wrangler/
 relay/.dev.vars
 
 relay/.admin-key
+
+# Règles Firebase complètes (contiennent les règles des autres sites)
+FIREBASE-REGLES-ET-CHANGEMENTS.txt

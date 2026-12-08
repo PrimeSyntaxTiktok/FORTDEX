@@ -8,7 +8,7 @@
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   'Access-Control-Max-Age': '86400',
 };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
@@ -23,6 +23,24 @@ export default {
       if (!env.ADMIN_KEY || req.headers.get('X-Admin-Key') !== env.ADMIN_KEY) return json({ error: 'forbidden' }, 403);
       return stub.fetch('https://do/reset', { method: 'POST' });
     }
+    if (url.pathname === '/signup' && req.method === 'POST') {
+      // Inscription vérifiée : jeton Firebase (compte Google) + fiche lue directement dans Firestore.
+      const m = /^Bearer\s+(.+)$/.exec(req.headers.get('Authorization') || '');
+      if (!m) return json({ error: 'auth' }, 401);
+      let claims;
+      try { claims = await verifyFirebaseToken(m[1], env.FIREBASE_PROJECT_ID); } catch (e) { return json({ error: 'token', detail: String(e.message || e) }, 401); }
+      let body = {};
+      try { body = await req.json(); } catch (e) { /* corps facultatif */ }
+      const platform = PLATFORMS[body.platform] ? body.platform : null;
+      if (!platform) return json({ error: 'platform' }, 400);
+      const fs = (path) => fetch(`https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/${path}`, { headers: { Authorization: 'Bearer ' + m[1] } });
+      const [ur, pr, sr] = await Promise.all([fs('fortdexUsers/' + claims.sub), fs(`fortdexUsers/${claims.sub}/platforms/${platform}`), fs('fortdexStats/users')]);
+      if (!ur.ok) return json({ error: 'profile', status: ur.status }, 409);
+      if (!pr.ok) return json({ error: 'platform-doc', status: pr.status }, 409);
+      const user = plain((await ur.json()).fields || {});
+      const stats = sr.ok ? plain((await sr.json()).fields || {}) : {};
+      return stub.fetch('https://do/signup', { method: 'POST', body: JSON.stringify({ uid: claims.sub, email: claims.email || '', platform, version: String(body.version || '').slice(0, 20), user, stats }) });
+    }
     if (url.pathname === '/ping' && req.method === 'POST') {
       let body;
       try { body = await req.json(); } catch (e) { return json({ error: 'json' }, 400); }
@@ -33,7 +51,43 @@ export default {
   },
 };
 
-const PLATFORMS = { windows: 'Windows', android: 'Android', web: 'Site web' };
+const PLATFORMS = { windows: 'Windows (PC)', android: 'Android', web: 'Site web' };
+
+/* ── Vérification d'un jeton d'identité Firebase (RS256, clés publiques Google) ── */
+const JWK_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+let JWKS = null, JWKS_AT = 0;
+const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function verifyFirebaseToken(token, projectId) {
+  if (!projectId) throw new Error('projet non configuré');
+  const parts = String(token).split('.');
+  if (parts.length !== 3) throw new Error('format');
+  const header = JSON.parse(new TextDecoder().decode(b64u(parts[0])));
+  const payload = JSON.parse(new TextDecoder().decode(b64u(parts[1])));
+  if (header.alg !== 'RS256' || !header.kid) throw new Error('alg');
+  if (!JWKS || Date.now() - JWKS_AT > 3600e3) { const r = await fetch(JWK_URL); JWKS = (await r.json()).keys || []; JWKS_AT = Date.now(); }
+  const jwk = JWKS.find(k => k.kid === header.kid);
+  if (!jwk) throw new Error('kid');
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(parts[2]), new TextEncoder().encode(parts[0] + '.' + parts[1]));
+  if (!ok) throw new Error('signature');
+  const now = Math.floor(Date.now() / 1000);
+  if (payload.aud !== projectId || payload.iss !== 'https://securetoken.google.com/' + projectId) throw new Error('audience');
+  if (!payload.sub || payload.exp < now - 60 || payload.iat > now + 300) throw new Error('expiré');
+  return payload;
+}
+/* Valeurs Firestore REST → objet simple */
+function plain(fields) {
+  const v = x => x == null ? null : 'stringValue' in x ? x.stringValue : 'integerValue' in x ? Number(x.integerValue) : 'doubleValue' in x ? x.doubleValue
+    : 'booleanValue' in x ? x.booleanValue : 'timestampValue' in x ? x.timestampValue : 'mapValue' in x ? plain(x.mapValue.fields || {}) : null;
+  const o = {}; for (const k in fields) o[k] = v(fields[k]); return o;
+}
+function ageOf(iso) {
+  const d = new Date(iso + 'T12:00:00Z'); if (isNaN(d)) return null;
+  const n = new Date(); let a = n.getUTCFullYear() - d.getUTCFullYear();
+  if (n.getUTCMonth() < d.getUTCMonth() || (n.getUTCMonth() === d.getUTCMonth() && n.getUTCDate() < d.getUTCDate())) a--;
+  return a;
+}
+const clip = (s, n = 80) => String(s == null ? '' : s).replace(/[@`*_~|>]/g, c => '\\' + c).slice(0, n) || '—';
 const MAX_NEW_PER_IP_PER_DAY = 5;
 
 async function sha256(s) {
@@ -53,6 +107,7 @@ export class Stats {
       return json({ installs: v.get('c:install') || 0, visits: v.get('c:visit') || 0, windows: v.get('c:install:windows') || 0, android: v.get('c:install:android') || 0 });
     }
     if (url.pathname === '/reset') { await S.deleteAll(); return json({ reset: true }); }
+    if (url.pathname === '/signup') return this.signup(await req.json());
     const b = await req.json();
     const id = String(b.id || '');
     const kind = b.kind === 'visit' ? 'visit' : b.kind === 'install' ? 'install' : null;
@@ -100,5 +155,56 @@ export class Stats {
       } catch (e) { discord = 0; /* Discord indisponible : le compteur reste juste */ }
     }
     return json({ new: true, n, discord });
+  }
+
+  /* Une notification par compte Google à l'inscription, puis une par nouvelle plateforme. */
+  async signup(b) {
+    const S = this.state.storage;
+    const u = b.user || {}, st = b.stats || {};
+    if (!u.firstName || !u.regNumber) return json({ error: 'incomplete' }, 409);
+    const sKey = `s:${b.uid}`, pKey = `p:${b.uid}:${b.platform}`;
+    const [seenS, seenP] = [await S.get(sKey), await S.get(pKey)];
+    const totals = `Web : **${st.web || 0}** · Android : **${st.android || 0}** · PC : **${st.windows || 0}**`;
+    let embed = null;
+    if (!seenS) {
+      const n = u.regNumber, age = ageOf(u.birthDate);
+      embed = {
+        title: '🎉 Nouvelle inscription sur FortDex !',
+        description: `**${clip(u.pseudo, 40)}** est la **${n}${n === 1 ? 're' : 'e'} personne** inscrite.`,
+        color: 0x3ddc8c,
+        fields: [
+          { name: 'Prénom', value: clip(u.firstName), inline: true },
+          { name: 'Nom', value: clip(u.lastName), inline: true },
+          { name: 'Pseudo', value: clip(u.pseudo), inline: true },
+          { name: 'Âge', value: age != null ? `${age} ans` : '—', inline: true },
+          { name: 'Ville', value: clip(u.city), inline: true },
+          { name: 'Pays', value: clip(u.country), inline: true },
+          { name: 'Plateforme', value: PLATFORMS[b.platform], inline: true },
+          { name: 'Langue', value: u.lang === 'en' ? 'English' : 'Français', inline: true },
+          { name: 'Version', value: clip(b.version, 20), inline: true },
+          { name: 'Inscrits', value: `Total : **${st.total || n}**\n${totals}`, inline: false },
+        ],
+      };
+    } else if (!seenP) {
+      embed = {
+        title: '📲 FortDex sur un nouvel appareil',
+        description: `**${clip(u.pseudo, 40)}** (inscrit n° ${u.regNumber}) utilise maintenant FortDex sur **${PLATFORMS[b.platform]}**.`,
+        color: 0x3d8bff,
+        fields: [{ name: 'Utilisateurs par plateforme', value: totals, inline: false }],
+      };
+    }
+    await S.put({ [sKey]: u.regNumber, [pKey]: 1 });
+    if (!embed) return json({ new: false, n: u.regNumber });
+    embed.timestamp = new Date().toISOString();
+    embed.footer = { text: 'FortDex · inscriptions vérifiées (compte Google)' };
+    let discord = null;
+    if (this.env.DISCORD_WEBHOOK) {
+      try {
+        const dr = await fetch(this.env.DISCORD_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'FortDex', embeds: [embed], allowed_mentions: { parse: [] } }) });
+        discord = dr.status;
+        if (!dr.ok) { await S.delete(seenS ? pKey : sKey); }
+      } catch (e) { discord = 0; await S.delete(seenS ? pKey : sKey); }
+    }
+    return json({ new: true, n: u.regNumber, discord });
   }
 }

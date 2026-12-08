@@ -98,8 +98,10 @@
     onUpdate(fn) { listeners.add(fn); fn(state); return () => listeners.delete(fn); },
     check, install, latestRelease, assetUrl, cmp,
     openExternal(url) {
-      if (desktop) desktop.openExternal(url);
-      else window.open(url, '_blank', 'noopener');
+      if (desktop) { desktop.openExternal(url); return; }
+      const p = apkPlugin();
+      if (p && /^https:\/\//i.test(url)) { p.openUrl({ url }).catch(() => window.open(url, '_blank')); return; }
+      window.open(url, '_blank', 'noopener');
     },
   };
 })();

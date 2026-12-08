@@ -1,15 +1,13 @@
-/* FortDex — application principale (partagée Windows / Android / Web). */
+/* FortDex — le Pokédex des esprits Fortnite (partagé Windows / Android / Web). */
 (function () {
   'use strict';
 
   const REMOTE_BASE = 'https://raw.githubusercontent.com/PrimeSyntaxTiktok/FORTDEX/main/app/';
-  const RELAY_URL = 'https://fortdex-relay.fortdex-relay.workers.dev';
-  const LS = { data: 'fortdex.data', coll: 'fortdex.collection', prefs: 'fortdex.prefs', filters: 'fortdex.filters.v2' };
+  const LS = { data: 'fortdex.data', coll: 'fortdex.collection', prefs: 'fortdex.prefs', filters: 'fortdex.filters.v2', owner: 'fortdex.collOwner' };
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, "'");
-  const fmtNum = n => n == null ? '—' : Number(n).toLocaleString('fr-FR');
   const pct = (a, b) => b ? Math.round((a / b) * 100) : 0;
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -17,30 +15,45 @@
   };
 
   const ICON = {
-    check: '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>',
-    star: '<svg viewBox="0 0 24 24"><path d="m12 17.3 6.2 3.7-1.6-7 5.4-4.7-7.2-.6L12 2 9.2 8.7 2 9.3l5.4 4.7-1.6 7z"/></svg>',
-    starO: '<svg viewBox="0 0 24 24"><path d="m22 9.2-7.2-.6L12 2 9.2 8.6 2 9.2 7.5 14l-1.7 7L12 17.3l6.2 3.7-1.6-7zM12 15.4l-3.8 2.3 1-4.3-3.3-2.9 4.4-.4L12 6.1l1.7 4 4.4.4-3.3 2.9 1 4.3z"/></svg>',
+    chk: '<svg viewBox="0 0 24 24" class="chk-svg"><circle cx="12" cy="12" r="10"/><path d="M7.2 12.4l3.2 3.2 6.6-7"/></svg>',
+    crown: '<svg viewBox="0 0 24 24"><path d="M2.5 7.5 7 11.2 12 4l5 7.2 4.5-3.7L19.6 18H4.4zM4.5 19.5h15V21h-15z"/></svg>',
     close: '<svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>',
     left: '<svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4-4.6-4.6z"/></svg>',
     right: '<svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg>',
-    grid: '<svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>',
-    list: '<svg viewBox="0 0 24 24"><path d="M3 5h4v4H3zm6 1h12v2H9zM3 10h4v4H3zm6 1h12v2H9zm-6 4h4v4H3zm6 1h12v2H9z"/></svg>',
     download: '<svg viewBox="0 0 24 24"><path d="M11 4h2v9l3.5-3.5 1.4 1.4L12 16.8 6.1 10.9l1.4-1.4L11 13zM5 18h14v2H5z"/></svg>',
+    upload: '<svg viewBox="0 0 24 24"><path d="M11 20h2v-9l3.5 3.5 1.4-1.4L12 7.2l-5.9 5.9 1.4 1.4L11 11zM5 4h14v2H5z"/></svg>',
     refresh: '<svg viewBox="0 0 24 24"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z"/></svg>',
     windows: '<svg viewBox="0 0 24 24"><path d="M3 5.5 10 4.5v7H3zm8-1.1L21 3v8.5H11zM3 12.5h7v7l-7-1zm8 0h10V21l-10-1.4z"/></svg>',
     android: '<svg viewBox="0 0 24 24"><path d="M17.6 9.5 19.4 6.4l-.9-.5-1.8 3.1A10.8 10.8 0 0 0 12 8a10.8 10.8 0 0 0-4.7 1L5.5 5.9l-.9.5 1.8 3.1A9.9 9.9 0 0 0 2 17h20a9.9 9.9 0 0 0-4.4-7.5zM7 14.3a1.1 1.1 0 1 1 0-2.3 1.1 1.1 0 0 1 0 2.3zm10 0a1.1 1.1 0 1 1 0-2.3 1.1 1.1 0 0 1 0 2.3z"/></svg>',
     globe: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4zm.8 2h3a15.7 15.7 0 0 0 1.4 3.6A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.4-3.6A15.7 15.7 0 0 0 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.4 1.4-3.6h3a8 8 0 0 1-4.4 3.6zm1.7-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4z"/></svg>',
     github: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>',
-    crown: '<svg viewBox="0 0 24 24"><path d="M2.5 7.5 7 11.2 12 4l5 7.2 4.5-3.7L19.6 18H4.4zM4.5 19.5h15V21h-15z"/></svg>',
-    eye: '<svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 8.6 1 12c1.7 3.4 5.5 7 11 7s9.3-3.6 11-7c-1.7-3.4-5.5-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>',
-    upload: '<svg viewBox="0 0 24 24"><path d="M11 20h2v-9l3.5 3.5 1.4-1.4L12 7.2l-5.9 5.9 1.4 1.4L11 11zM5 4h14v2H5z"/></svg>',
+    user: '<svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-9 2.2-9 5.5V22h18v-2.5c0-3.3-4.6-5.5-9-5.5z"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h8V8a4 4 0 0 0-8 0z"/></svg>',
+    logout: '<svg viewBox="0 0 24 24"><path d="M10 17v-3H3v-4h7V7l5 5zm2-15h7a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-7v-2h7V4h-7z"/></svg>',
+    edit: '<svg viewBox="0 0 24 24"><path d="M3 17.2V21h3.8l11-11-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z"/></svg>',
   };
   const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="rgba(255,255,255,.22)" d="M50 12c18 0 30 13 30 30v40l-8-5-7 5-8-5-7 5-8-5-7 5-8-5-7 5V42c0-17 12-30 30-30z"/><text x="50" y="58" font-size="30" font-family="Arial" font-weight="900" text-anchor="middle" fill="rgba(255,255,255,.55)">?</text></svg>');
+
+  /* ───────────── Préférences & langue ───────────── */
+  const SYNCED = ['lang', 'showEn', 'theme', 'motion', 'xmasAuto'];
+  const savedPrefs = store.get(LS.prefs, {});
+  let PREFS = Object.assign({ showEn: true, motion: true, theme: 'nuit', xmasAuto: true, autoUpdate: true, langChosen: false, lang: /^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en' }, savedPrefs);
+  if ('reduceMotion' in savedPrefs && !('motion' in savedPrefs)) PREFS.motion = !savedPrefs.reduceMotion;
+  delete PREFS.reduceMotion; delete PREFS.stats;
+  const EN = () => PREFS.lang === 'en';
+  const L = (fr, en) => (EN() ? en : fr);
+  const LOC = () => (EN() ? 'en-GB' : 'fr-FR');
+  const fmtNum = n => n == null ? '—' : Number(n).toLocaleString(LOC());
+  function savePrefs(syncKey) {
+    store.set(LS.prefs, PREFS);
+    if (syncKey && SYNCED.includes(syncKey)) { COLL.updatedMs = Date.now(); store.set(LS.coll, COLL); Cloud.queueSave(); }
+  }
+  const effectiveTheme = () => (PREFS.xmasAuto && FX.isDecember()) ? 'noel' : PREFS.theme;
+  const applyTheme = () => FX.apply(effectiveTheme(), PREFS.motion);
 
   /* ───────────── Données ───────────── */
   let DB = null;
   const IDX = { season: {}, rarity: {}, variant: {}, sprite: {} };
-
   function indexData(d) {
     DB = d;
     IDX.season = {}; IDX.rarity = {}; IDX.variant = {}; IDX.sprite = {};
@@ -49,15 +62,18 @@
     d.variants.forEach(v => { IDX.variant[v.id] = v; });
     d.sprites.forEach(sp => {
       IDX.sprite[sp.id] = sp;
-      sp._search = norm([sp.name, sp.name_en, sp.effect, sp.effect_en, sp.variants.map(v => v.name_en || '').join(' '), sp.variants.map(v => IDX.variant[v.id] ? IDX.variant[v.id].name_en : '').join(' '), (sp.obtain || []).join(' '), (sp.tags || []).join(' '), sp.variants.map(v => IDX.variant[v.id] ? IDX.variant[v.id].name : '').join(' '), seasonName(sp.season), IDX.rarity[sp.rarity] && IDX.rarity[sp.rarity].name].join(' '));
+      sp._search = norm([sp.name, sp.name_en, sp.effect, sp.effect_en, sp.variants.map(v => v.name_en || '').join(' '), sp.variants.map(v => IDX.variant[v.id] ? IDX.variant[v.id].name + ' ' + IDX.variant[v.id].name_en : '').join(' '), (sp.tags || []).join(' '), (IDX.season[sp.season] || {}).name, (IDX.season[sp.season] || {}).name_en, IDX.rarity[sp.rarity] && IDX.rarity[sp.rarity].name].join(' '));
     });
     d.seasons.forEach(s => { s.sprites = d.sprites.filter(sp => sp.season === s.id); s.available = d.sprites.filter(sp => sp.seasons.includes(s.id)); });
   }
-  const seasonName = id => { const s = IDX.season[id]; return s ? s.name : id; };
-  const seasonShort = id => { const s = IDX.season[id]; return s ? `${s.chapter.replace('Chapitre ', 'Ch. ')} · ${s.label}` : id; };
-  const seasonTitle = s => s.name.startsWith(s.chapter) || s.name.startsWith('Infinite') ? s.name : `${s.label} — ${s.name}`;
-  const rarityName = id => (IDX.rarity[id] || {}).name || '—';
+  const chapName = s => EN() ? s.chapter.replace('Chapitre', 'Chapter').replace('Infinité', 'Infinite') : s.chapter;
+  const seasonLbl = s => EN() ? s.label.replace('Mini-saison', 'Mini Season').replace('Saison', 'Season') : s.label;
+  const seasonNm = s => (EN() ? s.name_en : s.name) || s.name;
+  const seasonTitle = s => { const n = seasonNm(s); return (n === chapName(s) || /^(Chapitre|Chapter) /.test(n)) ? seasonLbl(s) : `${seasonLbl(s)} — ${n}`; };
+  const seasonShort = id => { const s = IDX.season[id]; return s ? `${chapName(s).replace(/^(Chapitre|Chapter) /, 'Ch. ')} · ${seasonLbl(s)}` : id; };
+  const rarityName = id => { const r = IDX.rarity[id] || {}; return (EN() ? ({ rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic', world: 'World' }[id]) : r.name) || r.name || '—'; };
   const isLive = sp => !sp.vaulted && sp.seasons.includes(DB.current);
+  const spriteSeasons = () => DB.seasons.filter(s => s.available.length);
 
   async function loadData() {
     let bundled = null;
@@ -81,42 +97,55 @@
         const before = new Set(DB.sprites.map(s => s.id));
         store.set(LS.data, d);
         indexData(d);
-        const added = d.sprites.filter(s => !before.has(s.id));
-        toast(added.length ? `Base mise à jour : ${added.length} nouvel${added.length > 1 ? 's' : ''} esprit${added.length > 1 ? 's' : ''} !` : 'Base des esprits et des leaks mise à jour.', 'ok');
-        updateLeakCount();
-        render();
-      } else if (manual) toast('La base de données est déjà à jour.', 'ok');
-    } catch (e) {
-      if (manual) toast('Actualisation impossible : vérifie ta connexion.', 'err');
-    }
+        const added = d.sprites.filter(s => !before.has(s.id)).length;
+        toast(added ? L(`${added} nouvel${added > 1 ? 's' : ''} esprit${added > 1 ? 's' : ''} !`, `${added} new sprite${added > 1 ? 's' : ''}!`) : L('Base des esprits mise à jour.', 'Sprite database updated.'), 'ok');
+        render(true);
+      } else if (manual) toast(L('La base est déjà à jour.', 'Already up to date.'), 'ok');
+    } catch (e) { if (manual) toast(L('Actualisation impossible.', 'Could not refresh.'), 'err'); }
   }
 
-  /* ───────────── Collection & préférences ───────────── */
-  let COLL = store.get(LS.coll, { v: 1, sprites: {} });
-  if (!COLL.sprites) COLL = { v: 1, sprites: {} };
-  let PREFS = Object.assign({ showEn: true, reduceMotion: false, view: 'grid', autoUpdate: true, stats: true, lang: /^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en' }, store.get(LS.prefs, {}));
-  /* Noms affichés comme dans le jeu : en français (jeu en français) ou en anglais (jeu en anglais). */
-  const EN = () => PREFS.lang === 'en';
-  const spName = sp => (EN() ? sp.name_en : sp.name) || sp.name;
-  const spAlt = sp => (EN() ? sp.name : sp.name_en);
-  const spEffect = sp => (EN() ? sp.effect_en : sp.effect) || sp.effect;
-  const saveColl = () => { COLL.updated = new Date().toISOString(); store.set(LS.coll, COLL); };
-  const savePrefs = () => store.set(LS.prefs, PREFS);
-  const entry = id => COLL.sprites[id] || { forms: {} };
-  const ensure = id => (COLL.sprites[id] = COLL.sprites[id] || { forms: {} });
-  const ownedForms = sp => sp.variants.filter(v => entry(sp.id).forms[v.id]).length;
+  /* ───────────── Collection : obtenu (coche verte) + maîtrisé (couronne), par variante ───────────── */
+  function migrateColl(c) {
+    c = c && typeof c === 'object' ? c : {};
+    const sprites = c.sprites && typeof c.sprites === 'object' ? c.sprites : {};
+    Object.keys(sprites).forEach(id => {
+      const e = sprites[id] || {};
+      e.forms = e.forms || {}; e.mforms = e.mforms || {};
+      if (e.mastered) {
+        const sp = IDX.sprite[id];
+        const owned = Object.keys(e.forms).filter(k => e.forms[k]);
+        const list = owned.length ? owned : [sp ? sp.variants[0].id : 'base'];
+        list.forEach(v => { e.forms[v] = true; e.mforms[v] = true; });
+      }
+      delete e.mastered;
+      sprites[id] = e;
+    });
+    let ms = c.updatedMs || 0;
+    if (!ms && c.updated) ms = Date.parse(c.updated) || 0;
+    return { v: 2, sprites, updatedMs: ms };
+  }
+  let COLL = { v: 2, sprites: {}, updatedMs: 0 };
+  const saveColl = () => { COLL.updatedMs = Date.now(); store.set(LS.coll, COLL); Cloud.queueSave(); };
+  const entry = id => COLL.sprites[id] || { forms: {}, mforms: {} };
+  const ensure = id => { const e = COLL.sprites[id] = COLL.sprites[id] || {}; e.forms = e.forms || {}; e.mforms = e.mforms || {}; return e; };
+  const hasF = (id, v) => !!(entry(id).forms || {})[v];
+  const hasM = (id, v) => !!(entry(id).mforms || {})[v];
+  const ownedForms = sp => sp.variants.filter(v => hasF(sp.id, v.id)).length;
+  const masteredForms = sp => sp.variants.filter(v => hasM(sp.id, v.id)).length;
   const isOwned = sp => ownedForms(sp) > 0;
   const isComplete = sp => ownedForms(sp) === sp.variants.length;
-  const isMastered = sp => !!entry(sp.id).mastered;
-  function toggleForm(id, vid) { const e = ensure(id); e.forms[vid] = !e.forms[vid]; if (!e.forms[vid]) delete e.forms[vid]; saveColl(); }
-  function setAllForms(id, on) { const sp = IDX.sprite[id]; const e = ensure(id); e.forms = {}; if (on) sp.variants.forEach(v => { e.forms[v.id] = true; }); saveColl(); }
+  const isMastered = sp => masteredForms(sp) === sp.variants.length;
+  function setForm(id, v, on) { const e = ensure(id); if (on) e.forms[v] = true; else { delete e.forms[v]; delete e.mforms[v]; } }
+  function setMaster(id, v, on) { const e = ensure(id); if (on) { e.mforms[v] = true; e.forms[v] = true; } else delete e.mforms[v]; }
+  const snapshot = id => JSON.parse(JSON.stringify(entry(id)));
+  const restore = (id, snap) => { COLL.sprites[id] = snap; saveColl(); afterChange(id); };
 
   function stats(list) {
     list = list || DB.sprites;
-    const forms = list.reduce((a, sp) => a + sp.variants.length, 0);
-    const ownedF = list.reduce((a, sp) => a + ownedForms(sp), 0);
+    let forms = 0, ownedF = 0, mastF = 0;
+    list.forEach(sp => { forms += sp.variants.length; ownedF += ownedForms(sp); mastF += masteredForms(sp); });
     const owned = list.filter(isOwned).length;
-    return { total: list.length, owned, forms, ownedF, complete: list.filter(isComplete).length, mastered: list.filter(isMastered).length, p: pct(owned, list.length), pf: pct(ownedF, forms) };
+    return { total: list.length, owned, forms, ownedF, mastF, complete: list.filter(isComplete).length, mastered: list.filter(isMastered).length, p: pct(owned, list.length), pf: pct(ownedF, forms), pm: pct(mastF, forms) };
   }
 
   /* ───────────── Rendu commun ───────────── */
@@ -126,257 +155,92 @@
     if (key && !img.dataset.remote) { img.dataset.remote = '1'; img.src = REMOTE_BASE + `img/sprites/${key}.webp`; return; }
     img.onerror = null; img.src = PLACEHOLDER;
   };
+  const spName = sp => (EN() ? sp.name_en : sp.name) || sp.name;
+  const spAlt = sp => (EN() ? sp.name : sp.name_en);
+  const spEffect = sp => (EN() ? sp.effect_en : sp.effect) || sp.effect;
   function art(sp, key, cls = '') {
     key = key || sp.img;
     return `<div class="art rc-${sp.rarity} ${cls}"><img loading="lazy" decoding="async" alt="${esc(spName(sp))}" src="${imgSrc(key)}" data-key="${esc(key || '')}" onerror="__fdImgFail(this)"></div>`;
   }
   const rarityPill = id => `<span class="pill r-${id}">${esc(rarityName(id))}</span>`;
   const numStr = n => '#' + String(n).padStart(3, '0');
-
-  /* Une ligne = un esprit + toutes ses variantes. L'étoile d'une variante = « obtenue ». */
-  const vName = id => (IDX.variant[id] || {}).name || id;
-  /* Nom d'une variante : en anglais, le nom exact du jeu (« Gold Duck Sprite ») ; en français, le type de variante. */
+  const vName = id => { const v = IDX.variant[id] || {}; return (EN() ? v.name_en : v.name) || id; };
   const vLabel = (sp, v) => EN() ? (v.name_en || `${(IDX.variant[v.id] || {}).name_en || v.id} ${sp.name_en}`) : vName(v.id);
   const vBonus = v => (EN() && v.bonus_en) || (IDX.variant[v.id] || {}).effect || '';
-  function starBtn(sp, v, on, cls = '') {
-    return `<button class="vstar ${cls} ${on ? 'on' : ''}" data-star="${sp.id}" data-v="${v.id}" aria-pressed="${on}" title="${on ? 'Obtenue · toucher pour retirer' : 'Marquer comme obtenue'}">${on ? ICON.star : ICON.starO}</button>`;
-  }
+
+  const chkTitle = on => on ? L('Obtenue · toucher pour retirer', 'Owned · tap to remove') : L('Marquer comme obtenue', 'Mark as owned');
+  const crTitle = on => on ? L('Maîtrisée · toucher pour retirer', 'Mastered · tap to remove') : L('Marquer comme maîtrisée (niveau 5)', 'Mark as mastered (level 5)');
+  const chkBtn = (sp, v, cls = '') => { const on = hasF(sp.id, v.id); return `<button class="vchk ${cls} ${on ? 'on' : ''}" data-chk="${sp.id}" data-v="${v.id}" aria-pressed="${on}" title="${chkTitle(on)}">${ICON.chk}</button>`; };
+  const vcrBtn = (sp, v, cls = '') => { const on = hasM(sp.id, v.id); return `<button class="vcrown ${cls} ${on ? 'on' : ''}" data-vcrown="${sp.id}" data-v="${v.id}" aria-pressed="${on}" title="${crTitle(on)}">${ICON.crown}</button>`; };
   function vtile(sp, v) {
-    const on = !!entry(sp.id).forms[v.id];
-    return `<div class="vtile ${on ? 'on' : ''}" data-tile="${sp.id}|${v.id}">
+    const on = hasF(sp.id, v.id), m = hasM(sp.id, v.id);
+    return `<div class="vtile ${on ? 'on' : ''} ${m ? 'm' : ''}" data-tile="${sp.id}|${v.id}">
       <button class="vt-art" data-open="${sp.id}" data-ov="${v.id}" title="${esc(spName(sp))} · ${esc(vLabel(sp, v))}">${art(sp, v.img || sp.img)}</button>
-      <span class="vt-name ${EN() ? 'long' : ''}">${esc(vLabel(sp, v))}</span>${starBtn(sp, v, on)}</div>`;
+      <span class="vt-name ${EN() ? 'long' : ''}">${esc(vLabel(sp, v))}</span>${chkBtn(sp, v)}${vcrBtn(sp, v)}</div>`;
   }
-  function crownBtn(sp, cls = '') {
-    const on = isMastered(sp);
-    return `<button class="crown ${cls} ${on ? 'on' : ''}" data-crown="${sp.id}" aria-pressed="${on}" title="${on ? 'Maîtrisé (niveau 5) · toucher pour retirer' : 'Marquer comme maîtrisé (niveau 5)'}">${ICON.crown}</button>`;
-  }
-  function progHtml(sp) {
+  function rowChk(sp) {
     const of = ownedForms(sp), tot = sp.variants.length;
-    return `<span class="sprog ${of === tot ? 'full' : of ? 'part' : ''}" title="Variantes obtenues">${ICON.star}<b>${of}</b>/${tot}</span>`;
+    const st = of === tot ? 'on' : of ? 'part' : '';
+    return `<button class="rchk ${st}" data-allchk="${sp.id}" title="${of === tot ? L('Tout retirer', 'Remove all') : L('Toutes obtenues', 'Mark all owned')}">${ICON.chk}<span><b>${of}</b>/${tot}</span></button>`;
   }
-  function spriteRow(sp) {
+  function rowCrown(sp, cls = '') {
+    const m = masteredForms(sp), tot = sp.variants.length;
+    const st = m === tot ? 'on' : m ? 'part' : '';
+    return `<button class="crown ${cls} ${st}" data-crown="${sp.id}" title="${m === tot ? L('Tout démaîtriser', 'Unmaster all') : L('Tout maîtriser', 'Master all')}">${ICON.crown}${tot > 1 && !cls ? `<span>${m}/${tot}</span>` : ''}</button>`;
+  }
+  function spriteRow(sp, i) {
     const live = isLive(sp);
-    return `<article class="srow" data-sid="${sp.id}" style="--rcol: var(--${sp.rarity})">
+    return `<article class="srow ${isComplete(sp) ? 'done' : ''}" data-sid="${sp.id}" style="--rcol: var(--${sp.rarity}); --i:${Math.min(i || 0, 14)}">
       <div class="srow-info" data-open="${sp.id}">
         ${art(sp)}
         <div class="srow-txt">
-          <div class="srow-top"><span class="num">${numStr(sp.num)}</span>${rarityPill(sp.rarity)}${live ? '<span class="pill live">En jeu</span>' : ''}</div>
+          <div class="srow-top"><span class="num">${numStr(sp.num)}</span>${rarityPill(sp.rarity)}${live ? `<span class="pill live">${L('En jeu', 'Live')}</span>` : ''}</div>
           <h3>${esc(spName(sp))}</h3>
           <p>${esc(spEffect(sp))}</p>
         </div>
-        <div class="srow-side">${progHtml(sp)}${crownBtn(sp)}</div>
+        <div class="srow-side">${rowChk(sp)}${rowCrown(sp)}</div>
       </div>
       <div class="vstrip">${sp.variants.map(v => vtile(sp, v)).join('')}</div>
     </article>`;
   }
   let GROUPS = {};
-  const groupProg = s => `<span class="gm">${ICON.crown} ${s.mastered}/${s.total}</span><span>${ICON.star} ${s.ownedF}/${s.forms}</span><div class="track"><i style="width:${s.pf}%"></i></div>`;
-  function rowsSection(key, title, sub, list, extra = '') {
+  const groupProg = s => `<span class="gm" title="${L('Variantes maîtrisées', 'Mastered variants')}">${ICON.crown} ${s.mastF}/${s.forms}</span><span class="go" title="${L('Variantes obtenues', 'Owned variants')}">${ICON.chk} ${s.ownedF}/${s.forms}</span><div class="track"><i style="width:${s.pf}%"></i><b style="width:${s.pm}%"></b></div>`;
+  function rowsSection(key, title, list, extra = '') {
     GROUPS[key] = list.map(s => s.id);
     return `<section class="sgroup">
-      <header class="sgroup-head"><div><h2 class="h-display">${title}</h2>${sub ? `<small>${sub}</small>` : ''}</div>${extra}<div class="gprog" data-gprog="${key}">${groupProg(stats(list))}</div></header>
+      <header class="sgroup-head"><h2 class="h-display">${title}</h2>${extra}<div class="gprog" data-gprog="${key}">${groupProg(stats(list))}</div></header>
       <div class="srows">${list.map(spriteRow).join('')}</div></section>`;
   }
   function syncSprite(id) {
     const sp = IDX.sprite[id]; if (!sp) return;
-    const e = entry(id);
     $$(`.srow[data-sid="${id}"]`).forEach(row => {
       sp.variants.forEach(v => {
         const tile = row.querySelector(`[data-tile="${id}|${v.id}"]`); if (!tile) return;
-        const on = !!e.forms[v.id];
-        tile.classList.toggle('on', on);
-        const b = tile.querySelector('.vstar');
-        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
-        b.innerHTML = on ? ICON.star : ICON.starO;
-        b.title = on ? 'Obtenue · toucher pour retirer' : 'Marquer comme obtenue';
+        const on = hasF(id, v.id), m = hasM(id, v.id);
+        tile.classList.toggle('on', on); tile.classList.toggle('m', m);
+        const c = tile.querySelector('.vchk'); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); c.title = chkTitle(on);
+        const k = tile.querySelector('.vcrown'); k.classList.toggle('on', m); k.setAttribute('aria-pressed', m); k.title = crTitle(m);
       });
-      const p = row.querySelector('.sprog'); if (p) p.outerHTML = progHtml(sp);
-      const c = row.querySelector('.crown'); if (c) c.outerHTML = crownBtn(sp);
+      row.classList.toggle('done', isComplete(sp));
+      const rc = row.querySelector('.rchk'); if (rc) rc.outerHTML = rowChk(sp);
+      const cr = row.querySelector('.srow-side .crown'); if (cr) cr.outerHTML = rowCrown(sp);
     });
-    $$(`.mini[data-open="${id}"] .mcrown`).forEach(m => { m.hidden = !isMastered(sp); });
   }
   function syncGroups() {
     $$('[data-gprog]').forEach(el => { const l = (GROUPS[el.dataset.gprog] || []).map(i => IDX.sprite[i]).filter(Boolean); el.innerHTML = groupProg(stats(l)); });
-    const hs = $('#headStat'); if (hs) { const s = stats(); hs.innerHTML = headStat(s); }
+    const hs = $('#headStat'); if (hs) hs.innerHTML = headStat(stats());
   }
-  const headStat = s => `<b>${s.ownedF}<small>/${s.forms}</small></b><span>variantes · <i class="crown-inline">${ICON.crown}</i> ${s.mastered} maîtrisé${s.mastered > 1 ? 's' : ''}</span>`;
-  function mini(sp) {
-    const of = ownedForms(sp), tot = sp.variants.length;
-    return `<div class="mini" data-open="${sp.id}">${art(sp)}<span class="mbadge ${of === tot ? 'full' : of ? 'part' : ''}">${ICON.star}${of}/${tot}</span><span class="mcrown" ${isMastered(sp) ? '' : 'hidden'} title="Maîtrisé">${ICON.crown}</span><span class="mname">${esc(spName(sp))}</span></div>`;
-  }
-
-  /* Leaks */
-  const CONF = { epic: ['Officiel', 'ok'], files: ['Dans les fichiers', 'cyan'], encrypted: ['Chiffré', 'epic'], rumor: ['Rumeur', 'warn'], debunked: ['Contredit', 'danger'] };
-  const CONF_HELP = { epic: "annoncé par Epic ou par le partenaire", files: 'repéré par les dataminers dans les fichiers du jeu', encrypted: 'présent mais chiffré : nom ou contenu partiellement connu', rumor: 'une seule source, sans preuve dans les fichiers', debunked: 'démenti par les faits' };
-  const allLeaks = () => DB.leaks || [];
-  const day0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
-  const daysTo = iso => Math.round((new Date(iso + 'T00:00:00') - day0()) / 86400000);
-  const byEta = (a, b) => String(a.eta || '9999').localeCompare(String(b.eta || '9999'));
-  const upcomingLeaks = () => allLeaks().filter(l => l.status === 'upcoming').sort(byEta);
-  function countdown(l) {
-    if (l.status !== 'upcoming' || !l.eta) return '';
-    const n = daysTo(l.eta);
-    if (n > 1) return `Dans ${n} jours`;
-    if (n === 1) return 'Demain';
-    if (n === 0) return "Aujourd'hui";
-    if (l.eta_end && daysTo(l.eta_end) >= 0) return 'En cours';
-    return 'Date dépassée';
-  }
-  function whenText(l) {
-    const v = l.version ? ` · ${esc(l.version)}` : '';
-    if (l.status === 'released') return `sorti${l.eta ? ' le ' + fmtDate(l.eta) : ''}${v}`;
-    if (l.eta) return `${fmtDate(l.eta)}${l.eta_end ? ' → ' + fmtDate(l.eta_end) : ''}${v}`;
-    return esc(l.eta_label || 'inconnue') + v;
-  }
-  function dateBox(l) {
-    if (!l.eta) return `<div class="ldate unk"><b>?</b><span>date</span><small>inconnue</small></div>`;
-    const d = new Date(l.eta + 'T12:00:00');
-    return `<div class="ldate"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''))}</span><small>${d.getFullYear()}</small></div>`;
-  }
-  const confBadge = l => { const c = CONF[l.confidence] || ['?', '']; return `<span class="conf c-${c[1]}" title="${esc(CONF_HELP[l.confidence] || '')}">${c[0]}</span>`; };
-  function leakMini(l) {
-    return `<a class="lmini" href="#/leaks">${dateBox(l)}<div><b>${esc(l.title)}</b><small>${esc(countdown(l) || l.eta_label || '')}</small></div>${confBadge(l)}</a>`;
-  }
-  function leakCard(l) {
-    const sprites = (l.sprites || []).map(id => IDX.sprite[id]).filter(Boolean);
-    const cd = countdown(l);
-    return `<article class="panel leak st-${l.status}">
-      ${dateBox(l)}
-      <div class="leak-body">
-        <div class="tags"><span class="pill">${esc(l.category)}</span>${confBadge(l)}${cd ? `<span class="pill cd">${esc(cd)}</span>` : ''}</div>
-        <h3>${esc(l.title)}</h3>
-        <p>${esc(l.summary)}</p>
-        ${(l.details || []).length ? `<ul>${l.details.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-        <div class="leak-when"><b>${l.status === 'released' ? 'Sortie' : l.status === 'scrapped' ? 'Statut' : 'Sortie probable'} :</b> ${whenText(l)}</div>
-        ${sprites.length ? `<div class="leak-sprites">${sprites.map(sp => `<button class="lsp" data-open="${sp.id}">${art(sp)}<span>${esc(spName(sp))}</span></button>`).join('')}</div>` : ''}
-        <div class="leak-foot"><span>Leak : ${esc((l.leakers || []).join(', '))} · ${fmtDate(l.leaked)}</span>${(l.links || []).map(x => `<a href="#" data-link="${esc(x.url)}">${esc(x.label)} ↗</a>`).join('')}</div>
-      </div>
-    </article>`;
-  }
+  const headStat = s => `<b>${s.ownedF}<small>/${s.forms}</small></b><span>${L('variantes', 'variants')} · <i class="crown-inline">${ICON.crown}</i> ${s.mastF} ${L(s.mastF > 1 ? 'maîtrisées' : 'maîtrisée', 'mastered')}</span>`;
+  function pop(el) { if (!el || !PREFS.motion) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 
   /* ───────────── Vues ───────────── */
   const views = {};
+  const pageHead = (title, extra = '') => `<div class="page-head"><h1 class="h-display">${title}</h1>${extra}</div>`;
 
-  views.home = function () {
-    const st = stats();
-    const cur = IDX.season[DB.current];
-    const cs = cur ? stats(cur.available) : null;
-    const end = cur ? new Date(cur.end + 'T08:00:00') : null;
-    const days = end ? Math.max(0, Math.ceil((end - Date.now()) / 86400000)) : 0;
-    const d = new Date(); const seed = d.getFullYear() * 1000 + d.getMonth() * 40 + d.getDate();
-    const daily = DB.sprites[(seed * 7919) % DB.sprites.length];
-    const up = upcomingLeaks();
-    return `
-    <section class="home-hero">
-      <div class="home-hero-txt">
-        ${cur ? `<span class="pill live">${esc(cur.chapter)} · ${esc(cur.label)} en cours</span>
-        <h1 class="h-display">${esc(cur.name)}</h1>
-        <p>${esc(cur.summary)}</p>` : ''}
-        <div class="hero-actions">
-          <a class="btn primary" href="#/esprits">Tous les esprits</a>
-          <a class="btn ghost" href="#/leaks">${ICON.eye} Leaks</a>
-        </div>
-      </div>
-      ${cur ? `<div class="home-count"><b>${days}</b><span>jour${days > 1 ? 's' : ''} restant${days > 1 ? 's' : ''}</span></div>` : ''}
-    </section>
-    <div class="stats">
-      <a class="panel stat" href="#/collection"><b class="grad-text">${st.owned}<small>/${st.total}</small></b><span>esprits obtenus</span></a>
-      <a class="panel stat" href="#/collection"><b>${st.ownedF}<small>/${st.forms}</small></b><span>variantes obtenues</span></a>
-      ${cs ? `<a class="panel stat" href="#/esprits?status=live"><b>${cs.ownedF}<small>/${cs.forms}</small></b><span>variantes de la saison</span></a>` : ''}
-      <a class="panel stat" href="#/leaks"><b>${up.length}</b><span>leaks à venir</span></a>
-    </div>
-    ${cur ? `<section class="section">
-      <div class="section-title"><h2 class="h-display">En jeu maintenant</h2><a href="#/esprits?status=live">Tout voir →</a></div>
-      <div class="panel now-grid">${cur.available.map(mini).join('')}</div>
-    </section>` : ''}
-    <div class="two-col section">
-      <section>
-        <div class="section-title"><h2 class="h-display">Prochainement</h2><a href="#/leaks">Tout voir →</a></div>
-        <div class="panel lmini-list">${up.slice(0, 4).map(leakMini).join('') || '<p class="muted">Aucun leak à venir pour le moment.</p>'}</div>
-      </section>
-      <section>
-        <div class="section-title"><h2 class="h-display">Esprit du jour</h2></div>
-        <div class="panel daily" data-open="${daily.id}">
-          ${art(daily)}
-          <div>
-            <div class="tags">${rarityPill(daily.rarity)}<span class="pill">${esc(seasonShort(daily.season))}</span>${isLive(daily) ? '<span class="pill live">En jeu</span>' : ''}</div>
-            <h3 class="h-display">${esc(spName(daily))}</h3>
-            <p>${esc(spEffect(daily))}</p>
-            ${progHtml(daily)}
-          </div>
-        </div>
-      </section>
-    </div>`;
-  };
-
-  views.saisons = function () {
-    let html = `<div class="page-head"><div><h1 class="h-display">Les <span class="grad-text">saisons</span></h1></div></div><div class="timeline">`;
-    let chapter = '';
-    DB.seasons.slice().reverse().forEach(s => {
-      if (s.chapter !== chapter) { chapter = s.chapter; html += `<div class="chapter-label">${esc(chapter)}</div>`; }
-      const list = s.available;
-      const isCur = s.id === DB.current;
-      if (!s.sprites.length && !list.length) {
-        html += `<div class="panel season none"><div class="season-top"><h3 class="h-display" style="font-size:18px">${esc(seasonTitle(s))}</h3><span class="meta">${fmtDate(s.start)} → ${fmtDate(s.end)}</span><span class="count" style="font-size:14px;color:var(--dim)">Aucun esprit</span></div></div>`;
-        return;
-      }
-      const st = stats(list);
-      html += `<div class="panel season has ${isCur ? 'current-s' : ''}" data-href="#/saison/${s.id}">
-        <div class="season-top">
-          <h3 class="h-display">${esc(seasonTitle(s))}</h3>
-          ${isCur ? '<span class="pill live">En cours</span>' : ''}
-          <span class="meta">${fmtDate(s.start)} → ${fmtDate(s.end)}</span>
-          <span class="count">${s.sprites.length}<small>${s.sprites.length > 1 ? 'nouveaux' : 'nouveau'}</small></span>
-        </div>
-        <div class="season-faces">${list.slice(0, 18).map(sp => art(sp)).join('')}${list.length > 18 ? `<span class="pill" style="height:46px">+${list.length - 18}</span>` : ''}</div>
-        <div class="sfoot">${list.length} esprit${list.length > 1 ? 's' : ''} · ${st.ownedF}/${st.forms} variantes</div>
-      </div>`;
-    });
-    return html + '</div>';
-  };
-
-  views.saison = function (id) {
-    const s = IDX.season[id];
-    if (!s) return notFound();
-    const list = s.available;
-    const st = stats(list);
-    const i = s.order;
-    const prev = DB.seasons.slice(0, i).reverse().find(x => x.available.length);
-    const next = DB.seasons.slice(i + 1).find(x => x.available.length);
-    const vids = [...new Set(s.sprites.flatMap(sp => sp.variants.map(v => v.id)))].filter(v => v !== 'base');
-    const returning = list.filter(sp => sp.season !== s.id);
-    let html = `<section class="season-hero">
-      <div class="crumbs"><a href="#/saisons">Saisons</a> › ${esc(s.chapter)} › ${esc(s.label)}</div>
-      <h1 class="h-display">${esc(s.name)}</h1>
-      <p>${esc(s.summary)}</p>
-      <div class="facts">
-        ${s.id === DB.current ? '<span class="pill live">En cours</span>' : ''}
-        <span class="pill">${fmtDate(s.start)} → ${fmtDate(s.end)}</span>
-        <span class="pill">${esc(s.map)}</span><span class="pill">${esc(s.version)}</span>
-      </div>
-      <div class="season-nav">
-        ${prev ? `<a class="btn sm" href="#/saison/${prev.id}">${ICON.left} ${esc(prev.chapter.replace('Chapitre', 'Ch.'))} ${esc(prev.label)}</a>` : ''}
-        ${next ? `<a class="btn sm" href="#/saison/${next.id}">${esc(next.chapter.replace('Chapitre', 'Ch.'))} ${esc(next.label)} ${ICON.right}</a>` : ''}
-        <a class="btn sm ghost" href="#/esprits?season=${s.id}">Filtrer dans le Dex</a>
-      </div>
-    </section>`;
-    if (vids.length) {
-      html += `<div class="section-title"><h2 class="h-display">Formes spéciales</h2></div>
-      <div class="variants-strip">${vids.map(v => `<div class="vchip"><b>${esc(EN() ? IDX.variant[v].name_en : IDX.variant[v].name)}</b><span>${esc(IDX.variant[v].effect)}</span></div>`).join('')}</div>`;
-    }
-    GROUPS = {};
-    const R = id => (IDX.rarity[id] || {}).order || 0;
-    const fresh = s.sprites.slice().sort((x, y) => R(y.rarity) - R(x.rarity) || x.num - y.num);
-    if (fresh.length) html += rowsSection('new', `Nouveaux esprits <span class="dim small">(${fresh.length})</span>`, '', fresh);
-    if (returning.length) html += rowsSection('back', `Toujours disponibles <span class="dim small">(${returning.length})</span>`, '', returning);
-    VIEW_LIST = fresh.concat(returning).map(x => x.id);
-    return html;
-  };
-
-  /* Esprits : une ligne par esprit, variantes à cocher avec l'étoile */
+  /* Esprits (page par défaut) */
   const DEF_F = { q: '', season: 'all', rarity: [], status: 'all', sort: 'season' };
   let F = Object.assign({}, DEF_F, store.get(LS.filters, {}));
+  if (!Array.isArray(F.rarity)) F.rarity = [];
   function filtered() {
     const q = norm(F.q).trim();
     const terms = q ? q.split(/\s+/) : [];
@@ -397,7 +261,7 @@
     const sorts = {
       season: (a, b) => IDX.season[b.season].order - IDX.season[a.season].order || a.num - b.num,
       num: (a, b) => a.num - b.num,
-      name: (a, b) => a.name.localeCompare(b.name, 'fr'),
+      name: (a, b) => spName(a).localeCompare(spName(b), LOC()),
       rarity: (a, b) => R(b.rarity) - R(a.rarity) || a.num - b.num,
       progress: (a, b) => (ownedForms(a) / a.variants.length) - (ownedForms(b) / b.variants.length) || a.num - b.num,
     };
@@ -413,21 +277,20 @@
       saveFilters();
     }
     const chip = (key, val, label) => `<button class="chip ${F[key] === val ? 'on' : ''}" data-f="${key}" data-v="${val}">${esc(label)}</button>`;
-    return `<div class="page-head"><div><h1 class="h-display">Les <span class="grad-text">esprits</span></h1></div>
-      <div class="head-stat" id="headStat">${headStat(stats())}</div></div>
-    <div class="panel filters" id="filters">
+    return `${pageHead(L('Esprits', 'Sprites'), `<div class="head-stat" id="headStat">${headStat(stats())}</div>`)}
+    <div class="filters" id="filters">
       <div class="filter-row">
-        ${chip('status', 'all', 'Tous')}${chip('status', 'live', 'En jeu')}${chip('status', 'missing', 'À compléter')}${chip('status', 'complete', 'Complets')}${chip('status', 'mastered', 'Maîtrisés')}${chip('status', 'unmastered', 'Non maîtrisés')}
+        ${chip('status', 'all', L('Tous', 'All'))}${chip('status', 'live', L('En jeu', 'Live'))}${chip('status', 'missing', L('À compléter', 'Incomplete'))}${chip('status', 'complete', L('Complets', 'Complete'))}${chip('status', 'mastered', L('Maîtrisés', 'Mastered'))}${chip('status', 'unmastered', L('Non maîtrisés', 'Not mastered'))}
       </div>
       <div class="filter-row">
-        ${DB.rarities.filter(r => DB.sprites.some(s => s.rarity === r.id)).map(r => `<button class="chip ${F.rarity.includes(r.id) ? 'on' : ''}" data-rar="${r.id}" style="--c:${r.color}"><i class="sw"></i>${esc(r.name)}</button>`).join('')}
+        ${DB.rarities.filter(r => DB.sprites.some(s => s.rarity === r.id)).map(r => `<button class="chip ${F.rarity.includes(r.id) ? 'on' : ''}" data-rar="${r.id}" style="--c:${r.color}"><i class="sw"></i>${esc(rarityName(r.id))}</button>`).join('')}
       </div>
       <div class="filter-row">
-        <select class="select" data-fsel="season"><option value="all">Toutes les saisons</option>${DB.seasons.filter(s => s.available.length).slice().reverse().map(s => `<option value="${s.id}" ${F.season === s.id ? 'selected' : ''}>${esc(seasonShort(s.id))} — ${esc(s.name)}</option>`).join('')}</select>
+        <select class="select" data-fsel="season"><option value="all">${L('Toutes les saisons', 'All seasons')}</option>${spriteSeasons().slice().reverse().map(s => `<option value="${s.id}" ${F.season === s.id ? 'selected' : ''}>${esc(seasonShort(s.id))} — ${esc(seasonNm(s))}</option>`).join('')}</select>
         <select class="select" data-fsel="sort">
-          ${[['season', 'Par saison'], ['num', 'Numéro FortDex'], ['name', 'Nom (A → Z)'], ['rarity', 'Rareté'], ['progress', 'Moins complétés']].map(([v, l]) => `<option value="${v}" ${F.sort === v ? 'selected' : ''}>Tri : ${l}</option>`).join('')}
+          ${[['season', L('Par saison', 'By season')], ['num', L('Numéro', 'Number')], ['name', L('Nom (A → Z)', 'Name (A → Z)')], ['rarity', L('Rareté', 'Rarity')], ['progress', L('Moins complétés', 'Least complete')]].map(([v, l]) => `<option value="${v}" ${F.sort === v ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
-        <button class="btn sm ghost" data-reset-filters>Réinitialiser</button>
+        <button class="btn sm ghost" data-reset-filters>${L('Réinitialiser', 'Reset')}</button>
         <span class="result-count" id="resultCount"></span>
       </div>
     </div>
@@ -437,222 +300,294 @@
     const box = $('#dexResults'); if (!box) return;
     const list = filtered();
     GROUPS = {};
-    $('#resultCount').textContent = `${list.length} esprit${list.length > 1 ? 's' : ''}${F.q ? ` pour « ${F.q} »` : ''}`;
-    if (!list.length) { box.innerHTML = `<div class="empty"><b>Aucun esprit trouvé</b>Essaie d'autres filtres ou une autre recherche.</div>`; VIEW_LIST = []; return; }
+    $('#resultCount').textContent = `${list.length} ${L(list.length > 1 ? 'esprits' : 'esprit', list.length > 1 ? 'sprites' : 'sprite')}`;
+    if (!list.length) { box.innerHTML = `<div class="empty"><b>${L('Aucun esprit trouvé', 'No sprite found')}</b></div>`; VIEW_LIST = []; return; }
     if (F.sort === 'season') {
       const by = {};
       list.forEach(sp => (by[sp.season] = by[sp.season] || []).push(sp));
       const order = DB.seasons.slice().reverse().filter(s => by[s.id]);
-      box.innerHTML = order.map(s => rowsSection(s.id, esc(seasonTitle(s)), '', by[s.id], s.id === DB.current ? '<span class="pill live">En cours</span>' : '')).join('');
+      box.innerHTML = order.map(s => rowsSection(s.id, `<small class="chap">${esc(chapName(s))}</small>${esc(seasonTitle(s))}`, by[s.id], s.id === DB.current ? `<span class="pill live">${L('En cours', 'Current')}</span>` : '')).join('');
       VIEW_LIST = order.flatMap(s => GROUPS[s.id]);
     } else {
-      box.innerHTML = rowsSection('all', 'Résultats', '', list);
+      box.innerHTML = rowsSection('all', L('Résultats', 'Results'), list);
       VIEW_LIST = list.map(s => s.id);
     }
   }
 
+  /* Saisons : uniquement celles avec des esprits, de la plus récente à la plus ancienne */
+  views.saisons = function () {
+    let html = `${pageHead(L('Saisons', 'Seasons'))}<div class="timeline">`;
+    let chapter = '';
+    spriteSeasons().slice().reverse().forEach((s, i) => {
+      if (s.chapter !== chapter) { chapter = s.chapter; html += `<div class="chapter-label">${esc(chapName(s))}</div>`; }
+      const list = s.available, st = stats(list), isCur = s.id === DB.current;
+      html += `<div class="panel season has ${isCur ? 'current-s' : ''}" data-href="#/saison/${s.id}" style="--i:${i}">
+        <div class="season-top">
+          <h3 class="h-display">${esc(seasonTitle(s))}</h3>
+          ${isCur ? `<span class="pill live">${L('En cours', 'Current')}</span>` : ''}
+          <span class="meta">${fmtDate(s.start)} → ${fmtDate(s.end)}</span>
+          <span class="count">${s.sprites.length ? `${s.sprites.length}<small>${L(s.sprites.length > 1 ? 'nouveaux' : 'nouveau', 'new')}</small>` : `${list.length}<small>${L('disponibles', 'available')}</small>`}</span>
+        </div>
+        <div class="season-faces">${list.slice(0, 18).map(sp => art(sp)).join('')}${list.length > 18 ? `<span class="pill">+${list.length - 18}</span>` : ''}</div>
+        <div class="sfoot"><span class="go">${ICON.chk} ${st.ownedF}/${st.forms}</span><span class="gm">${ICON.crown} ${st.mastF}/${st.forms}</span><div class="track"><i style="width:${st.pf}%"></i></div></div>
+      </div>`;
+    });
+    return html + '</div>';
+  };
+
+  views.saison = function (id) {
+    const s = IDX.season[id];
+    if (!s || !s.available.length) return notFound();
+    const list = s.available;
+    const ss = spriteSeasons();
+    const i = ss.indexOf(s);
+    const prev = ss[i - 1], next = ss[i + 1];
+    const vids = [...new Set(s.sprites.flatMap(sp => sp.variants.map(v => v.id)))].filter(v => v !== 'base');
+    const returning = list.filter(sp => sp.season !== s.id);
+    let html = `<section class="season-hero">
+      <div class="crumbs"><a href="#/saisons">${L('Saisons', 'Seasons')}</a> › ${esc(chapName(s))}</div>
+      <h1 class="h-display">${esc(seasonTitle(s))}</h1>
+      ${!EN() && s.summary ? `<p>${esc(s.summary)}</p>` : ''}
+      <div class="facts">
+        ${s.id === DB.current ? `<span class="pill live">${L('En cours', 'Current')}</span>` : ''}
+        <span class="pill">${fmtDate(s.start)} → ${fmtDate(s.end)}</span>
+        <span class="pill">${esc(s.version)}</span>
+      </div>
+      <div class="season-nav">
+        ${prev ? `<a class="btn sm" href="#/saison/${prev.id}">${ICON.left} ${esc(seasonShort(prev.id))}</a>` : ''}
+        ${next ? `<a class="btn sm" href="#/saison/${next.id}">${esc(seasonShort(next.id))} ${ICON.right}</a>` : ''}
+      </div>
+    </section>`;
+    if (vids.length) html += `<div class="variants-strip">${vids.map(v => `<div class="vchip"><b>${esc(vName(v))}</b>${!EN() ? `<span>${esc(IDX.variant[v].effect)}</span>` : ''}</div>`).join('')}</div>`;
+    GROUPS = {};
+    const R = x => (IDX.rarity[x] || {}).order || 0;
+    const fresh = s.sprites.slice().sort((x, y) => R(y.rarity) - R(x.rarity) || x.num - y.num);
+    if (fresh.length) html += rowsSection('new', `${L('Nouveaux esprits', 'New sprites')} <span class="dim small">(${fresh.length})</span>`, fresh);
+    if (returning.length) html += rowsSection('back', `${L('Toujours disponibles', 'Still available')} <span class="dim small">(${returning.length})</span>`, returning);
+    VIEW_LIST = fresh.concat(returning).map(x => x.id);
+    return html;
+  };
+
   views.collection = function () {
     const st = stats();
     const C = 2 * Math.PI * 80;
-    const seasonRows = DB.seasons.filter(s => s.sprites.length).map(s => { const x = stats(s.sprites); return `<div class="bar-row" data-href="#/esprits?season=${s.id}"><span class="lbl">${esc(s.chapter.replace('Chapitre', 'Ch.'))} · ${esc(s.label)}<small>${esc(s.name)}</small></span><div class="track"><i style="width:${x.pf}%"></i></div><span class="v">${x.ownedF}/${x.forms}</span></div>`; }).join('');
-    const rarRows = DB.rarities.map(r => { const l = DB.sprites.filter(s => s.rarity === r.id); if (!l.length) return ''; const x = stats(l); return `<div class="bar-row" data-href="#/esprits?rarity=${r.id}"><span class="lbl">${esc(r.name)}</span><div class="track"><i style="width:${x.pf}%;--c:${r.color};background:${r.color}"></i></div><span class="v">${x.ownedF}/${x.forms}</span></div>`; }).join('');
+    const seasonRows = spriteSeasons().filter(s => s.sprites.length).slice().reverse().map(s => { const x = stats(s.sprites); return `<div class="bar-row" data-href="#/esprits?season=${s.id}"><span class="lbl">${esc(seasonShort(s.id))}<small>${esc(seasonNm(s))}</small></span><div class="track"><i style="width:${x.pf}%"></i><b style="width:${x.pm}%"></b></div><span class="v">${x.ownedF}/${x.forms}</span></div>`; }).join('');
+    const rarRows = DB.rarities.map(r => { const l = DB.sprites.filter(s => s.rarity === r.id); if (!l.length) return ''; const x = stats(l); return `<div class="bar-row" data-href="#/esprits?rarity=${r.id}"><span class="lbl">${esc(rarityName(r.id))}</span><div class="track"><i style="width:${x.pf}%;background:${r.color}"></i></div><span class="v">${x.ownedF}/${x.forms}</span></div>`; }).join('');
     const varRows = DB.variants.map(v => {
       const l = DB.sprites.filter(s => s.variants.some(x => x.id === v.id)); if (!l.length) return '';
-      const own = l.filter(s => entry(s.id).forms[v.id]).length;
-      return `<div class="bar-row"><span class="lbl">${esc(v.name)}</span><div class="track"><i style="width:${pct(own, l.length)}%"></i></div><span class="v">${own}/${l.length}</span></div>`;
+      const own = l.filter(s => hasF(s.id, v.id)).length;
+      return `<div class="bar-row"><span class="lbl">${esc(vName(v.id))}</span><div class="track"><i style="width:${pct(own, l.length)}%"></i></div><span class="v">${own}/${l.length}</span></div>`;
     }).join('');
     const cur = IDX.season[DB.current];
     const missingCur = cur ? cur.available.filter(s => !isComplete(s)) : [];
     GROUPS = {};
-    return `<div class="page-head"><div><h1 class="h-display">Ma <span class="grad-text">collection</span></h1></div></div>
+    return `${pageHead(L('Collection', 'Collection'))}
     <div class="coll-top">
       <div class="panel ring-card">
-        <div class="ring"><svg viewBox="0 0 190 190"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34dcff"/><stop offset="1" stop-color="#1240ff"/></linearGradient></defs><circle class="bg" cx="95" cy="95" r="80"/><circle class="fg" cx="95" cy="95" r="80" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - st.p / 100)}"/></svg>
-          <div class="val"><b>${st.pf}%</b><span>${st.ownedF} / ${st.forms} variantes</span></div></div>
-        <div class="facts-grid" style="width:100%">
-          <div class="fact"><small>Esprits obtenus</small><b>${st.owned} / ${st.total}</b></div>
-          <div class="fact"><small>Maîtrisés</small><b>${st.mastered}</b></div>
-          <div class="fact"><small>Esprits complets</small><b>${st.complete}</b></div>
-          <div class="fact"><small>Esprits %</small><b>${st.p} %</b></div>
+        <div class="ring"><svg viewBox="0 0 190 190"><circle class="bg" cx="95" cy="95" r="80"/><circle class="fg" cx="95" cy="95" r="80" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - st.pf / 100)}"/><circle class="fm" cx="95" cy="95" r="66" stroke-dasharray="${2 * Math.PI * 66}" stroke-dashoffset="${2 * Math.PI * 66 * (1 - st.pm / 100)}"/></svg>
+          <div class="val"><b>${st.pf}%</b><span>${st.ownedF} / ${st.forms}</span></div></div>
+        <div class="facts-grid">
+          <div class="fact"><small>${L('Variantes obtenues', 'Owned variants')}</small><b class="t-ok">${st.ownedF}</b></div>
+          <div class="fact"><small>${L('Variantes maîtrisées', 'Mastered variants')}</small><b class="t-gold">${st.mastF}</b></div>
+          <div class="fact"><small>${L('Esprits complets', 'Complete sprites')}</small><b>${st.complete} / ${st.total}</b></div>
+          <div class="fact"><small>${L('Esprits maîtrisés', 'Mastered sprites')}</small><b>${st.mastered} / ${st.total}</b></div>
         </div>
       </div>
-      <div class="panel bars"><h3 class="h-display">Par saison</h3>${seasonRows}</div>
+      <div class="panel bars"><h3 class="h-display">${L('Par saison', 'By season')}</h3>${seasonRows}</div>
     </div>
-    <div class="two-col section" style="margin-top:16px">
-      <div class="panel bars"><h3 class="h-display">Par rareté</h3>${rarRows}</div>
-      <div class="panel bars"><h3 class="h-display">Par variante</h3>${varRows}</div>
+    <div class="two-col section">
+      <div class="panel bars"><h3 class="h-display">${L('Par rareté', 'By rarity')}</h3>${rarRows}</div>
+      <div class="panel bars"><h3 class="h-display">${L('Par variante', 'By variant')}</h3>${varRows}</div>
     </div>
-    ${missingCur.length ? `<div class="section">${rowsSection('todo', 'À compléter cette saison', '', missingCur)}</div>` : ''}
+    ${missingCur.length ? `<div class="section">${rowsSection('todo', L('À compléter cette saison', 'To complete this season'), missingCur)}</div>` : ''}
     <section class="section"><div class="panel tools">
-      <p>Sauvegarde</p>
-      <button class="btn primary" data-act="export">${ICON.download} Exporter</button>
-      <button class="btn" data-act="import">${ICON.upload} Importer</button>
-      <button class="btn ghost" data-act="paste">Coller</button>
-      <button class="btn danger" data-act="reset" style="margin-left:auto">Tout réinitialiser</button>
+      <button class="btn" data-act="export">${ICON.download} ${L('Exporter', 'Export')}</button>
+      <button class="btn" data-act="import">${ICON.upload} ${L('Importer', 'Import')}</button>
+      <button class="btn ghost" data-act="paste">${L('Coller', 'Paste')}</button>
+      <button class="btn danger" data-act="reset">${L('Tout réinitialiser', 'Reset all')}</button>
     </div></section>`;
   };
 
-  views.guide = function () {
-    const g = DB.guide || {};
-    const variantsBySeason = DB.seasons.filter(s => s.sprites.length).map(s => {
-      const v = [...new Set(s.sprites.flatMap(sp => sp.variants.map(x => x.id)))];
-      return { s, v };
-    });
-    return `<div class="page-head"><div><h1 class="h-display">Le <span class="grad-text">guide</span></h1></div></div>
-    <div class="guide">
-      <nav class="panel toc"><a href="#g-intro" data-anchor>Qu'est-ce qu'un esprit ?</a><a href="#g-c6" data-anchor>Chapitre 6 : sanctuaires</a><a href="#g-c7" data-anchor>Chapitre 7 : collection</a><a href="#g-xp" data-anchor>Niveaux et XP</a><a href="#g-dust" data-anchor>Poussière d'esprit</a><a href="#g-forms" data-anchor>Formes spéciales</a><a href="#g-codes" data-anchor>Codes de triche</a><a href="#g-tips" data-anchor>Astuces</a></nav>
-      <div>
-        <section class="panel gsec" id="g-intro"><h2 class="h-display">Qu'est-ce qu'un esprit ?</h2>
-          <p>Les esprits (<i>Sprites</i> en anglais) sont de petites créatures magiques apparues sur l'île au lancement du Chapitre 6, le 1<sup>er</sup> décembre 2024. Elles errent sur la carte, se cachent dans certains contenants et offrent des effets uniques : mobilité, soins, butin, combat…</p>
-          <p>Le FortDex les classe par saison d'apparition et suit leur disponibilité : un esprit « retiré » n'est plus obtenable en jeu, un esprit « disponible » l'est dans la saison en cours.</p></section>
-        <section class="panel gsec" id="g-c6"><h2 class="h-display">Chapitre 6 : esprits élémentaires et sanctuaires</h2>
-          <ul><li>Les esprits de <b>l'eau</b> et de <b>l'air</b> fuient quand on les approche. Une fois attrapés, ils se portent dans le dos et s'utilisent 3 fois avant de devenir des fantômes d'esprit.</li>
-          <li>Les déposer dans un <b>sanctuaire d'esprit</b> les libère et donne du butin épique ainsi qu'une <b>faveur</b> liée à leur élément.</li>
-          <li>L'esprit de <b>la terre</b> ne bouge pas : offre-lui une arme et il rend une arme légendaire aléatoire.</li>
-          <li>Saison Super : les esprits <b>Ruée</b> (3 utilisations) et <b>Superman</b> (75 tirs laser).</li></ul></section>
-        <section class="panel gsec" id="g-c7"><h2 class="h-display">Chapitre 7 et après : la collection</h2>
-          <ul><li>Depuis la Saison 3 du Chapitre 7, les esprits s'<b>équipent</b> dans un emplacement dédié (ils remplacent l'accessoire de dos) et donnent un effet passif. Tu peux en porter jusqu'à 5 de plus dans l'inventaire, mais seul l'esprit équipé est actif.</li>
-          <li><b>Extraction</b> : via une zone d'extraction (caisse d'extraction), un extracteur portable ou une Victoire royale. L'esprit est alors débloqué <b>définitivement</b> dans ta collection et rapporte de la poussière d'esprit.</li>
-          <li>Être éliminé ou quitter la partie fait perdre les esprits non extraits et ramène l'esprit équipé au niveau 1.</li>
-          <li>Badges de collection : <b>1<sup>re</sup> édition</b> (trouvé naturellement, dans un coffre, sur un boss ou un PNJ — les échanges ne comptent pas) et <b>Victoire royale</b> (gagner avec l'esprit équipé).</li>
-          <li>Saisons 3 et 4 : un esprit rare de départ au choix parmi trois. Infinite : l'esprit Nox est offert à la connexion.</li></ul></section>
-        <section class="panel gsec" id="g-xp"><h2 class="h-display">Niveaux et XP</h2>
-          <p>Chaque esprit commence au niveau 1 et peut atteindre le niveau 5, synonyme de <b>maîtrise</b>.</p>
-          <table class="table"><tr><th>Palier</th><th>XP requise</th></tr>${(g.xp || []).map(([a, b]) => `<tr><td>${esc(a)}</td><td>${fmtNum(b)} XP</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${fmtNum((g.xp || []).reduce((s, x) => s + x[1], 0))} XP</b></td></tr></table>
-          <table class="table" style="margin-top:14px"><tr><th>Action</th><th>Gain</th></tr>${(g.xp_sources || []).map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table></section>
-        <section class="panel gsec" id="g-dust"><h2 class="h-display">Poussière d'esprit</h2>
-          <p>Monnaie gagnée en extrayant des esprits (à partir de 500, selon la rareté et le niveau) et via les récompenses de maîtrise. Elle sert dans les <b>stations de poussière</b> près des zones d'extraction et à ré-invoquer depuis le salon un esprit déjà débloqué.</p>
-          <table class="table"><tr><th>Service</th><th>Coût</th></tr><tr><td>Invocation tier mythique</td><td>1 000</td></tr><tr><td>Invocation tier légendaire</td><td>2 500</td></tr><tr><td>Amélioration Commun → Inhabituel</td><td>250</td></tr><tr><td>Amélioration Inhabituel → Rare</td><td>500</td></tr><tr><td>Amélioration Rare → Épique</td><td>1 000</td></tr><tr><td>Amélioration Épique → Légendaire</td><td>2 000</td></tr></table>
-          <p class="small muted">Maîtriser un esprit divise par deux son coût d'invocation. Les formes spéciales coûtent plus cher à invoquer.</p></section>
-        <section class="panel gsec" id="g-forms"><h2 class="h-display">Formes spéciales</h2>
-          ${variantsBySeason.map(({ s, v }) => v.length > 1 ? `<h3 class="h-display" style="font-size:16px;color:var(--cyan);margin:16px 0 6px">${esc(s.chapter)} · ${esc(s.label)} — ${esc(s.name)}</h3><table class="table">${v.filter(x => x !== 'base').map(x => `<tr><td style="width:200px"><b>${esc(IDX.variant[x].name)}</b><br><span class="dim small">${esc(IDX.variant[x].name_en)}</span></td><td>${esc(IDX.variant[x].effect)}</td></tr>`).join('')}</table>` : '').join('')}</section>
-        <section class="panel gsec" id="g-codes"><h2 class="h-display">Codes de triche (Chapitre 7 · Saison 4)</h2>
-          <p>Pendant la saison Système hacké, certains esprits s'obtenaient en tapant un code dans le salon :</p>
-          <table class="table"><tr><th>Code</th><th>Récompense</th></tr>
-          ${[['JonesyIsGolden', 'Esprit Jonesy (Or)'], ['GottaGoFast', 'Esprit Sonic (Maître de la triche)'], ['IWannaFlyHigh', 'Esprit Tails (Maître de la triche)'], ['8BitBlast', 'Esprit 8-Bit (Maître de la triche)'], ['Born2Play', 'Esprit Aventure (Maître de la triche)'], ['Play4All', 'Esprit Jonesy (Maître de la triche)'], ['GatherAndCraft', 'Esprit Buisson (Maître de la triche), après les quêtes associées']].map(([c, r]) => `<tr><td><code>${c}</code></td><td>${r}</td></tr>`).join('')}</table>
-          <p class="small muted">Saison terminée : ces codes ne sont plus actifs.</p></section>
-        <section class="panel gsec" id="g-tips"><h2 class="h-display">Astuces</h2>
-          <ul><li>Les coffres à esprits garantissent un esprit (la forme reste aléatoire). Les zones autour des points d'extraction sont plus riches.</li>
-          <li>Les formes <b>Coin-coin</b> et l'esprit <b>Specks</b> partagent leur XP : idéal pour monter plusieurs esprits à la fois.</li>
-          <li>Dans la page Esprits, touche la couronne d'un esprit quand il atteint le niveau 5 (maîtrise), et l'étoile de chaque variante obtenue : ta progression par saison, par rareté et par type de variante se met à jour toute seule.</li>
-          <li>Raccourcis clavier (Windows) : <code>Ctrl K</code> ou <code>/</code> pour chercher, <code>←</code> <code>→</code> pour passer d'une fiche à l'autre, <code>Échap</code> pour fermer.</li></ul></section>
-      </div>
-    </div>`;
+  /* Statistiques en temps réel */
+  let statsUnsub = null;
+  views.stats = function () {
+    const me = Cloud.profile;
+    return `${pageHead(L('Statistiques', 'Statistics'), `<span class="pill live">${L('En direct', 'Live')}</span>`)}
+    <div class="kpis" id="kpis">${skeletonKpis()}</div>
+    <div class="two-col section">
+      <div class="panel chart-card"><div class="chart-head"><h3 class="h-display">${L('Connexions par jour', 'Daily connections')}</h3><div class="legend"><span class="lg-a">${L('Visiteurs', 'Visitors')}</span><span class="lg-b">${L('Connexions', 'Sessions')}</span></div></div><div id="chartDays" class="chart"><div class="chart-wait"></div></div></div>
+      <div class="panel chart-card"><div class="chart-head"><h3 class="h-display">${L('Aujourd’hui, heure par heure', 'Today, hour by hour')}</h3></div><div id="chartHours" class="chart"><div class="chart-wait"></div></div></div>
+    </div>
+    <div class="two-col section">
+      <div class="panel bars" id="platBars"><h3 class="h-display">${L('Inscrits par plateforme', 'Members by platform')}</h3><div class="chart-wait"></div></div>
+      <div class="panel bars" id="records"><h3 class="h-display">${L('Records', 'Records')}</h3><div class="chart-wait"></div></div>
+    </div>
+    ${me && me.regNumber ? `<p class="me-rank">${L(`Tu es le ${fmtNum(me.regNumber)}${me.regNumber === 1 ? 'er' : 'e'} inscrit`, `You are member #${fmtNum(me.regNumber)}`)}</p>` : ''}`;
   };
+  const skeletonKpis = () => Array.from({ length: 4 }, () => '<div class="panel kpi skel"><b>—</b><span>&nbsp;</span></div>').join('');
+  function startStats() {
+    stopStats();
+    statsUnsub = Cloud.watchStats(S => { if (ROUTE.name === 'stats') paintStats(S); });
+  }
+  function stopStats() { if (statsUnsub) { statsUnsub(); statsUnsub = null; } }
+  const PLAT_LBL = () => ({ web: L('Site web', 'Website'), android: 'Android', windows: L('PC (Windows)', 'PC (Windows)') });
+  function paintStats(S) {
+    const { day } = Cloud.nowParts();
+    const today = S.days.find(d => d.id === day) || {};
+    const u = S.users || {}, on = S.online || {};
+    const k = $('#kpis');
+    if (!k) return;
+    k.innerHTML = [
+      [fmtNum(u.total || 0), L('Inscrits', 'Members'), ''],
+      [fmtNum(on.total || 0), L('En ligne', 'Online now'), 'live'],
+      [fmtNum(today.uniques || 0), L('Visiteurs aujourd’hui', 'Visitors today'), ''],
+      [fmtNum(today.sessions || 0), L('Connexions aujourd’hui', 'Sessions today'), ''],
+    ].map(([v, l, c]) => `<div class="panel kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+    const days = [];
+    for (let i = 29; i >= 0; i--) { const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - i); const id = d.toISOString().slice(0, 10); const x = S.days.find(z => z.id === id) || {}; days.push({ id, a: x.uniques || 0, b: x.sessions || 0 }); }
+    const first = !$('#chartDays svg');
+    $('#chartDays').innerHTML = barChart(days.map(d => ({ label: shortDay(d.id), a: d.a, b: d.b, tip: `${longDay(d.id)} · ${d.a} ${L('visiteurs', 'visitors')} · ${d.b} ${L('connexions', 'sessions')}` })), 7);
+    const hours = Array.from({ length: 24 }, (_, h) => { const id = `${day}-${String(h).padStart(2, '0')}`; const x = S.hours.find(z => z.id === id) || {}; return { label: String(h), b: x.sessions || 0, a: 0, tip: `${h} h · ${x.sessions || 0} ${L('connexions', 'sessions')}` }; });
+    $('#chartHours').innerHTML = barChart(hours, 6, true);
+    if (first && PREFS.motion) { $$('.chart').forEach(c => c.classList.add('anim')); setTimeout(() => $$('.chart').forEach(c => c.classList.remove('anim')), 1400); }
+    const P = PLAT_LBL();
+    const tot = Math.max(1, u.total || 0);
+    $('#platBars').innerHTML = `<h3 class="h-display">${L('Inscrits par plateforme', 'Members by platform')}</h3>` + ['web', 'android', 'windows'].map(p => `<div class="bar-row"><span class="lbl">${p === 'web' ? ICON.globe : ICON[p]} ${P[p]}</span><div class="track"><i style="width:${pct(u[p] || 0, tot)}%"></i></div><span class="v">${fmtNum(u[p] || 0)}</span></div>`).join('') +
+      `<div class="online-split">${['web', 'android', 'windows'].map(p => `<span><i class="dot-live"></i>${fmtNum(on[p] || 0)} ${P[p]}</span>`).join('')}</div>`;
+    const bestDay = S.days.reduce((m, d) => (d.uniques || 0) > (m.uniques || 0) ? d : m, {});
+    const bestSess = S.days.reduce((m, d) => (d.sessions || 0) > (m.sessions || 0) ? d : m, {});
+    const peakHour = S.hours.reduce((m, d) => (d.sessions || 0) > (m.sessions || 0) ? d : m, {});
+    const avg = S.days.length ? Math.round(S.days.reduce((a, d) => a + (d.uniques || 0), 0) / S.days.length) : 0;
+    $('#records').innerHTML = `<h3 class="h-display">${L('Records', 'Records')}</h3>
+      <div class="kv"><span>${L('Pic de visiteurs (30 j)', 'Visitor peak (30d)')}</span><b>${fmtNum(bestDay.uniques || 0)}${bestDay.id ? ` <small>· ${longDay(bestDay.id)}</small>` : ''}</b></div>
+      <div class="kv"><span>${L('Pic de connexions (30 j)', 'Session peak (30d)')}</span><b>${fmtNum(bestSess.sessions || 0)}${bestSess.id ? ` <small>· ${longDay(bestSess.id)}</small>` : ''}</b></div>
+      <div class="kv"><span>${L('Heure de pointe aujourd’hui', 'Peak hour today')}</span><b>${peakHour.id ? `${parseInt(peakHour.id.slice(-2), 10)} h <small>· ${fmtNum(peakHour.sessions)}</small>` : '—'}</b></div>
+      <div class="kv"><span>${L('Moyenne / jour (30 j)', 'Average / day (30d)')}</span><b>${fmtNum(avg)}</b></div>
+      <div class="kv"><span>${L('Connexions depuis le début', 'All-time sessions')}</span><b>${fmtNum((S.traffic || {}).sessions || 0)}</b></div>`;
+  }
+  const shortDay = id => new Date(id + 'T12:00:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'numeric' });
+  const longDay = id => new Date(id + 'T12:00:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'short' });
+  function barChart(items, labelEvery, single) {
+    const max = Math.max(1, ...items.map(d => Math.max(d.a, d.b)));
+    const nice = Math.max(4, Math.ceil(max / 4) * 4);
+    const W = 440, H = 230, padL = 34, padB = 26, n = items.length;
+    const bw = (W - padL) / n;
+    let g = '';
+    for (let i = 0; i <= 4; i++) { const y = (H - padB) * (1 - i / 4); g += `<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}" class="grid"/><text x="${padL - 7}" y="${y + 5}" class="ax" text-anchor="end">${Math.round(nice * i / 4)}</text>`; }
+    items.forEach((d, i) => {
+      const x = padL + i * bw;
+      const hb = (H - padB) * d.b / nice, ha = (H - padB) * d.a / nice;
+      g += `<g class="bar" style="--d:${i * 18}ms"><title>${esc(d.tip)}</title><rect x="${x}" y="0" width="${bw}" height="${H - padB}" class="hit"/>`;
+      g += `<rect x="${x + bw * .14}" y="${H - padB - hb}" width="${bw * .72}" height="${Math.max(0, hb)}" rx="3" class="${single ? 'ba' : 'bb'}"/>`;
+      if (!single) g += `<rect x="${x + bw * .26}" y="${H - padB - ha}" width="${bw * .48}" height="${Math.max(0, ha)}" rx="2.5" class="ba"/>`;
+      g += '</g>';
+      if (i % labelEvery === 0 || i === n - 1) g += `<text x="${x + bw / 2}" y="${H - 5}" class="ax" text-anchor="middle">${esc(d.label)}</text>`;
+    });
+    return `<svg viewBox="0 0 ${W} ${H}" class="bars-svg">${g}</svg>`;
+  }
 
+  /* Réglages */
   views.parametres = function () {
-    const u = Platform.state;
-    const plat = { windows: 'Windows', android: 'Android', web: 'Navigateur web' }[Platform.kind];
-    return `<div class="page-head"><div><h1 class="h-display">Réglages</h1></div></div>
+    const u = Platform.state, p = Cloud.profile || {}, user = Cloud.user || {};
+    const plat = { windows: 'Windows', android: 'Android', web: L('Navigateur web', 'Web browser') }[Platform.kind];
+    const lm = Gate.lockMethod();
+    const initials = ((p.firstName || '')[0] || '') + ((p.lastName || '')[0] || '');
+    const dec = FX.isDecember();
+    return `${pageHead(L('Réglages', 'Settings'))}
     <div class="settings">
-      <div class="panel setting"><h3 class="h-display">Application</h3>
-        <div class="kv"><span>Version</span><b>${esc(Platform.version)}</b></div>
-        <div class="kv"><span>Plateforme</span><b>${plat}</b></div>
-        ${(() => { const r = store.get('fortdex.reg', {}); const n = r.install || r.visit; return n ? `<div class="kv"><span>${r.install ? 'Installation' : 'Visiteur'}</span><b>n° ${fmtNum(n)}</b></div>` : ''; })()}
-        <div class="kv"><span>Mises à jour</span><b id="updState">${updText(u)}</b></div>
-        <div class="btns">${Platform.kind !== 'web' ? `<button class="btn primary" data-act="check-update">${ICON.refresh} Vérifier</button>` : ''}
-          ${(u.status === 'available' || u.status === 'ready') ? `<button class="btn" data-act="install-update">${u.status === 'ready' ? 'Redémarrer et installer' : 'Installer la mise à jour'}</button>` : ''}</div>
+      <div class="panel setting account">
+        <div class="acc-head"><div class="acc-av">${user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span>${esc(initials.toUpperCase() || 'F')}</span></div>
+          <div><b>${esc(p.pseudo || '')}</b><small>${esc([p.firstName, p.lastName].filter(Boolean).join(' '))}</small>${p.regNumber ? `<small class="reg">${L('Inscrit n°', 'Member #')}${fmtNum(p.regNumber)}</small>` : ''}</div></div>
+        <div class="kv"><span>${L('Compte Google', 'Google account')}</span><b>${esc(user.email || '—')}</b></div>
+        <div class="kv"><span>${L('Ville', 'City')}</span><b>${esc([p.city, p.country].filter(Boolean).join(', ') || '—')}</b></div>
+        <div class="btns"><button class="btn" data-act="edit-profile">${ICON.edit} ${L('Modifier', 'Edit')}</button><button class="btn danger" data-act="signout">${ICON.logout} ${L('Se déconnecter', 'Sign out')}</button></div>
       </div>
-      <div class="panel setting"><h3 class="h-display">Données</h3>
-        <div class="kv"><span>Esprits</span><b>${DB.sprites.length}</b></div>
-        <div class="kv"><span>Version des données</span><b>${esc(DB.dataVersion)}</b></div>
-        <div class="kv"><span>Dernière mise à jour</span><b>${fmtDate(DB.updated)}</b></div>
-        <div class="btns"><button class="btn" data-act="refresh-data">${ICON.refresh} Actualiser</button></div>
-      </div>
-      <div class="panel setting"><h3 class="h-display">Préférences</h3>
-        <div class="switch"><span>Noms des esprits<small>Comme dans ton jeu.</small></span>
+      <div class="panel setting">
+        <h3 class="h-display">${L('Langue', 'Language')}</h3>
+        <div class="switch"><span>${L('Langue du jeu', 'Game language')}</span>
           <div class="seg lang-seg"><button data-lang="fr" class="${!EN() ? 'on' : ''}">Français</button><button data-lang="en" class="${EN() ? 'on' : ''}">English</button></div></div>
-        <label class="switch"><span>${EN() ? 'Afficher aussi le nom français' : 'Afficher aussi le nom anglais'}</span><input type="checkbox" data-pref="showEn" ${PREFS.showEn ? 'checked' : ''}></label>
-        <label class="switch"><span>Réduire les animations</span><input type="checkbox" data-pref="reduceMotion" ${PREFS.reduceMotion ? 'checked' : ''}></label>
-        <label class="switch"><span>Compteur anonyme<small>Identifiant aléatoire, aucune donnée personnelle.</small></span><input type="checkbox" data-pref="stats" ${PREFS.stats ? 'checked' : ''}></label>
-        ${Platform.kind === 'android' ? `<label class="switch"><span>Mises à jour au démarrage</span><input type="checkbox" data-pref="autoUpdate" ${PREFS.autoUpdate ? 'checked' : ''}></label>` : ''}
+        <label class="switch"><span>${L('Afficher aussi le nom anglais', 'Also show the French name')}</span><input type="checkbox" data-pref="showEn" ${PREFS.showEn ? 'checked' : ''}></label>
+        <h3 class="h-display sub">${L('Sécurité', 'Security')}</h3>
+        <div class="kv"><span>${L('Verrouillage', 'App lock')}</span><b>${lm === 'bio' ? esc(Gate.bioLabel()) : lm === 'pin' ? L('Code PIN', 'PIN code') : L('Aucun', 'None')}</b></div>
+        <div class="btns"><button class="btn" data-act="lock-setup">${ICON.lock} ${L('Changer', 'Change')}</button></div>
       </div>
-      <div class="panel setting"><h3 class="h-display">Télécharger</h3>
+      <div class="panel setting wide">
+        <h3 class="h-display">${L('Thème', 'Theme')}</h3>
+        <div class="themes">${FX.THEMES.map(t => `<button class="theme-opt ${effectiveTheme() === t.id ? 'on' : ''}" data-theme="${t.id}" style="--a:${t.sw[0]};--b:${t.sw[1]}"><i></i><span>${esc(EN() ? t.en : t.fr)}</span></button>`).join('')}</div>
+        <label class="switch"><span>${L('Animations', 'Animations')}</span><input type="checkbox" data-pref="motion" ${PREFS.motion ? 'checked' : ''}></label>
+        <label class="switch"><span>${L('Noël automatique en décembre', 'Christmas theme in December')}</span><input type="checkbox" data-pref="xmasAuto" ${PREFS.xmasAuto ? 'checked' : ''}></label>
+        ${dec && PREFS.xmasAuto ? '' : ''}
+      </div>
+      <div class="panel setting">
+        <h3 class="h-display">${L('Application', 'App')}</h3>
+        <div class="kv"><span>Version</span><b>${esc(Platform.version)}</b></div>
+        <div class="kv"><span>${L('Plateforme', 'Platform')}</span><b>${plat}</b></div>
+        <div class="kv"><span>${L('Mises à jour', 'Updates')}</span><b id="updState">${updText(u)}</b></div>
+        ${Platform.kind === 'android' ? `<label class="switch"><span>${L('Vérifier au démarrage', 'Check on launch')}</span><input type="checkbox" data-pref="autoUpdate" ${PREFS.autoUpdate ? 'checked' : ''}></label>` : ''}
+        <div class="btns">${Platform.kind !== 'web' ? `<button class="btn" data-act="check-update">${ICON.refresh} ${L('Vérifier', 'Check')}</button>` : ''}
+          ${(u.status === 'available' || u.status === 'ready') ? `<button class="btn primary" data-act="install-update">${u.status === 'ready' ? L('Redémarrer et installer', 'Restart and install') : L('Installer', 'Install')}</button>` : ''}</div>
+      </div>
+      <div class="panel setting">
+        <h3 class="h-display">${L('Données', 'Data')}</h3>
+        <div class="kv"><span>${L('Esprits', 'Sprites')}</span><b>${DB.sprites.length}</b></div>
+        <div class="kv"><span>${L('Version des données', 'Data version')}</span><b>${esc(DB.dataVersion)}</b></div>
+        <div class="kv"><span>${L('Synchronisation', 'Sync')}</span><b id="syncState">${navigator.onLine === false ? L('Hors ligne', 'Offline') : L('Active', 'On')}</b></div>
+        <div class="btns"><button class="btn" data-act="refresh-data">${ICON.refresh} ${L('Actualiser', 'Refresh')}</button></div>
+      </div>
+      <div class="panel setting wide">
+        <h3 class="h-display">${L('Télécharger', 'Download')}</h3>
         <div class="downloads">
           <button class="btn" data-dl="exe">${ICON.windows} Windows</button>
-          <button class="btn" data-dl="apk">${ICON.android} Android (APK)</button>
-          <button class="btn" data-link="https://primesyntaxtiktok.github.io/FORTDEX/">${ICON.globe} Version web</button>
+          <button class="btn" data-dl="apk">${ICON.android} Android</button>
+          <button class="btn" data-link="https://primesyntaxtiktok.github.io/FORTDEX/">${ICON.globe} Web</button>
           <button class="btn ghost" data-link="https://github.com/${Platform.repo}">${ICON.github} GitHub</button>
         </div>
-      </div>
-      <div class="panel setting" style="grid-column:1/-1"><h3 class="h-display">À propos</h3>
-        <p class="legal">FortDex est une application de fan, gratuite et non officielle. Elle n'est ni affiliée, ni sponsorisée, ni approuvée par Epic Games. Fortnite, les esprits et leurs visuels sont des marques et créations d'Epic Games, Inc. Données compilées à partir du <a href="#" data-link="https://fortnite.weirdgloop.org/w/Sprites" style="color:var(--cyan)">Fortnite Wiki</a> (CC BY-NC-SA) et de la presse spécialisée. Police Exo 2 sous licence SIL OFL.</p>
+        <p class="legal">${L('Application de fan non officielle, non affiliée à Epic Games. Fortnite et les esprits sont des marques et créations d’Epic Games, Inc.', 'Unofficial fan app, not affiliated with Epic Games. Fortnite and Sprites are trademarks and creations of Epic Games, Inc.')}</p>
       </div>
     </div>`;
   };
 
-  const LF = { status: 'all', cat: 'all' };
-  views.leaks = function () {
-    const all = allLeaks().filter(l => (LF.status === 'all' || l.status === LF.status) && (LF.cat === 'all' || l.category === LF.cat));
-    const cats = [...new Set(allLeaks().map(l => l.category))].sort((a, b) => a.localeCompare(b, 'fr'));
-    const groups = [
-      ['Prochainement', 'Date de sortie estimée', all.filter(l => l.status === 'upcoming' && l.eta).sort(byEta)],
-      ['À venir, date inconnue', 'Trouvé ou annoncé, mais sans date', all.filter(l => l.status === 'upcoming' && !l.eta)],
-      ['En suspens', 'Présent dans les fichiers depuis longtemps, jamais sorti', all.filter(l => l.status === 'waiting').sort((a, b) => String(b.leaked).localeCompare(String(a.leaked)))],
-      ['Déjà sortis', 'Leaks qui se sont confirmés', all.filter(l => l.status === 'released').sort((a, b) => byEta(b, a))],
-      ['Abandonnés ou contredits', '', all.filter(l => l.status === 'scrapped')],
-    ];
-    const chip = (val, label) => `<button class="chip ${LF.status === val ? 'on' : ''}" data-lf="${val}">${esc(label)}</button>`;
-    return `<div class="page-head"><div><h1 class="h-display">Les <span class="grad-text">leaks</span></h1></div></div>
-    <div class="panel leak-notice">
-      <span><b>Non officiel.</b> Rien n'est garanti tant qu'Epic ne l'a pas annoncé.</span>
-      <details class="legend-box"><summary>Fiabilité</summary><div class="legend">${Object.keys(CONF).map(k => `<span class="lg">${confBadge({ confidence: k })}<small>${esc(CONF_HELP[k])}</small></span>`).join('')}</div></details>
-    </div>
-    <div class="panel filters">
-      <div class="filter-row">${chip('all', 'Tous')}${chip('upcoming', 'À venir')}${chip('waiting', 'En suspens')}${chip('released', 'Sortis')}${chip('scrapped', 'Abandonnés')}<select class="select" data-lsel="cat"><option value="all">Toutes les catégories</option>${cats.map(c => `<option ${LF.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><span class="result-count">${all.length} info${all.length > 1 ? 's' : ''}</span></div>
-    </div>
-    ${groups.filter(g => g[2].length).map(([h, sub, l]) => `<section class="lgroup"><h2 class="h-display">${esc(h)} <small>${l.length}</small></h2><div class="leaks">${l.map(leakCard).join('')}</div></section>`).join('') || '<div class="empty"><b>Aucun leak</b>Change de filtre.</div>'}`;
-  };
-
-  function notFound() { return `<div class="empty"><b>Page introuvable</b><a class="btn" href="#/">Retour à l'accueil</a></div>`; }
-  function fmtDate(iso) { if (!iso) return '—'; const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function notFound() { return `<div class="empty"><b>${L('Page introuvable', 'Page not found')}</b><a class="btn" href="#/esprits">${L('Esprits', 'Sprites')}</a></div>`; }
+  function fmtDate(iso) { if (!iso) return '—'; const d = new Date(iso + 'T12:00:00'); return isNaN(d) ? iso : d.toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric' }); }
 
   /* ───────────── Fiche détaillée ───────────── */
   let VIEW_LIST = [];
   let openId = null, selVariant = null;
-
   function detailHtml(sp) {
-    const e = entry(sp.id);
     const v = sp.variants.find(x => x.id === selVariant) || sp.variants[0];
     const rel = sp.related && IDX.sprite[sp.related];
     const live = isLive(sp);
-    const spLeaks = allLeaks().filter(l => (l.sprites || []).includes(sp.id) && l.status !== 'released');
     const avail = sp.seasons.map(id => `<a class="pill" href="#/saison/${id}" data-closeafter>${esc(seasonShort(id))}</a>`).join('');
     const list = VIEW_LIST.length ? VIEW_LIST : DB.sprites.map(s => s.id);
     const i = list.indexOf(sp.id);
     const prev = i > 0 ? IDX.sprite[list[i - 1]] : null, next = i >= 0 && i < list.length - 1 ? IDX.sprite[list[i + 1]] : null;
-    return `<button class="icon-btn modal-close" data-close title="Fermer (Échap)">${ICON.close}</button>
+    const obtain = EN() ? (sp.location_en ? [sp.location_en] : []) : (sp.obtain || []);
+    return `<button class="icon-btn modal-close" data-close title="${L('Fermer', 'Close')}">${ICON.close}</button>
     <div class="detail">
       <div class="detail-art">
         ${art(sp, v.img || sp.img)}
-        <div class="vsel"><span class="vname">${esc(vLabel(sp, v))}${v.img ? '' : sp.variants.length > 1 ? ' <span class="dim">(visuel indisponible)</span>' : ''}</span>${starBtn(sp, v, !!e.forms[v.id], 'big')}</div>
-        ${sp.variants.length > 1 ? `<div class="vthumbs">${sp.variants.map(x => `<button class="vthumb ${x.id === v.id ? 'sel' : ''}" data-variant="${x.id}" title="${esc(vLabel(sp, x))}">${e.forms[x.id] ? `<span class="tick">${ICON.star}</span>` : ''}${art(sp, x.img || sp.img)}</button>`).join('')}</div>` : ''}
-        ${sp.variants.length > 1 && v.id !== 'base' ? `<div class="vchip"><b>${esc(vLabel(sp, v))}</b><span>${esc(vBonus(v))}</span>${v.cost ? `<small class="dim">${EN() ? 'Summon cost' : "Coût d'invocation"} : ${fmtNum(v.cost)}</small>` : ''}</div>` : ''}
+        <div class="vsel"><span class="vname">${esc(vLabel(sp, v))}</span><span class="vsel-btns">${vcrBtn(sp, v, 'big')}${chkBtn(sp, v, 'big')}</span></div>
+        ${sp.variants.length > 1 ? `<div class="vthumbs">${sp.variants.map(x => `<button class="vthumb ${x.id === v.id ? 'sel' : ''} ${hasF(sp.id, x.id) ? 'on' : ''} ${hasM(sp.id, x.id) ? 'm' : ''}" data-variant="${x.id}" title="${esc(vLabel(sp, x))}">${art(sp, x.img || sp.img)}<span class="tk">${ICON.chk}</span><span class="tc">${ICON.crown}</span></button>`).join('')}</div>` : ''}
+        ${sp.variants.length > 1 && v.id !== 'base' && vBonus(v) ? `<div class="vchip"><b>${esc(vLabel(sp, v))}</b><span>${esc(vBonus(v))}</span></div>` : ''}
       </div>
       <div class="detail-info">
         <div class="detail-head">
-          ${crownBtn(sp, 'big')}
           <div><div class="num">${numStr(sp.num)}</div><h2 class="h-display">${esc(spName(sp))}</h2>${PREFS.showEn && spAlt(sp) && spAlt(sp) !== spName(sp) ? `<div class="en">${esc(spAlt(sp))}</div>` : ''}</div>
         </div>
-        <div class="tags">${rarityPill(sp.rarity)}${live ? '<span class="pill live">Disponible en jeu</span>' : `<span class="pill">Retiré${sp.vaulted ? ' depuis ' + esc(seasonShort(sp.vaulted)) : ''}</span>`}${(sp.tags || []).map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>
-        <div class="block"><h4>Effet</h4><p>${esc(spEffect(sp))}</p></div>
-        <div class="block"><h4>Comment l'obtenir</h4><ul>${EN() && sp.location_en ? `<li>${esc(sp.location_en)}</li>` : ''}${(sp.obtain || []).map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>
+        <div class="tags">${rarityPill(sp.rarity)}${live ? `<span class="pill live">${L('Disponible en jeu', 'Available in game')}</span>` : `<span class="pill">${L('Retiré', 'Vaulted')}</span>`}</div>
+        <div class="block"><h4>${L('Effet', 'Effect')}</h4><p>${esc(spEffect(sp))}</p></div>
+        ${obtain.length ? `<div class="block"><h4>${L('Comment l’obtenir', 'How to get it')}</h4><ul>${obtain.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>` : ''}
         <div class="facts-grid">
-          <div class="fact"><small>Apparition</small><b>${esc(seasonShort(sp.season))}</b></div>
-          <div class="fact"><small>Ajouté</small><b>${esc(sp.date || '—')}</b></div>
-          <div class="fact"><small>Coût d'invocation</small><b>${sp.cost ? fmtNum(sp.cost) + ' poussière' : '—'}</b></div>
-          <div class="fact"><small>Variantes</small><b>${sp.variants.length}</b></div>
+          <div class="fact"><small>${L('Apparition', 'Debut')}</small><b>${esc(seasonShort(sp.season))}</b></div>
+          <div class="fact"><small>${L('Variantes', 'Variants')}</small><b>${sp.variants.length}</b></div>
+          <div class="fact"><small>${L('Obtenues', 'Owned')}</small><b class="t-ok">${ownedForms(sp)}/${sp.variants.length}</b></div>
+          <div class="fact"><small>${L('Maîtrisées', 'Mastered')}</small><b class="t-gold">${masteredForms(sp)}/${sp.variants.length}</b></div>
         </div>
-        <div class="block"><h4>Disponible pendant</h4><div class="tags">${avail}</div></div>
-        ${spLeaks.length ? `<div class="block"><h4>Leaks</h4><ul>${spLeaks.map(l => `<li><a href="#/leaks" class="lk">${esc(l.title)}</a> — ${esc(l.summary)}</li>`).join('')}</ul></div>` : ''}
-        ${rel ? `<div class="block"><h4>Autre version</h4><button class="btn sm" data-open="${rel.id}">${esc(spName(rel))} · ${esc(seasonShort(rel.season))} ${ICON.right}</button></div>` : ''}
+        <div class="block"><h4>${L('Disponible pendant', 'Available during')}</h4><div class="tags">${avail}</div></div>
+        ${rel ? `<div class="block"><h4>${L('Autre version', 'Other version')}</h4><button class="btn sm" data-open="${rel.id}">${esc(spName(rel))} · ${esc(seasonShort(rel.season))} ${ICON.right}</button></div>` : ''}
         <div class="collect-box">
-          <b>Variantes obtenues</b> <span class="muted small">— ${ownedForms(sp)}/${sp.variants.length}</span>
-          <div class="forms">${sp.variants.map(x => `<button class="form-toggle star ${e.forms[x.id] ? 'on' : ''}" data-form="${x.id}">${e.forms[x.id] ? ICON.star : ICON.starO}${esc(vLabel(sp, x))}</button>`).join('')}</div>
-          <div class="collect-actions">
-            <button class="form-toggle crownt ${e.mastered ? 'on' : ''}" data-crown="${sp.id}">${ICON.crown}${e.mastered ? 'Maîtrisé (niveau 5)' : 'Pas encore maîtrisé'}</button>
-            ${sp.variants.length > 1 ? `<button class="btn sm ghost" data-act="all-forms">Toutes obtenues</button><button class="btn sm ghost" data-act="no-forms">Tout retirer</button>` : ''}
-          </div>
+          <div class="forms">${sp.variants.map(x => `<div class="form-row ${hasF(sp.id, x.id) ? 'on' : ''}"><span>${esc(vLabel(sp, x))}</span>${vcrBtn(sp, x)}${chkBtn(sp, x)}</div>`).join('')}</div>
+          ${sp.variants.length > 1 ? `<div class="collect-actions"><button class="btn sm" data-act="all-forms">${ICON.chk} ${L('Tout obtenu', 'All owned')}</button><button class="btn sm" data-act="all-master">${ICON.crown} ${L('Tout maîtrisé', 'All mastered')}</button><button class="btn sm ghost" data-act="no-forms">${L('Tout retirer', 'Clear')}</button></div>` : ''}
         </div>
         <div class="detail-nav">
           ${prev ? `<button class="btn sm ghost" data-open="${prev.id}">${ICON.left} ${esc(spName(prev))}</button>` : '<span></span>'}
@@ -669,133 +604,167 @@
     const panel = $('#modalPanel');
     const st = panel.scrollTop;
     panel.innerHTML = detailHtml(sp);
-    if (keepVariant) panel.scrollTop = st; else panel.scrollTop = 0;
+    panel.scrollTop = keepVariant ? st : 0;
     $('#modal').hidden = false;
   }
   function closeModal() { $('#modal').hidden = true; openId = null; $('#modalPanel').innerHTML = ''; refreshViewSoft(); }
   function refreshViewSoft() {
-    if (['esprits', 'saison'].includes(ROUTE.name)) { $$('.srow').forEach(r => syncSprite(r.dataset.sid)); syncGroups(); }
-    else if (['home', 'collection', 'saisons'].includes(ROUTE.name)) render(true);
+    if (['esprits', 'saison', 'collection'].includes(ROUTE.name) && $('.srow')) { $$('.srow').forEach(r => syncSprite(r.dataset.sid)); syncGroups(); }
+    if (['collection', 'saisons'].includes(ROUTE.name)) render(true);
   }
-
   function dialog(html) { openId = null; $('#modalPanel').innerHTML = `<button class="icon-btn modal-close" data-close>${ICON.close}</button><div class="dialog">${html}</div>`; $('#modal').hidden = false; }
 
   /* ───────────── Routeur ───────────── */
-  let ROUTE = { name: 'home' };
+  let ROUTE = { name: 'esprits' };
+  const ALIAS = { '': 'esprits', home: 'esprits', guide: 'esprits', leaks: 'esprits' };
   function parseHash() {
     const h = location.hash.replace(/^#\/?/, '');
     const [path, qs] = h.split('?');
     const parts = path.split('/').filter(Boolean);
-    return { name: parts[0] || 'home', arg: parts[1] ? decodeURIComponent(parts[1]) : null, params: new URLSearchParams(qs || '') };
+    const name = parts[0] || '';
+    return { name: ALIAS[name] != null ? ALIAS[name] : name, arg: parts[1] ? decodeURIComponent(parts[1]) : null, params: new URLSearchParams(qs || '') };
   }
   function render(keepScroll) {
     const r = parseHash();
     if (r.name === 'esprit') { if (!ROUTE.rendered) { ROUTE = { name: 'esprits', rendered: true }; draw('esprits'); } openDetail(r.arg); return; }
+    const same = ROUTE.name === r.name && ROUTE.arg === r.arg;
     ROUTE = Object.assign(r, { rendered: true });
-    draw(r.name, r.arg, r.params, keepScroll);
+    draw(r.name, r.arg, r.params, keepScroll || false, !same && !keepScroll);
   }
-  function draw(name, arg, params, keepScroll) {
+  function draw(name, arg, params, keepScroll, animate) {
     const view = $('#view');
     const fn = views[name] || notFound;
     const st = view.scrollTop;
+    if (name !== 'stats') stopStats();
     view.innerHTML = fn(arg, params && [...params.keys()].length ? params : null);
     $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.route === (name === 'saison' ? 'saisons' : name)));
     if (name === 'esprits') { renderDexResults(); const gs = $('#globalSearch'); if (document.activeElement !== gs) gs.value = F.q; }
     else if (name !== 'saison') VIEW_LIST = [];
+    if (name === 'stats') startStats();
     view.scrollTop = keepScroll ? st : 0;
+    if (animate && PREFS.motion) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); }
   }
+  function applyLang() {
+    document.documentElement.lang = EN() ? 'en' : 'fr';
+    const names = { esprits: L('Esprits', 'Sprites'), saisons: L('Saisons', 'Seasons'), collection: L('Collection', 'Collection'), stats: L('Stats', 'Stats'), parametres: L('Réglages', 'Settings') };
+    $$('#nav a').forEach(a => { const s = a.querySelector('span'); if (s && names[a.dataset.route]) s.textContent = names[a.dataset.route]; });
+    $('#globalSearch').placeholder = L('Rechercher un esprit, un effet, une variante…', 'Search a sprite, an effect, a variant…');
+    $('#sidebarFoot').innerHTML = `<b>FortDex ${esc(Platform.version)}</b><br>${L('Application de fan non officielle.', 'Unofficial fan app.')}`;
+  }
+  function setLang(lang) { PREFS.lang = lang === 'en' ? 'en' : 'fr'; savePrefs('lang'); applyLang(); }
 
   /* ───────────── Événements ───────────── */
+  function afterChange(id) {
+    if (openId === id) openDetail(id, true);
+    syncSprite(id); syncGroups();
+  }
   function onClick(ev) {
     const t = ev.target;
-    const star = t.closest('[data-star]');
-    if (star) {
+    const chk = t.closest('[data-chk]');
+    if (chk) {
       ev.preventDefault();
-      const id = star.dataset.star, vid = star.dataset.v;
-      toggleForm(id, vid);
-      const on = !!entry(id).forms[vid];
-      if (openId === id) { selVariant = vid; openDetail(id, true); }
-      syncSprite(id); syncGroups();
-      const b = (openId === id && $('#modalPanel .vstar.big')) || $(`[data-tile="${id}|${vid}"] .vstar`);
-      if (b && on) { b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 420); }
-      celebrate(id, on);
+      const id = chk.dataset.chk, v = chk.dataset.v, on = !hasF(id, v);
+      setForm(id, v, on); saveColl();
+      if (openId === id) selVariant = v;
+      afterChange(id);
+      if (on) { pop((openId === id && $('#modalPanel .vchk.big')) || $(`[data-tile="${id}|${v}"] .vchk`)); celebrate(id); }
+      return;
+    }
+    const vc = t.closest('[data-vcrown]');
+    if (vc) {
+      ev.preventDefault();
+      const id = vc.dataset.vcrown, v = vc.dataset.v, on = !hasM(id, v);
+      setMaster(id, v, on); saveColl();
+      if (openId === id) selVariant = v;
+      afterChange(id);
+      if (on) { pop((openId === id && $('#modalPanel .vcrown.big')) || $(`[data-tile="${id}|${v}"] .vcrown`)); const sp = IDX.sprite[id]; if (isMastered(sp)) toast(L(`${spName(sp)} entièrement maîtrisé !`, `${spName(sp)} fully mastered!`), 'ok'); }
+      return;
+    }
+    const all = t.closest('[data-allchk]');
+    if (all) {
+      ev.preventDefault();
+      const id = all.dataset.allchk, sp = IDX.sprite[id], snap = snapshot(id);
+      const full = isComplete(sp);
+      sp.variants.forEach(v => setForm(id, v.id, !full)); saveColl(); afterChange(id);
+      if (full) toast(L(`${spName(sp)} : variantes retirées.`, `${spName(sp)}: variants cleared.`), '', { label: L('Annuler', 'Undo'), fn: () => restore(id, snap) });
+      else { pop($(`.srow[data-sid="${id}"] .rchk`)); celebrate(id); }
       return;
     }
     const crown = t.closest('[data-crown]');
     if (crown) {
       ev.preventDefault();
-      const id = crown.dataset.crown;
-      const e = ensure(id); e.mastered = !e.mastered; if (!e.mastered) delete e.mastered; saveColl();
-      if (openId === id) openDetail(id, true);
-      syncSprite(id); syncGroups();
-      const b = (openId === id && $('#modalPanel .crown.big')) || $(`.srow[data-sid="${id}"] .crown`);
-      if (b && e.mastered) { b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 420); toast(`${spName(IDX.sprite[id])} maîtrisé !`, 'ok'); }
+      const id = crown.dataset.crown, sp = IDX.sprite[id], snap = snapshot(id);
+      const full = isMastered(sp);
+      sp.variants.forEach(v => setMaster(id, v.id, !full)); saveColl(); afterChange(id);
+      if (full) toast(L(`${spName(sp)} : maîtrise retirée.`, `${spName(sp)}: mastery cleared.`), '', { label: L('Annuler', 'Undo'), fn: () => restore(id, snap) });
+      else { pop($(`.srow[data-sid="${id}"] .srow-side .crown`)); toast(L(`${spName(sp)} entièrement maîtrisé !`, `${spName(sp)} fully mastered!`), 'ok'); }
       return;
     }
     const open = t.closest('[data-open]');
     if (open) { ev.preventDefault(); openDetail(open.dataset.open, false, open.dataset.ov); return; }
     const lg = t.closest('[data-lang]');
-    if (lg) { PREFS.lang = lg.dataset.lang; savePrefs(); render(true); toast(EN() ? 'Sprite names now match the English game.' : 'Noms des esprits en français, comme dans le jeu.', 'ok'); return; }
-    const lf = t.closest('[data-lf]');
-    if (lf) { LF.status = lf.dataset.lf; render(true); return; }
+    if (lg) { setLang(lg.dataset.lang); render(true); return; }
+    const th = t.closest('[data-theme]');
+    if (th && th.classList.contains('theme-opt')) {
+      const id = th.dataset.theme;
+      PREFS.theme = id;
+      if (id !== 'noel' && PREFS.xmasAuto && FX.isDecember()) { PREFS.xmasAuto = false; }
+      savePrefs('theme'); applyTheme(); render(true); return;
+    }
     const href = t.closest('[data-href]');
     if (href && !t.closest('a')) { location.hash = href.dataset.href; return; }
     const link = t.closest('[data-link]');
     if (link) { ev.preventDefault(); Platform.openExternal(link.dataset.link); return; }
-    const anchor = t.closest('[data-anchor]');
-    if (anchor) { ev.preventDefault(); const el = document.querySelector(anchor.getAttribute('href')); if (el) el.scrollIntoView({ behavior: 'smooth' }); return; }
     if (t.closest('[data-close]')) { closeModal(); return; }
     if (t.closest('[data-closeafter]')) { closeModal(); return; }
-
-    // filtres
     const f = t.closest('[data-f]');
     if (f) { F[f.dataset.f] = f.dataset.v; saveFilters(); $$(`[data-f="${f.dataset.f}"]`).forEach(b => b.classList.toggle('on', b === f)); renderDexResults(); return; }
     const rar = t.closest('[data-rar]');
     if (rar) { const id = rar.dataset.rar; F.rarity = F.rarity.includes(id) ? F.rarity.filter(x => x !== id) : F.rarity.concat(id); rar.classList.toggle('on'); saveFilters(); renderDexResults(); return; }
     if (t.closest('[data-reset-filters]')) { F = Object.assign({}, DEF_F, { rarity: [] }); saveFilters(); $('#globalSearch').value = ''; draw('esprits'); return; }
-
-    // fiche
     const vt = t.closest('[data-variant]');
     if (vt) { selVariant = vt.dataset.variant; openDetail(openId, true); return; }
-    const ft = t.closest('[data-form]');
-    if (ft && openId) { const id = openId; toggleForm(id, ft.dataset.form); const on = !!entry(id).forms[ft.dataset.form]; if (on) selVariant = ft.dataset.form; openDetail(id, true); syncSprite(id); syncGroups(); celebrate(id, on); return; }
     const act = t.closest('[data-act]');
-    if (act) { action(act.dataset.act, act); return; }
+    if (act) { action(act.dataset.act); return; }
     const dl = t.closest('[data-dl]');
     if (dl) { download(dl.dataset.dl); return; }
+    const ta = t.closest('[data-toast-act]');
+    if (ta) { const fn = TOAST_ACTS.get(ta.dataset.toastAct); if (fn) fn(); const el = ta.closest('.toast'); if (el) el.remove(); }
   }
-  function celebrate(id, on) {
-    if (!on) return;
+  function celebrate(id) {
     const sp = IDX.sprite[id];
-    if (sp && isComplete(sp) && sp.variants.length > 1) toast(`${spName(sp)} complet : toutes ses variantes sont obtenues !`, 'ok');
+    if (sp && isComplete(sp) && sp.variants.length > 1) toast(L(`${spName(sp)} complet !`, `${spName(sp)} complete!`), 'ok');
   }
   function saveFilters() { store.set(LS.filters, F); }
 
   async function action(a) {
-    const sp = openId && IDX.sprite[openId];
     switch (a) {
-      case 'all-forms': setAllForms(openId, true); openDetail(openId, true); syncSprite(openId); syncGroups(); celebrate(openId, true); break;
-      case 'no-forms': setAllForms(openId, false); openDetail(openId, true); syncSprite(openId); syncGroups(); break;
+      case 'all-forms': { const sp = IDX.sprite[openId]; sp.variants.forEach(v => setForm(openId, v.id, true)); saveColl(); afterChange(openId); celebrate(openId); break; }
+      case 'all-master': { const sp = IDX.sprite[openId]; sp.variants.forEach(v => setMaster(openId, v.id, true)); saveColl(); afterChange(openId); break; }
+      case 'no-forms': { const id = openId, snap = snapshot(id); const sp = IDX.sprite[id]; sp.variants.forEach(v => setForm(id, v.id, false)); saveColl(); afterChange(id); toast(L('Variantes retirées.', 'Variants cleared.'), '', { label: L('Annuler', 'Undo'), fn: () => restore(id, snap) }); break; }
       case 'export': exportColl(); break;
       case 'import': $('#importFile').click(); break;
-      case 'paste': dialog(`<h2 class="h-display">Coller une sauvegarde</h2><p class="muted">Colle ici le texte exporté depuis un autre appareil.</p><textarea class="json" id="pasteBox" placeholder='{"app":"FortDex",...}'></textarea><div class="row-btns"><button class="btn" data-close>Annuler</button><button class="btn primary" data-act="paste-ok">Importer</button></div>`); break;
+      case 'paste': dialog(`<h2 class="h-display">${L('Coller une sauvegarde', 'Paste a backup')}</h2><textarea class="json" id="pasteBox" placeholder='{"app":"FortDex",...}'></textarea><div class="row-btns"><button class="btn" data-close>${L('Annuler', 'Cancel')}</button><button class="btn primary" data-act="paste-ok">${L('Importer', 'Import')}</button></div>`); break;
       case 'paste-ok': importColl($('#pasteBox').value); break;
-      case 'copy-export': try { await navigator.clipboard.writeText($('#exportBox').value); toast('Copié dans le presse-papiers.', 'ok'); } catch (e) { $('#exportBox').select(); document.execCommand('copy'); toast('Copié.', 'ok'); } break;
-      case 'reset': dialog(`<h2 class="h-display">Tout réinitialiser ?</h2><p class="muted">Toutes tes variantes obtenues et tes esprits maîtrisés seront effacés de cet appareil. Pense à exporter une sauvegarde avant.</p><div class="row-btns"><button class="btn" data-close>Annuler</button><button class="btn danger" data-act="reset-ok">Effacer ma collection</button></div>`); break;
-      case 'reset-ok': COLL = { v: 1, sprites: {} }; saveColl(); closeModal(); render(); toast('Collection réinitialisée.'); break;
+      case 'copy-export': try { await navigator.clipboard.writeText($('#exportBox').value); toast(L('Copié.', 'Copied.'), 'ok'); } catch (e) { $('#exportBox').select(); document.execCommand('copy'); toast(L('Copié.', 'Copied.'), 'ok'); } break;
+      case 'reset': dialog(`<h2 class="h-display">${L('Tout réinitialiser ?', 'Reset everything?')}</h2><p class="muted">${L('Toutes tes variantes obtenues et maîtrisées seront effacées, sur tous tes appareils.', 'All your owned and mastered variants will be erased, on all your devices.')}</p><div class="row-btns"><button class="btn" data-close>${L('Annuler', 'Cancel')}</button><button class="btn danger" data-act="reset-ok">${L('Effacer', 'Erase')}</button></div>`); break;
+      case 'reset-ok': COLL.sprites = {}; saveColl(); closeModal(); render(); toast(L('Collection réinitialisée.', 'Collection reset.')); break;
       case 'check-update': Platform.check(true); break;
       case 'install-update': Platform.install(); break;
       case 'update-later': closeModal(); break;
       case 'refresh-data': refreshRemote(true); break;
+      case 'edit-profile': { const p = await Gate.editProfile(); if (p) toast(L('Profil enregistré.', 'Profile saved.'), 'ok'); render(true); break; }
+      case 'lock-setup': await Gate.setupLock(); render(true); break;
+      case 'signout': dialog(`<h2 class="h-display">${L('Se déconnecter ?', 'Sign out?')}</h2><p class="muted">${L('Ta collection reste enregistrée sur ton compte Google.', 'Your collection stays saved on your Google account.')}</p><div class="row-btns"><button class="btn" data-close>${L('Annuler', 'Cancel')}</button><button class="btn danger" data-act="signout-ok">${L('Se déconnecter', 'Sign out')}</button></div>`); break;
+      case 'signout-ok': Cloud.pushNow(); Gate.clearLock(); await Cloud.signOut(); location.hash = '#/esprits'; location.reload(); break;
     }
-    void sp;
   }
 
-  function exportPayload() { return JSON.stringify({ app: 'FortDex', format: 1, exported: new Date().toISOString(), collection: COLL }, null, 1); }
+  function exportPayload() { return JSON.stringify({ app: 'FortDex', format: 2, exported: new Date().toISOString(), collection: COLL }, null, 1); }
   function exportColl() {
     const txt = exportPayload();
     if (Platform.kind === 'android') {
-      dialog(`<h2 class="h-display">Exporter ma collection</h2><p class="muted">Copie ce texte et garde-le (notes, message à toi-même…). Colle-le ensuite dans « Coller une sauvegarde » sur l'autre appareil.</p><textarea class="json" id="exportBox" readonly>${esc(txt)}</textarea><div class="row-btns"><button class="btn primary" data-act="copy-export">Copier</button></div>`);
+      dialog(`<h2 class="h-display">${L('Exporter', 'Export')}</h2><textarea class="json" id="exportBox" readonly>${esc(txt)}</textarea><div class="row-btns"><button class="btn primary" data-act="copy-export">${L('Copier', 'Copy')}</button></div>`);
       return;
     }
     const blob = new Blob([txt], { type: 'application/json' });
@@ -804,7 +773,7 @@
     a.download = `fortdex-collection-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    toast('Sauvegarde exportée.', 'ok');
+    toast(L('Sauvegarde exportée.', 'Backup exported.'), 'ok');
   }
   function importColl(text) {
     try {
@@ -812,40 +781,45 @@
       const c = d.collection || d;
       if (!c || typeof c.sprites !== 'object') throw new Error('format');
       const known = Object.keys(c.sprites).filter(id => IDX.sprite[id]).length;
-      COLL = { v: 1, sprites: c.sprites, updated: c.updated };
+      COLL = migrateColl(c);
       saveColl(); closeModal(); render();
-      toast(`Collection importée (${known} esprits).`, 'ok');
-    } catch (e) { toast('Fichier de sauvegarde invalide.', 'err'); }
+      toast(L(`Collection importée (${known} esprits).`, `Collection imported (${known} sprites).`), 'ok');
+    } catch (e) { toast(L('Fichier de sauvegarde invalide.', 'Invalid backup file.'), 'err'); }
   }
-
   async function download(kind) {
     try {
       const rel = await Platform.latestRelease();
-      const url = Platform.assetUrl(rel, kind === 'apk' ? /\.apk$/i : /\.exe$/i) || rel.html_url;
-      Platform.openExternal(url);
+      Platform.openExternal(Platform.assetUrl(rel, kind === 'apk' ? /\.apk$/i : /\.exe$/i) || rel.html_url);
     } catch (e) { Platform.openExternal(`https://github.com/${Platform.repo}/releases/latest`); }
   }
 
-  function toast(msg, kind = '') {
+  const TOAST_ACTS = new Map();
+  function toast(msg, kind = '', actionBtn) {
     const el = document.createElement('div');
     el.className = 'toast ' + kind;
-    el.textContent = msg;
+    const span = document.createElement('span'); span.textContent = msg; el.appendChild(span);
+    if (actionBtn) {
+      const key = 't' + Math.random().toString(36).slice(2);
+      TOAST_ACTS.set(key, actionBtn.fn);
+      const b = document.createElement('button'); b.className = 'toast-act'; b.dataset.toastAct = key; b.textContent = actionBtn.label; el.appendChild(b);
+      setTimeout(() => TOAST_ACTS.delete(key), 8000);
+    }
     $('#toasts').appendChild(el);
-    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, 3600);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, actionBtn ? 6500 : 3600);
   }
 
   /* ───────────── Mises à jour (UI) ───────────── */
   function updText(u) {
     switch (u.status) {
-      case 'checking': return 'Recherche…';
-      case 'available': return `Version ${esc(u.version)} disponible`;
-      case 'downloading': return `Téléchargement… ${u.percent || 0} %`;
-      case 'ready': return `Version ${esc(u.version)} prête`;
-      case 'installing': return "Installation…";
-      case 'permission': return 'Autorisation requise';
-      case 'uptodate': return 'À jour ✓';
-      case 'error': return 'Erreur';
-      default: return Platform.kind === 'web' ? 'Toujours à jour' : 'Automatiques';
+      case 'checking': return L('Recherche…', 'Checking…');
+      case 'available': return L(`Version ${esc(u.version)} disponible`, `Version ${esc(u.version)} available`);
+      case 'downloading': return L(`Téléchargement… ${u.percent || 0} %`, `Downloading… ${u.percent || 0}%`);
+      case 'ready': return L(`Version ${esc(u.version)} prête`, `Version ${esc(u.version)} ready`);
+      case 'installing': return L('Installation…', 'Installing…');
+      case 'permission': return L('Autorisation requise', 'Permission required');
+      case 'uptodate': return L('À jour ✓', 'Up to date ✓');
+      case 'error': return L('Erreur', 'Error');
+      default: return Platform.kind === 'web' ? L('Toujours à jour', 'Always up to date') : L('Automatiques', 'Automatic');
     }
   }
   let lastAndroidPrompt = null;
@@ -856,93 +830,74 @@
     dot.hidden = !['available', 'ready', 'downloading'].includes(u.status);
     if (u.status === 'downloading') {
       b.hidden = false;
-      b.innerHTML = `<span>Mise à jour de FortDex en cours…</span><div class="bar"><i style="width:${u.percent || 0}%"></i></div><span>${u.percent || 0} %</span>`;
+      b.innerHTML = `<span>${L('Mise à jour de FortDex…', 'Updating FortDex…')}</span><div class="bar"><i style="width:${u.percent || 0}%"></i></div><span>${u.percent || 0} %</span>`;
       const p = $('#dlProgress'); if (p) p.style.width = (u.percent || 0) + '%';
     } else if (u.status === 'ready') {
       b.hidden = false;
-      b.innerHTML = `<span>FortDex ${esc(u.version)} est prêt à être installé.</span><span class="spacer"></span><button class="btn sm primary" data-act="install-update">Redémarrer maintenant</button>`;
+      b.innerHTML = `<span>FortDex ${esc(u.version)} ${L('est prêt.', 'is ready.')}</span><span class="spacer"></span><button class="btn sm primary" data-act="install-update">${L('Redémarrer', 'Restart')}</button>`;
     } else if (u.status === 'available' && Platform.kind === 'android') {
       b.hidden = false;
-      b.innerHTML = `<span>FortDex ${esc(u.version)} est disponible.</span><span class="spacer"></span><button class="btn sm primary" data-act="install-update">Mettre à jour</button>`;
-      if (lastAndroidPrompt !== u.version && $('#modal').hidden) {
+      b.innerHTML = `<span>FortDex ${esc(u.version)} ${L('est disponible.', 'is available.')}</span><span class="spacer"></span><button class="btn sm primary" data-act="install-update">${L('Mettre à jour', 'Update')}</button>`;
+      if (lastAndroidPrompt !== u.version && $('#modal').hidden && !Gate.open) {
         lastAndroidPrompt = u.version;
-        dialog(`<h2 class="h-display">Mise à jour <span class="grad-text">${esc(u.version)}</span></h2><p class="muted">Une nouvelle version de FortDex est disponible. Tu passes de la ${esc(Platform.version)} à la ${esc(u.version)}.</p>${u.notes ? `<div class="notes">${esc(u.notes)}</div>` : ''}<div class="progress"><i id="dlProgress"></i></div><div class="row-btns"><button class="btn" data-act="update-later">Plus tard</button><button class="btn primary" data-act="install-update">${ICON.download} Mettre à jour</button></div>`);
+        dialog(`<h2 class="h-display">${L('Mise à jour', 'Update')} <span class="grad-text">${esc(u.version)}</span></h2>${u.notes ? `<div class="notes">${esc(u.notes)}</div>` : ''}<div class="progress"><i id="dlProgress"></i></div><div class="row-btns"><button class="btn" data-act="update-later">${L('Plus tard', 'Later')}</button><button class="btn primary" data-act="install-update">${ICON.download} ${L('Mettre à jour', 'Update')}</button></div>`);
       }
     } else if (u.status === 'permission') {
       b.hidden = false;
-      b.innerHTML = `<span>Autorise FortDex à installer des applications, puis reviens et appuie sur « Mettre à jour ».</span><span class="spacer"></span><button class="btn sm primary" data-act="install-update">Réessayer</button>`;
+      b.innerHTML = `<span>${L('Autorise FortDex à installer des applications, puis réessaie.', 'Allow FortDex to install apps, then try again.')}</span><span class="spacer"></span><button class="btn sm primary" data-act="install-update">${L('Réessayer', 'Retry')}</button>`;
     } else if (u.status === 'installing') {
-      b.hidden = false; b.innerHTML = `<span>Ouverture de l'installateur Android…</span>`;
+      b.hidden = false; b.innerHTML = `<span>${L('Ouverture de l’installateur…', 'Opening the installer…')}</span>`;
     } else {
       b.hidden = true;
-      if (u.manual && u.status === 'uptodate') toast(`FortDex est à jour (${Platform.version}).`, 'ok');
-      if (u.manual && u.status === 'error') toast(u.message || 'Erreur de mise à jour.', 'err');
+      if (u.manual && u.status === 'uptodate') toast(L(`FortDex est à jour (${Platform.version}).`, `FortDex is up to date (${Platform.version}).`), 'ok');
+      if (u.manual && u.status === 'error') toast(u.message || L('Erreur de mise à jour.', 'Update error.'), 'err');
     }
   }
 
-  function updateLeakCount() {
-    const el = $('#navLeakCount'); if (!el) return;
-    const n = upcomingLeaks().length;
-    el.textContent = n; el.hidden = !n;
+  /* ───────────── Synchronisation avec le compte ───────────── */
+  function adoptOwner(uid) {
+    const owner = store.get(LS.owner, null);
+    if (owner && owner !== uid) { COLL = { v: 2, sprites: {}, updatedMs: 0 }; store.set(LS.coll, COLL); }
+    store.set(LS.owner, uid);
   }
-
-  /* Compteur anonyme : une seule fois par appareil (installation) ou par navigateur (visite du site). */
-  function anonId() {
-    let id = store.get('fortdex.anonId', null);
-    if (!id) {
-      const b = new Uint8Array(16); crypto.getRandomValues(b);
-      id = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
-      store.set('fortdex.anonId', id);
-    }
-    return id;
-  }
-  async function registerOnce() {
-    if (!PREFS.stats || !/^https:/.test(RELAY_URL)) return;
-    if (Platform.kind === 'web' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
-    const kind = Platform.kind === 'web' ? 'visit' : 'install';
-    const reg = store.get('fortdex.reg', {});
-    if (reg[kind]) return;
-    try {
-      const r = await fetch(RELAY_URL + '/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: anonId(), kind, platform: Platform.kind, version: Platform.version }) });
-      if (!r.ok) return;
-      const d = await r.json();
-      if (!d.n) return;
-      reg[kind] = d.n; store.set('fortdex.reg', reg);
-      if (d.new) toast(kind === 'install' ? `Bienvenue ! Tu es la ${d.n}${d.n === 1 ? 're' : 'e'} personne à installer FortDex.` : `Bienvenue ! Tu es le ${d.n}${d.n === 1 ? 'er' : 'e'} visiteur de FortDex.`, 'ok');
-      if (ROUTE.name === 'parametres') render(true);
-    } catch (e) { /* hors ligne : nouvel essai au prochain lancement */ }
+  function syncedPrefs() { const o = {}; SYNCED.forEach(k => { if (PREFS[k] !== undefined) o[k] = PREFS[k]; }); return o; }
+  function applyRemote(d) {
+    const langBefore = PREFS.lang, themeBefore = effectiveTheme(), motionBefore = PREFS.motion;
+    COLL = migrateColl({ sprites: d.coll || {}, updatedMs: d.updatedAtMs || 0 });
+    store.set(LS.coll, COLL);
+    if (d.prefs && typeof d.prefs === 'object') { SYNCED.forEach(k => { if (d.prefs[k] !== undefined) PREFS[k] = d.prefs[k]; }); store.set(LS.prefs, PREFS); }
+    if (PREFS.lang !== langBefore) applyLang();
+    if (effectiveTheme() !== themeBefore || PREFS.motion !== motionBefore) applyTheme();
+    if (Gate.open) return;
+    if (openId) openDetail(openId, true);
+    render(true);
   }
 
   /* ───────────── Démarrage ───────────── */
-  async function init() {
-    document.body.classList.toggle('reduce-motion', !!PREFS.reduceMotion);
-    $('#sidebarFoot').innerHTML = `<b>FortDex ${esc(Platform.version)}</b><br>Application de fan non officielle.`;
-    try { await loadData(); } catch (e) {
-      $('#view').innerHTML = `<div class="empty"><b>Impossible de charger les esprits</b>Vérifie ta connexion puis relance FortDex.</div>`; return;
-    }
-    updateLeakCount();
+  function bindUi() {
     document.addEventListener('click', onClick);
     window.addEventListener('hashchange', () => { if (!$('#modal').hidden && !location.hash.startsWith('#/esprit/')) { $('#modal').hidden = true; openId = null; } render(); });
     const gs = $('#globalSearch');
     let deb;
     gs.addEventListener('input', () => {
       clearTimeout(deb);
-      deb = setTimeout(() => {
-        F.q = gs.value; saveFilters();
-        if (ROUTE.name !== 'esprits') { location.hash = '#/esprits'; } else renderDexResults();
-      }, 120);
+      deb = setTimeout(() => { F.q = gs.value; saveFilters(); if (ROUTE.name !== 'esprits') location.hash = '#/esprits'; else renderDexResults(); }, 120);
     });
     gs.addEventListener('keydown', e => { if (e.key === 'Enter') { const l = filtered(); if (l.length === 1) openDetail(l[0].id); } });
     document.addEventListener('change', e => {
-      const lsel = e.target.closest('[data-lsel]');
-      if (lsel) { LF[lsel.dataset.lsel] = lsel.value; render(true); return; }
       const sel = e.target.closest('[data-fsel]');
       if (sel) { F[sel.dataset.fsel] = sel.value; saveFilters(); renderDexResults(); return; }
       const pref = e.target.closest('[data-pref]');
-      if (pref) { PREFS[pref.dataset.pref] = pref.checked; savePrefs(); if (pref.dataset.pref === 'stats' && pref.checked) registerOnce(); document.body.classList.toggle('reduce-motion', !!PREFS.reduceMotion); if (pref.dataset.pref === 'showEn') render(true); }
+      if (pref) {
+        const k = pref.dataset.pref;
+        PREFS[k] = pref.checked; savePrefs(k);
+        if (k === 'motion' || k === 'xmasAuto') { applyTheme(); render(true); }
+        if (k === 'showEn') render(true);
+      }
     });
     $('#importFile').addEventListener('change', async e => { const f = e.target.files[0]; if (f) importColl(await f.text()); e.target.value = ''; });
     document.addEventListener('keydown', e => {
+      if (Gate.open) return;
       const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName);
       if ((e.ctrlKey && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) { e.preventDefault(); gs.focus(); gs.select(); return; }
       if ($('#modal').hidden) return;
@@ -954,20 +909,51 @@
         if (list[i]) openDetail(list[i]);
       }
     });
-    // Bouton retour Android : ferme la fiche plutôt que de quitter
     if (Platform.kind === 'android' && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
       window.Capacitor.Plugins.App.addListener('backButton', () => {
+        if (Gate.open) { window.Capacitor.Plugins.App.exitApp(); return; }
         if (!$('#modal').hidden) closeModal();
-        else if (location.hash && location.hash !== '#/') history.back();
+        else if (location.hash && !/^#\/?(esprits)?$/.test(location.hash)) history.back();
         else window.Capacitor.Plugins.App.exitApp();
       });
     }
+    /* Verrouillage au retour après une absence */
+    let hiddenAt = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { hiddenAt = Date.now(); Cloud.pushNow(); return; }
+      if (hiddenAt && Date.now() - hiddenAt > 90 * 1000) { Gate.lockNow(); Cloud.trackSession(); }
+    });
+    window.addEventListener('online', () => { const s = $('#syncState'); if (s) s.textContent = L('Active', 'On'); });
+    window.addEventListener('offline', () => { const s = $('#syncState'); if (s) s.textContent = L('Hors ligne', 'Offline'); });
+  }
+
+  async function init() {
+    applyTheme();
+    const splash = FX.splash({ snow: FX.isDecember(), motion: PREFS.motion });
+    Cloud.init();
+    let dataErr = null;
+    const dataP = loadData().catch(e => { dataErr = e; });
+    await Promise.all([dataP, splash.minTime]);
+    COLL = migrateColl(store.get(LS.coll, {}));
+    applyLang();
+    splash.hide();
+    if (dataErr || !DB) { document.body.classList.remove('gated'); $('#view').innerHTML = `<div class="empty"><b>${L('Impossible de charger les esprits', 'Could not load sprites')}</b></div>`; return; }
+    bindUi();
+    window.FD = { L, EN, PREFS, savePrefs, setLang, toast, ICON };
+    const { user } = await Gate.run(window.FD);
+    applyLang();
+    adoptOwner(user.uid);
+    COLL = migrateColl(store.get(LS.coll, {}));
+    Cloud.startSync({ get: () => ({ coll: COLL.sprites, prefs: syncedPrefs(), updatedAtMs: COLL.updatedMs || 0 }), apply: applyRemote });
+    Cloud.ensurePlatform();
+    Cloud.trackSession();
+    Cloud.startPresence();
+    document.body.classList.remove('gated');
     render();
     Platform.onUpdate(onUpdate);
-    setTimeout(() => refreshRemote(false), 1500);
-    setTimeout(registerOnce, 3000);
+    setTimeout(() => refreshRemote(false), 2500);
     setInterval(() => refreshRemote(false), 3 * 3600 * 1000);
-    if (Platform.kind === 'android' && PREFS.autoUpdate) { setTimeout(() => Platform.check(false), 2500); setInterval(() => Platform.check(false), 6 * 3600 * 1000); }
+    if (Platform.kind === 'android' && PREFS.autoUpdate) { setTimeout(() => Platform.check(false), 3000); setInterval(() => Platform.check(false), 6 * 3600 * 1000); }
   }
   init();
 })();

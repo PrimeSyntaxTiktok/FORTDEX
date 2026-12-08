@@ -1,11 +1,15 @@
 package com.primesyntax.fortdex;
 
 import android.content.Intent;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
+import android.os.CancellationSignal;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 
+import androidx.annotation.RequiresApi;
 import androidx.core.content.FileProvider;
 
 import com.getcapacitor.JSObject;
@@ -20,6 +24,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Mise à jour automatique de FortDex sur Android :
@@ -64,6 +70,95 @@ public class ApkUpdaterPlugin extends Plugin {
             getContext().startActivity(intent);
         }
         call.resolve();
+    }
+
+    /** Ouvre une page dans le navigateur du téléphone (connexion Google). */
+    @PluginMethod
+    public void openUrl(PluginCall call) {
+        String url = call.getString("url");
+        if (url == null || !url.startsWith("https://")) {
+            call.reject("URL invalide");
+            return;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addCategory(Intent.CATEGORY_BROWSABLE);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Aucun navigateur disponible");
+        }
+    }
+
+    /** Empreinte / visage disponibles et configurés sur l'appareil ? */
+    @PluginMethod
+    public void biometricInfo(PluginCall call) {
+        boolean ok = false;
+        try {
+            if (Build.VERSION.SDK_INT >= 29) ok = biometricReady();
+        } catch (Exception ignored) {
+            ok = false;
+        }
+        JSObject r = new JSObject();
+        r.put("available", ok);
+        call.resolve(r);
+    }
+
+    @RequiresApi(29)
+    @SuppressWarnings("deprecation")
+    private boolean biometricReady() {
+        BiometricManager bm = getContext().getSystemService(BiometricManager.class);
+        if (bm == null) return false;
+        if (Build.VERSION.SDK_INT >= 30) return bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS;
+        return bm.canAuthenticate() == BiometricManager.BIOMETRIC_SUCCESS;
+    }
+
+    /** Déverrouillage par empreinte / visage (BiometricPrompt du système). */
+    @PluginMethod
+    public void biometricAuth(final PluginCall call) {
+        if (Build.VERSION.SDK_INT < 29) {
+            call.reject("unsupported");
+            return;
+        }
+        final String title = call.getString("title", "FortDex");
+        final String subtitle = call.getString("subtitle", "");
+        final String cancel = call.getString("cancel", "Annuler");
+        getActivity().runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT >= 29) showPrompt(call, title, subtitle, cancel);
+        });
+    }
+
+    @RequiresApi(29)
+    private void showPrompt(final PluginCall call, String title, String subtitle, String cancel) {
+        final AtomicBoolean done = new AtomicBoolean(false);
+        try {
+            Executor ex = getContext().getMainExecutor();
+            BiometricPrompt.Builder b = new BiometricPrompt.Builder(getContext()).setTitle(title);
+            if (subtitle.length() > 0) b.setSubtitle(subtitle);
+            if (Build.VERSION.SDK_INT >= 30) b.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK);
+            b.setNegativeButton(cancel, ex, (dialog, which) -> {
+                if (done.compareAndSet(false, true)) call.reject("cancel");
+            });
+            BiometricPrompt prompt = b.build();
+            prompt.authenticate(new CancellationSignal(), ex, new BiometricPrompt.AuthenticationCallback() {
+                @Override
+                public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                    if (done.compareAndSet(false, true)) {
+                        JSObject r = new JSObject();
+                        r.put("ok", true);
+                        call.resolve(r);
+                    }
+                }
+
+                @Override
+                public void onAuthenticationError(int code, CharSequence msg) {
+                    if (done.compareAndSet(false, true)) call.reject(String.valueOf(msg), String.valueOf(code));
+                }
+            });
+        } catch (Exception e) {
+            if (done.compareAndSet(false, true)) call.reject(e.getMessage() != null ? e.getMessage() : "Erreur");
+        }
     }
 
     @PluginMethod

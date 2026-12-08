@@ -589,4 +589,3 @@ textarea.json { width: 100%; min-height: 160px; border-radius: 10px; border: 1px
   .toast { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation: none !important; transition: none !important; }

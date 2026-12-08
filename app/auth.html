@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <meta name="robots" content="noindex">
+  <title>FortDex · Connexion</title>
+  <link rel="icon" type="image/png" href="img/brand/favicon.png">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #090b10; color: #f3f5f9; font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif; }
+    body { display: grid; place-items: center; padding: 24px; background: radial-gradient(700px 360px at 50% -10%, rgba(61, 139, 255, .22), transparent 70%), #090b10; }
+    .card { width: min(420px, 100%); text-align: center; padding: 36px 28px 30px; border-radius: 24px; background: rgba(16, 19, 26, .9); border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+    .logo { width: 84px; height: auto; filter: drop-shadow(0 10px 30px rgba(61, 139, 255, .45)); }
+    h1 { margin: 18px 0 8px; font-size: 22px; font-weight: 800; letter-spacing: .2px; }
+    p { margin: 0 0 24px; color: #98a1b3; line-height: 1.5; font-size: 15px; min-height: 1.5em; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 52px; border-radius: 14px; border: 0; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; transition: transform .1s, filter .15s; }
+    .btn:active { transform: scale(.98); }
+    .google { background: #fff; color: #1f1f1f; }
+    .google svg { width: 20px; height: 20px; }
+    .back { margin-top: 12px; background: #3d8bff; color: #fff; }
+    .err { color: #ff9aa8; }
+    .ok { color: #8ff0bd; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="logo" src="img/brand/icon.webp" alt="FortDex">
+    <h1 id="title">Connexion à FortDex</h1>
+    <p id="msg"></p>
+    <button class="btn google" id="go"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span id="goTxt">Continuer avec Google</span></button>
+    <a class="btn back" id="back" hidden>Retourner dans FortDex</a>
+  </main>
+
+  <script src="js/vendor/firebase-app-compat.js"></script>
+  <script src="js/vendor/firebase-auth-compat.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var q = new URLSearchParams(location.search);
+    var app = q.get('app'), state = q.get('state') || '', port = parseInt(q.get('port') || '0', 10);
+    var en = q.get('lang') === 'en';
+    var T = function (fr, e) { return en ? e : fr; };
+    var $ = function (id) { return document.getElementById(id); };
+    document.documentElement.lang = en ? 'en' : 'fr';
+    $('title').textContent = T('Connexion à FortDex', 'Sign in to FortDex');
+    $('goTxt').textContent = T('Continuer avec Google', 'Continue with Google');
+    $('back').textContent = T('Retourner dans FortDex', 'Back to FortDex');
+    var valid = /^[a-f0-9]{32}$/.test(state) && (app === 'android' || (app === 'windows' && port > 1023 && port < 65536));
+    if (!valid) { $('msg').textContent = T('Ouvre cette page depuis l’application FortDex.', 'Open this page from the FortDex app.'); $('msg').className = 'err'; $('go').hidden = true; return; }
+
+    firebase.initializeApp({
+      apiKey: 'AIzaSyD39GIbGoaZepVfNB1Qj33VLus_x-hR5Jg',
+      authDomain: 'budget-master-pro-27c23.firebaseapp.com',
+      projectId: 'budget-master-pro-27c23',
+      appId: '1:625395489880:web:14d8a071d7573d93dafe2d'
+    });
+    var auth = firebase.auth();
+    auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(function () {});
+
+    function target(idToken) {
+      var qs = 'state=' + state + '&id=' + encodeURIComponent(idToken);
+      if (app === 'windows') return 'http://127.0.0.1:' + port + '/cb?' + qs;
+      return 'intent://auth?' + qs + '#Intent;scheme=fortdex;package=com.primesyntax.fortdex;end';
+    }
+    function deliver(res) {
+      var cred = res && res.credential;
+      if (!cred || !cred.idToken) return fail();
+      var url = target(cred.idToken);
+      $('go').hidden = true;
+      $('msg').className = 'ok';
+      $('msg').textContent = T('Connecté ! Retour dans FortDex…', 'Signed in! Returning to FortDex…');
+      $('back').href = url;
+      $('back').hidden = app === 'windows';
+      auth.signOut().catch(function () {});
+      location.replace(url);
+      if (app === 'windows') setTimeout(function () { $('msg').textContent = T('Connecté ! Tu peux fermer cet onglet et revenir dans FortDex.', 'Signed in! You can close this tab and go back to FortDex.'); }, 1500);
+    }
+    function fail(e) {
+      if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return;
+      $('msg').className = 'err';
+      $('msg').textContent = T('La connexion a échoué. Réessaie.', 'Sign-in failed. Please try again.');
+    }
+    auth.getRedirectResult().then(function (r) { if (r && r.credential) deliver(r); }).catch(fail);
+    $('go').addEventListener('click', function () {
+      var provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      $('msg').className = ''; $('msg').textContent = '';
+      auth.signInWithPopup(provider).then(deliver).catch(function (e) {
+        if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) return auth.signInWithRedirect(provider);
+        fail(e);
+      });
+    });
+  })();
+  </script>
+</body>
+</html>

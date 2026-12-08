@@ -46,7 +46,7 @@ def L(id, title, category, summary, leakers, leaked, confidence, status, eta=Non
 LEAKS = [
     # ── À venir, avec date ───────────────────────────────────────────────
     L('retour-esprits-12-dec', "Retour de 4 esprits du Chapitre 7", 'Esprit',
-      "Les esprits de l'air, Seven, Aura et Point zéro reviendraient dans le butin de Barrier Bay.",
+      "Les esprits de l'air, Seven, Aura et Point zéro reviendraient dans le butin de la Baie enclavée.",
       ['fortniteinfinite.net'], '2026-12-06', 'rumor', 'upcoming', eta='2026-12-12',
       version='Mise à jour hebdomadaire', sprites=['air-c7', 'seven', 'aura', 'point-zero'], links=[L_FI],
       details=["Une seule source, pas de capture des fichiers : à prendre avec précaution."]),
@@ -136,7 +136,7 @@ LEAKS = [
 
     # ── Mécaniques et carte ──────────────────────────────────────────────
     L('montures-animaux', "Montures : chevaucher des animaux", 'Mécanique',
-      "Un module « Irwin » permettrait de monter des animaux sur Barrier Bay.",
+      "Un module « Irwin » permettrait de monter des animaux sur la Baie enclavée.",
       ['blortzen'], '2026-11-07', 'files', 'upcoming', eta_label=IS1_ETA, links=[L_UP]),
     L('courants-aeriens', "Courants aériens (Slip Streams)", 'Carte',
       "Des tubes d'air pour traverser la carte rapidement ont été repérés.",
