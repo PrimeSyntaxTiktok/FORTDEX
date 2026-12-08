@@ -390,7 +390,8 @@ body.no-motion .gate-spin, body.no-motion .btn.busy::after { animation: spin .9s
 .duo-k.on { border-color: var(--kc, var(--accent)); background: color-mix(in srgb, var(--kc, var(--accent)) 12%, var(--surface)); }
 .duo-k.k-me { --kc: var(--ok); } .duo-k.k-me b { color: var(--ok); }
 .duo-k.k-his { --kc: var(--cyan); } .duo-k.k-his b { color: var(--cyan); }
-.duo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.duo-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.duo-k.k-none { --kc: var(--gold); } .duo-k.k-none b { color: var(--gold); }
 .duo-k .duo-txt { margin: 0; color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.35; }
 .duo-k .duo-txt b { display: inline; font-size: 28px; vertical-align: -2px; margin: 0 2px; }
 .fr-id .fr-q { display: flex; flex-direction: column; gap: 1px; }

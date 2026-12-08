@@ -627,6 +627,7 @@
   const duoTxt = (k, n, name, num = x => x) => {
     const one = n <= 1, nm = esc(name);
     if (k === 'heneeds') return L(`Tu as ${num(n)} esprit${one ? '' : 's'} manquant${one ? '' : 's'} à ${nm}`, `You have ${num(n)} sprite${one ? '' : 's'} ${nm} is missing`);
+    if (k === 'none') return L(`Il vous manque ${num(n)} esprit${one ? '' : 's'} à vous deux`, `You're both missing ${num(n)} sprite${one ? '' : 's'}`);
     return L(`${nm} a ${num(n)} esprit${one ? '' : 's'} qui te manque${one ? '' : 'nt'}`, `${nm} has ${num(n)} sprite${one ? '' : 's'} you're missing`);
   };
   const saveDuo = () => store.set('fortdex.duo', { filter: DUO.filter, mode: DUO.mode });
@@ -716,14 +717,14 @@
     if (!DUO.season) DUO.season = latestSeason();
     const c = w.coll, mode = DUO.mode, season = DUO.season, n = duoCounts(c, mode, season);
     const me = (Cloud.profile && Cloud.profile.pseudo) || L('Toi', 'You');
-    if (DUO.filter !== 'ineed' && DUO.filter !== 'heneeds') DUO.filter = 'heneeds';
+    if (!['ineed', 'heneeds', 'none'].includes(DUO.filter)) DUO.filter = 'heneeds';
     const card = (k, cls) => `<button class="panel kpi duo-k ${cls} ${DUO.filter === k ? 'on' : ''}" data-duof="${k}"><span class="duo-txt">${duoTxt(k, n[k], f.pseudo, x => `<b>${x}</b>`)}</span></button>`;
     let html = `<div class="duo-bars panel">
         <div class="duo-bar"><span class="lbl">${esc(me)}</span><div class="track"><i style="width:${pct(n.mine, n.total)}%"></i></div><span class="v">${n.mine}/${n.total}</span></div>
         <div class="duo-bar his"><span class="lbl">${esc(f.pseudo)}</span><div class="track"><i style="width:${pct(n.his, n.total)}%"></i></div><span class="v">${n.his}/${n.total}</span></div>
         <div class="duo-tools"><select class="select" data-duos><option value="all">${L('Toutes les saisons', 'All seasons')}</option>${spriteSeasons().slice().reverse().map(s => `<option value="${s.id}" ${season === s.id ? 'selected' : ''}>${esc(seasonShort(s.id))} — ${esc(seasonNm(s))}</option>`).join('')}</select><div class="seg duo-mode"><button class="${mode === 'f' ? 'on' : ''}" data-duom="f">${ICON.chk} ${L('Obtenues', 'Owned')}</button><button class="${mode === 'm' ? 'on' : ''}" data-duom="m">${ICON.crown} ${L('Maîtrisées', 'Mastered')}</button></div></div>
       </div>
-      <div class="kpis duo-kpis">${card('heneeds', 'k-his')}${card('ineed', 'k-me')}</div>`;
+      <div class="kpis duo-kpis">${card('heneeds', 'k-his')}${card('ineed', 'k-me')}${card('none', 'k-none')}</div>`;
     const by = {};
     DB.sprites.forEach(sp => {
       if (season !== 'all' && sp.season !== season) return;
