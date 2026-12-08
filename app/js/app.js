@@ -49,7 +49,7 @@
     d.variants.forEach(v => { IDX.variant[v.id] = v; });
     d.sprites.forEach(sp => {
       IDX.sprite[sp.id] = sp;
-      sp._search = norm([sp.name, sp.name_en, sp.effect, (sp.obtain || []).join(' '), (sp.tags || []).join(' '), sp.variants.map(v => IDX.variant[v.id] ? IDX.variant[v.id].name : '').join(' '), seasonName(sp.season), IDX.rarity[sp.rarity] && IDX.rarity[sp.rarity].name].join(' '));
+      sp._search = norm([sp.name, sp.name_en, sp.effect, sp.effect_en, sp.variants.map(v => v.name_en || '').join(' '), sp.variants.map(v => IDX.variant[v.id] ? IDX.variant[v.id].name_en : '').join(' '), (sp.obtain || []).join(' '), (sp.tags || []).join(' '), sp.variants.map(v => IDX.variant[v.id] ? IDX.variant[v.id].name : '').join(' '), seasonName(sp.season), IDX.rarity[sp.rarity] && IDX.rarity[sp.rarity].name].join(' '));
     });
     d.seasons.forEach(s => { s.sprites = d.sprites.filter(sp => sp.season === s.id); s.available = d.sprites.filter(sp => sp.seasons.includes(s.id)); });
   }
@@ -94,7 +94,12 @@
   /* ───────────── Collection & préférences ───────────── */
   let COLL = store.get(LS.coll, { v: 1, sprites: {} });
   if (!COLL.sprites) COLL = { v: 1, sprites: {} };
-  let PREFS = Object.assign({ showEn: true, reduceMotion: false, view: 'grid', autoUpdate: true, stats: true }, store.get(LS.prefs, {}));
+  let PREFS = Object.assign({ showEn: true, reduceMotion: false, view: 'grid', autoUpdate: true, stats: true, lang: /^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en' }, store.get(LS.prefs, {}));
+  /* Noms affichés comme dans le jeu : en français (jeu en français) ou en anglais (jeu en anglais). */
+  const EN = () => PREFS.lang === 'en';
+  const spName = sp => (EN() ? sp.name_en : sp.name) || sp.name;
+  const spAlt = sp => (EN() ? sp.name : sp.name_en);
+  const spEffect = sp => (EN() ? sp.effect_en : sp.effect) || sp.effect;
   const saveColl = () => { COLL.updated = new Date().toISOString(); store.set(LS.coll, COLL); };
   const savePrefs = () => store.set(LS.prefs, PREFS);
   const entry = id => COLL.sprites[id] || { forms: {} };
@@ -123,21 +128,24 @@
   };
   function art(sp, key, cls = '') {
     key = key || sp.img;
-    return `<div class="art rc-${sp.rarity} ${cls}"><img loading="lazy" decoding="async" alt="${esc(sp.name)}" src="${imgSrc(key)}" data-key="${esc(key || '')}" onerror="__fdImgFail(this)"></div>`;
+    return `<div class="art rc-${sp.rarity} ${cls}"><img loading="lazy" decoding="async" alt="${esc(spName(sp))}" src="${imgSrc(key)}" data-key="${esc(key || '')}" onerror="__fdImgFail(this)"></div>`;
   }
   const rarityPill = id => `<span class="pill r-${id}">${esc(rarityName(id))}</span>`;
   const numStr = n => '#' + String(n).padStart(3, '0');
 
   /* Une ligne = un esprit + toutes ses variantes. L'étoile d'une variante = « obtenue ». */
   const vName = id => (IDX.variant[id] || {}).name || id;
+  /* Nom d'une variante : en anglais, le nom exact du jeu (« Gold Duck Sprite ») ; en français, le type de variante. */
+  const vLabel = (sp, v) => EN() ? (v.name_en || `${(IDX.variant[v.id] || {}).name_en || v.id} ${sp.name_en}`) : vName(v.id);
+  const vBonus = v => (EN() && v.bonus_en) || (IDX.variant[v.id] || {}).effect || '';
   function starBtn(sp, v, on, cls = '') {
     return `<button class="vstar ${cls} ${on ? 'on' : ''}" data-star="${sp.id}" data-v="${v.id}" aria-pressed="${on}" title="${on ? 'Obtenue · toucher pour retirer' : 'Marquer comme obtenue'}">${on ? ICON.star : ICON.starO}</button>`;
   }
   function vtile(sp, v) {
     const on = !!entry(sp.id).forms[v.id];
     return `<div class="vtile ${on ? 'on' : ''}" data-tile="${sp.id}|${v.id}">
-      <button class="vt-art" data-open="${sp.id}" data-ov="${v.id}" title="${esc(sp.name)} · ${esc(vName(v.id))}">${art(sp, v.img || sp.img)}</button>
-      <span class="vt-name">${esc(vName(v.id))}</span>${starBtn(sp, v, on)}</div>`;
+      <button class="vt-art" data-open="${sp.id}" data-ov="${v.id}" title="${esc(spName(sp))} · ${esc(vLabel(sp, v))}">${art(sp, v.img || sp.img)}</button>
+      <span class="vt-name ${EN() ? 'long' : ''}">${esc(vLabel(sp, v))}</span>${starBtn(sp, v, on)}</div>`;
   }
   function crownBtn(sp, cls = '') {
     const on = isMastered(sp);
@@ -154,9 +162,9 @@
         ${art(sp)}
         <div class="srow-txt">
           <div class="srow-top"><span class="num">${numStr(sp.num)}</span>${rarityPill(sp.rarity)}${live ? '<span class="pill live">En jeu</span>' : ''}</div>
-          <h3>${esc(sp.name)}</h3>
-          <small>${esc(seasonShort(sp.season))}${PREFS.showEn && sp.name_en !== sp.name ? ' · ' + esc(sp.name_en) : ''}</small>
-          <p>${esc(sp.effect)}</p>
+          <h3>${esc(spName(sp))}</h3>
+          <small>${esc(seasonShort(sp.season))}${PREFS.showEn && spAlt(sp) && spAlt(sp) !== spName(sp) ? ' · ' + esc(spAlt(sp)) : ''}</small>
+          <p>${esc(spEffect(sp))}</p>
         </div>
         <div class="srow-side">${progHtml(sp)}${crownBtn(sp)}</div>
       </div>
@@ -196,7 +204,7 @@
   const headStat = s => `<b>${s.ownedF}<small>/${s.forms}</small></b><span>variantes obtenues · <i class="crown-inline">${ICON.crown}</i> ${s.mastered} maîtrisé${s.mastered > 1 ? 's' : ''}</span>`;
   function mini(sp) {
     const of = ownedForms(sp), tot = sp.variants.length;
-    return `<div class="mini" data-open="${sp.id}">${art(sp)}<span class="mbadge ${of === tot ? 'full' : of ? 'part' : ''}">${ICON.star}${of}/${tot}</span><span class="mcrown" ${isMastered(sp) ? '' : 'hidden'} title="Maîtrisé">${ICON.crown}</span><span class="mname">${esc(sp.name)}</span></div>`;
+    return `<div class="mini" data-open="${sp.id}">${art(sp)}<span class="mbadge ${of === tot ? 'full' : of ? 'part' : ''}">${ICON.star}${of}/${tot}</span><span class="mcrown" ${isMastered(sp) ? '' : 'hidden'} title="Maîtrisé">${ICON.crown}</span><span class="mname">${esc(spName(sp))}</span></div>`;
   }
 
   /* Leaks */
@@ -242,7 +250,7 @@
         <p>${esc(l.summary)}</p>
         ${(l.details || []).length ? `<ul>${l.details.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
         <div class="leak-when"><b>${l.status === 'released' ? 'Sortie' : l.status === 'scrapped' ? 'Statut' : 'Sortie probable'} :</b> ${whenText(l)}</div>
-        ${sprites.length ? `<div class="leak-sprites">${sprites.map(sp => `<button class="lsp" data-open="${sp.id}">${art(sp)}<span>${esc(sp.name)}</span></button>`).join('')}</div>` : ''}
+        ${sprites.length ? `<div class="leak-sprites">${sprites.map(sp => `<button class="lsp" data-open="${sp.id}">${art(sp)}<span>${esc(spName(sp))}</span></button>`).join('')}</div>` : ''}
         <div class="leak-foot"><span>Leak : ${esc((l.leakers || []).join(', '))} · ${fmtDate(l.leaked)}</span>${(l.links || []).map(x => `<a href="#" data-link="${esc(x.url)}">${esc(x.label)} ↗</a>`).join('')}</div>
       </div>
     </article>`;
@@ -296,8 +304,8 @@
           ${art(daily)}
           <div>
             <div class="tags">${rarityPill(daily.rarity)}<span class="pill">${esc(seasonShort(daily.season))}</span>${isLive(daily) ? '<span class="pill live">En jeu</span>' : ''}</div>
-            <h3 class="h-display">${esc(daily.name)}</h3>
-            <p>${esc(daily.effect)}</p>
+            <h3 class="h-display">${esc(spName(daily))}</h3>
+            <p>${esc(spEffect(daily))}</p>
             ${progHtml(daily)}
           </div>
         </div>
@@ -564,7 +572,9 @@
         <p class="small dim" style="margin-top:12px">La liste des esprits se met à jour toute seule depuis GitHub, sans réinstaller l'application, dès qu'un nouvel esprit est ajouté.</p>
       </div>
       <div class="panel setting"><h3 class="h-display">Préférences</h3>
-        <label class="switch"><span>Afficher les noms anglais<small>Sous le nom français, dans les fiches et la liste.</small></span><input type="checkbox" data-pref="showEn" ${PREFS.showEn ? 'checked' : ''}></label>
+        <div class="switch"><span>Noms des esprits<small>Comme dans le jeu : choisis la langue de ton jeu Fortnite.</small></span>
+          <div class="seg lang-seg"><button data-lang="fr" class="${!EN() ? 'on' : ''}">Français</button><button data-lang="en" class="${EN() ? 'on' : ''}">English</button></div></div>
+        <label class="switch"><span>Afficher aussi l'autre nom<small>${EN() ? 'Le nom français sous le nom anglais.' : 'Le nom anglais sous le nom français.'}</small></span><input type="checkbox" data-pref="showEn" ${PREFS.showEn ? 'checked' : ''}></label>
         <label class="switch"><span>Réduire les animations<small>Interface plus sobre et plus rapide.</small></span><input type="checkbox" data-pref="reduceMotion" ${PREFS.reduceMotion ? 'checked' : ''}></label>
         <label class="switch"><span>Compteur anonyme<small>À la première ouverture, FortDex envoie un identifiant aléatoire (aucune donnée personnelle) pour compter les installations et les visites.</small></span><input type="checkbox" data-pref="stats" ${PREFS.stats ? 'checked' : ''}></label>
         ${Platform.kind === 'android' ? `<label class="switch"><span>Vérifier les mises à jour au démarrage<small>Recommandé.</small></span><input type="checkbox" data-pref="autoUpdate" ${PREFS.autoUpdate ? 'checked' : ''}></label>` : ''}
@@ -629,18 +639,18 @@
     <div class="detail">
       <div class="detail-art">
         ${art(sp, v.img || sp.img)}
-        <div class="vsel"><span class="vname">${esc(vName(v.id))}${v.img ? '' : sp.variants.length > 1 ? ' <span class="dim">(visuel indisponible)</span>' : ''}</span>${starBtn(sp, v, !!e.forms[v.id], 'big')}</div>
-        ${sp.variants.length > 1 ? `<div class="vthumbs">${sp.variants.map(x => `<button class="vthumb ${x.id === v.id ? 'sel' : ''}" data-variant="${x.id}" title="${esc(vName(x.id))}">${e.forms[x.id] ? `<span class="tick">${ICON.star}</span>` : ''}${art(sp, x.img || sp.img)}</button>`).join('')}</div>` : ''}
-        ${sp.variants.length > 1 && v.id !== 'base' ? `<div class="vchip"><b>${esc(IDX.variant[v.id].name)}</b><span>${esc(IDX.variant[v.id].effect)}</span></div>` : ''}
+        <div class="vsel"><span class="vname">${esc(vLabel(sp, v))}${v.img ? '' : sp.variants.length > 1 ? ' <span class="dim">(visuel indisponible)</span>' : ''}</span>${starBtn(sp, v, !!e.forms[v.id], 'big')}</div>
+        ${sp.variants.length > 1 ? `<div class="vthumbs">${sp.variants.map(x => `<button class="vthumb ${x.id === v.id ? 'sel' : ''}" data-variant="${x.id}" title="${esc(vLabel(sp, x))}">${e.forms[x.id] ? `<span class="tick">${ICON.star}</span>` : ''}${art(sp, x.img || sp.img)}</button>`).join('')}</div>` : ''}
+        ${sp.variants.length > 1 && v.id !== 'base' ? `<div class="vchip"><b>${esc(vLabel(sp, v))}</b><span>${esc(vBonus(v))}</span>${v.cost ? `<small class="dim">${EN() ? 'Summon cost' : "Coût d'invocation"} : ${fmtNum(v.cost)}</small>` : ''}</div>` : ''}
       </div>
       <div class="detail-info">
         <div class="detail-head">
           ${crownBtn(sp, 'big')}
-          <div><div class="num">${numStr(sp.num)}</div><h2 class="h-display">${esc(sp.name)}</h2>${PREFS.showEn && sp.name_en !== sp.name ? `<div class="en">${esc(sp.name_en)}</div>` : ''}</div>
+          <div><div class="num">${numStr(sp.num)}</div><h2 class="h-display">${esc(spName(sp))}</h2>${PREFS.showEn && spAlt(sp) && spAlt(sp) !== spName(sp) ? `<div class="en">${esc(spAlt(sp))}</div>` : ''}</div>
         </div>
         <div class="tags">${rarityPill(sp.rarity)}${live ? '<span class="pill live">Disponible en jeu</span>' : `<span class="pill">Retiré${sp.vaulted ? ' depuis ' + esc(seasonShort(sp.vaulted)) : ''}</span>`}${(sp.tags || []).map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>
-        <div class="block"><h4>Effet</h4><p>${esc(sp.effect)}</p></div>
-        <div class="block"><h4>Comment l'obtenir</h4><ul>${(sp.obtain || []).map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>
+        <div class="block"><h4>Effet</h4><p>${esc(spEffect(sp))}</p></div>
+        <div class="block"><h4>Comment l'obtenir</h4><ul>${EN() && sp.location_en ? `<li>${esc(sp.location_en)}</li>` : ''}${(sp.obtain || []).map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>
         <div class="facts-grid">
           <div class="fact"><small>Apparition</small><b>${esc(seasonShort(sp.season))}</b></div>
           <div class="fact"><small>Ajouté</small><b>${esc(sp.date || '—')}</b></div>
@@ -649,18 +659,18 @@
         </div>
         <div class="block"><h4>Disponible pendant</h4><div class="tags">${avail}</div></div>
         ${spLeaks.length ? `<div class="block"><h4>Leaks</h4><ul>${spLeaks.map(l => `<li><a href="#/leaks" class="lk">${esc(l.title)}</a> — ${esc(l.summary)}</li>`).join('')}</ul></div>` : ''}
-        ${rel ? `<div class="block"><h4>Autre version</h4><button class="btn sm" data-open="${rel.id}">${esc(rel.name)} · ${esc(seasonShort(rel.season))} ${ICON.right}</button></div>` : ''}
+        ${rel ? `<div class="block"><h4>Autre version</h4><button class="btn sm" data-open="${rel.id}">${esc(spName(rel))} · ${esc(seasonShort(rel.season))} ${ICON.right}</button></div>` : ''}
         <div class="collect-box">
           <b>Variantes obtenues</b> <span class="muted small">— ${ownedForms(sp)}/${sp.variants.length}</span>
-          <div class="forms">${sp.variants.map(x => `<button class="form-toggle star ${e.forms[x.id] ? 'on' : ''}" data-form="${x.id}">${e.forms[x.id] ? ICON.star : ICON.starO}${esc(vName(x.id))}</button>`).join('')}</div>
+          <div class="forms">${sp.variants.map(x => `<button class="form-toggle star ${e.forms[x.id] ? 'on' : ''}" data-form="${x.id}">${e.forms[x.id] ? ICON.star : ICON.starO}${esc(vLabel(sp, x))}</button>`).join('')}</div>
           <div class="collect-actions">
             <button class="form-toggle crownt ${e.mastered ? 'on' : ''}" data-crown="${sp.id}">${ICON.crown}${e.mastered ? 'Maîtrisé (niveau 5)' : 'Pas encore maîtrisé'}</button>
             ${sp.variants.length > 1 ? `<button class="btn sm ghost" data-act="all-forms">Toutes obtenues</button><button class="btn sm ghost" data-act="no-forms">Tout retirer</button>` : ''}
           </div>
         </div>
         <div class="detail-nav">
-          ${prev ? `<button class="btn sm ghost" data-open="${prev.id}">${ICON.left} ${esc(prev.name)}</button>` : '<span></span>'}
-          ${next ? `<button class="btn sm ghost" data-open="${next.id}">${esc(next.name)} ${ICON.right}</button>` : '<span></span>'}
+          ${prev ? `<button class="btn sm ghost" data-open="${prev.id}">${ICON.left} ${esc(spName(prev))}</button>` : '<span></span>'}
+          ${next ? `<button class="btn sm ghost" data-open="${next.id}">${esc(spName(next))} ${ICON.right}</button>` : '<span></span>'}
         </div>
       </div>
     </div>`;
@@ -733,11 +743,13 @@
       if (openId === id) openDetail(id, true);
       syncSprite(id); syncGroups();
       const b = (openId === id && $('#modalPanel .crown.big')) || $(`.srow[data-sid="${id}"] .crown`);
-      if (b && e.mastered) { b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 420); toast(`${IDX.sprite[id].name} maîtrisé !`, 'ok'); }
+      if (b && e.mastered) { b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 420); toast(`${spName(IDX.sprite[id])} maîtrisé !`, 'ok'); }
       return;
     }
     const open = t.closest('[data-open]');
     if (open) { ev.preventDefault(); openDetail(open.dataset.open, false, open.dataset.ov); return; }
+    const lg = t.closest('[data-lang]');
+    if (lg) { PREFS.lang = lg.dataset.lang; savePrefs(); render(true); toast(EN() ? 'Sprite names now match the English game.' : 'Noms des esprits en français, comme dans le jeu.', 'ok'); return; }
     const lf = t.closest('[data-lf]');
     if (lf) { LF.status = lf.dataset.lf; render(true); return; }
     const href = t.closest('[data-href]');
@@ -769,7 +781,7 @@
   function celebrate(id, on) {
     if (!on) return;
     const sp = IDX.sprite[id];
-    if (sp && isComplete(sp) && sp.variants.length > 1) toast(`${sp.name} complet : toutes ses variantes sont obtenues !`, 'ok');
+    if (sp && isComplete(sp) && sp.variants.length > 1) toast(`${spName(sp)} complet : toutes ses variantes sont obtenues !`, 'ok');
   }
   function saveFilters() { store.set(LS.filters, F); }
 

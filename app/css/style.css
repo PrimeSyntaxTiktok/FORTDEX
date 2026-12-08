@@ -454,6 +454,10 @@ textarea.json { width: 100%; min-height: 160px; border-radius: 12px; border: 1px
 .mcrown { position: absolute; top: 6px; left: 6px; z-index: 2; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(45, 32, 0, .88); box-shadow: 0 0 0 1px rgba(255, 210, 63, .6); }
 .mcrown svg { width: 14px; height: 14px; fill: var(--mythic); }
 
+.vt-name.long { font-size: 10.5px; }
+.lang-seg button { width: auto; padding: 0 12px; font-weight: 700; font-size: 13px; }
+.vchip small { display: block; margin-top: 6px; }
+
 /* ───── Accueil ───── */
 .home-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: 230px minmax(0, 1fr) auto; gap: 28px; align-items: center; padding: 24px 30px; border-radius: 22px; border: 1px solid var(--line2);
   background: radial-gradient(600px 300px at 80% 20%, rgba(47, 212, 255, .22), transparent 70%), linear-gradient(135deg, #0f1d44 0%, #0a1230 60%, #081026 100%); box-shadow: var(--shadow); }
