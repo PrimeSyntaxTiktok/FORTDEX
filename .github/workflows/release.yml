@@ -43,7 +43,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      - name: SDK Android (préinstallé sur le runner)
+        run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties && ls "$ANDROID_HOME"
       - run: npm ci --ignore-scripts
       - run: npm run android:sync
       - name: Clé de signature
