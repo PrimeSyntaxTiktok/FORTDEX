@@ -65,7 +65,7 @@
     d.variants.forEach(v => { IDX.variant[v.id] = v; });
     d.sprites.forEach(sp => {
       IDX.sprite[sp.id] = sp;
-      sp._search = norm([sp.name, sp.name_en, sp.effect, sp.effect_en, sp.variants.map(v => v.name_en || '').join(' '), sp.variants.map(v => IDX.variant[v.id] ? IDX.variant[v.id].name + ' ' + IDX.variant[v.id].name_en : '').join(' '), (sp.tags || []).join(' '), (IDX.season[sp.season] || {}).name, (IDX.season[sp.season] || {}).name_en, IDX.rarity[sp.rarity] && IDX.rarity[sp.rarity].name].join(' '));
+      sp._search = norm([sp.name, sp.name_en, sp.ability, sp.effect, sp.effect_en, sp.variants.map(v => (v.name_en || '') + ' ' + (v.name || '')).join(' '), sp.variants.map(v => IDX.variant[v.id] ? IDX.variant[v.id].name + ' ' + IDX.variant[v.id].name_en : '').join(' '), (sp.tags || []).join(' '), (IDX.season[sp.season] || {}).name, (IDX.season[sp.season] || {}).name_en, IDX.rarity[sp.rarity] && IDX.rarity[sp.rarity].name].join(' '));
     });
     d.seasons.forEach(s => { s.sprites = d.sprites.filter(sp => sp.season === s.id); s.available = d.sprites.filter(sp => sp.seasons.includes(s.id)); });
   }
@@ -168,8 +168,9 @@
   }
   const rarityPill = id => `<span class="pill r-${id}">${esc(rarityName(id))}</span>`;
   const numStr = n => '#' + String(n).padStart(3, '0');
+  const spNum = sp => sp.code ? numStr(sp.code) : '';
   const vName = id => { const v = IDX.variant[id] || {}; return (EN() ? v.name_en : v.name) || id; };
-  const vLabel = (sp, v) => EN() ? (v.name_en || `${(IDX.variant[v.id] || {}).name_en || v.id} ${sp.name_en}`) : vName(v.id);
+  const vLabel = (sp, v) => EN() ? (v.name_en || `${(IDX.variant[v.id] || {}).name_en || v.id} ${sp.name_en}`) : (v.name || vName(v.id));
   const vBonus = v => (EN() && v.bonus_en) || (IDX.variant[v.id] || {}).effect || '';
 
   const chkTitle = on => on ? L('Obtenue · toucher pour retirer', 'Owned · tap to remove') : L('Marquer comme obtenue', 'Mark as owned');
@@ -198,7 +199,7 @@
       <div class="srow-info" data-open="${sp.id}">
         ${art(sp)}
         <div class="srow-txt">
-          <div class="srow-top"><span class="num">${numStr(sp.num)}</span>${rarityPill(sp.rarity)}${live ? `<span class="pill live">${L('En jeu', 'Live')}</span>` : ''}</div>
+          <div class="srow-top"><span class="num">${spNum(sp)}</span>${rarityPill(sp.rarity)}${live ? `<span class="pill live">${L('En jeu', 'Live')}</span>` : ''}</div>
           <h3>${esc(spName(sp))}</h3>
           <p>${esc(spEffect(sp))}</p>
         </div>
@@ -249,7 +250,7 @@
     const q = norm(F.q).trim();
     const terms = q ? q.split(/\s+/) : [];
     const list = DB.sprites.filter(sp => {
-      if (terms.length && !terms.every(t => sp._search.includes(t) || numStr(sp.num).includes(t))) return false;
+      if (terms.length && !terms.every(t => sp._search.includes(t) || spNum(sp).includes(t))) return false;
       if (F.season !== 'all' && !sp.seasons.includes(F.season)) return false;
       if (F.rarity.length && !F.rarity.includes(sp.rarity)) return false;
       switch (F.status) {
@@ -786,10 +787,10 @@
       </div>
       <div class="detail-info">
         <div class="detail-head">
-          <div><div class="num">${numStr(sp.num)}</div><h2 class="h-display">${esc(spName(sp))}</h2>${PREFS.showEn && spAlt(sp) && spAlt(sp) !== spName(sp) ? `<div class="en">${esc(spAlt(sp))}</div>` : ''}</div>
+          <div><div class="num">${spNum(sp)}</div><h2 class="h-display">${esc(spName(sp))}</h2>${PREFS.showEn && spAlt(sp) && spAlt(sp) !== spName(sp) ? `<div class="en">${esc(spAlt(sp))}</div>` : ''}</div>
         </div>
         <div class="tags">${rarityPill(sp.rarity)}${live ? `<span class="pill live">${L('Disponible en jeu', 'Available in game')}</span>` : `<span class="pill">${L('Retiré', 'Vaulted')}</span>`}</div>
-        <div class="block"><h4>${L('Effet', 'Effect')}</h4><p>${esc(spEffect(sp))}</p></div>
+        <div class="block"><h4>${L('Effet', 'Effect')}</h4>${sp.ability && !EN() ? `<p class="ability">${esc(sp.ability)}</p>` : ''}<p>${esc(spEffect(sp))}</p></div>
         ${obtain.length ? `<div class="block"><h4>${L('Comment l’obtenir', 'How to get it')}</h4><ul>${obtain.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>` : ''}
         <div class="facts-grid">
           <div class="fact"><small>${L('Apparition', 'Debut')}</small><b>${esc(seasonShort(sp.season))}</b></div>

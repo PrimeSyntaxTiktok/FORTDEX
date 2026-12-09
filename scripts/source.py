@@ -28,7 +28,7 @@ SEASONS = [
     dict(id='c7ms', chapter='Chapitre 7', label='Mini-saison', name='Chasse aux trésors', name_en='Treasure Hunters', start='2026-11-01', end='2026-12-05', version='v43.00', map='Côte Brisée',
          summary="Mini-saison pirate x ONE PIECE : 17 esprits, avis de recherche menant à des coffres à esprits enterrés et boss du « Jour du capitaine » chaque dimanche."),
     dict(id='is1', chapter='Infinité', label='Saison 1', name='Infinité', name_en='Infinite', start='2026-12-05', end='2027-03-03', version='v44.00', map='Baie enclavée',
-         summary="Nouvelle ère sur la Baie enclavée : 10 esprits, l'esprit Nox offert à la connexion et les formes Infini et Hors du temps qui génèrent de la poussière d'esprit."),
+         summary="Nouvelle ère sur la Baie enclavée : 10 esprits, l'esprit Nox offert à la connexion et les formes de l'Infinité et Requiem qui génèrent de la poussière d'esprit."),
 ]
 
 RARITIES = [
@@ -54,8 +54,8 @@ VARIANTS = {
     'trickortreat':  dict(name='Farce ou friandise', name_en='Trick or Treat', effect="Chance de trouver des bonbons en ouvrant des contenants."),
     'fortune':       dict(name='Chanceux', name_en='Fortune', effect="Révèle les coffres à proximité."),
     'cursed':        dict(name='Maudit', name_en='Cursed', effect="Augmente les chances de trouver des variantes rares, mais l'eau vous inflige des dégâts."),
-    'infinite':      dict(name='Infini', name_en='Infinite', effect="Génère passivement de la poussière d'esprit dans certains lieux de la Baie enclavée."),
-    'outoftime':     dict(name='Hors du temps', name_en='Out of Time', effect="Génère passivement de la poussière d'esprit dans certains lieux de la Baie enclavée."),
+    'infinite':      dict(name='Infinité', name_en='Infinite', effect="Génère passivement de la poussière d'esprit dans certains lieux de la Baie enclavée."),
+    'outoftime':     dict(name='Requiem', name_en='Out of Time', effect="Génère passivement de la poussière d'esprit dans certains lieux de la Baie enclavée."),
 }
 
 # Correspondance onglet du wiki -> identifiant de variante
@@ -67,9 +67,9 @@ C7_OBTAIN = "Dans la nature, les coffres, les coffres rares et les coffres à es
 STARTER = "Esprit de départ : proposé au choix parmi 3 esprits rares lors de la première connexion de la saison."
 
 # s(id, wiki, saison wiki, fr, en, rareté, coût, saison d'intro, date d'intro, retiré, effet, obtention[], tags[], related)
-def s(id, wiki, wseason, fr, en, rarity, cost, intro, date, vaulted, effect, obtain=None, tags=None, related=None, seasons=None, image=None):
+def s(id, wiki, wseason, fr, en, rarity, cost, intro, date, vaulted, effect, obtain=None, tags=None, related=None, seasons=None, image=None, ability=None, vnames=None):
     return dict(id=id, wiki=wiki, wseason=wseason, name=fr, name_en=en, rarity=rarity, cost=cost, intro=intro, date=date, vaulted=vaulted,
-                effect=effect, obtain=obtain or [C7_OBTAIN], tags=tags or [], related=related, seasons=seasons, image=image)
+                effect=effect, obtain=obtain or [C7_OBTAIN], tags=tags or [], related=related, seasons=seasons, image=image, ability=ability, vnames=vnames or {})
 
 SPRITES = [
     # ───────── Chapitre 6 ─────────
@@ -264,26 +264,35 @@ SPRITES = [
     s('zee', 'Zee', 'C7MS', "Esprit Zee", 'Zee', 'mythic', 2000, 'c7ms', 'v43.10 – 15 nov. 2026', 'is1',
       "Accorde des charges de ruée du Point Zéro qui se régénèrent."),
 
-    # ───────── Infinite – Saison 1 ─────────
-    s('nox', 'Nox', 'IS1', "Esprit Nox", 'Nox', 'legendary', 100, 'is1', 'v44.00 – 5 déc. 2026', None,
-      "Réduit tous les temps de recharge.",
-      ["Offert à la première connexion de la saison.", C7_OBTAIN], ['Départ']),
-    s('specks', 'Specks', 'IS1', "Esprit Specks", 'Specks', 'rare', 1250, 'is1', 'v44.00 – 5 déc. 2026', None,
-      "Les esprits de votre inventaire reçoivent une partie de l'XP d'esprit que vous gagnez."),
-    s('stitchup', 'Stitchup', 'IS1', "Esprit Stitchup", 'Stitchup', 'rare', 1250, 'is1', 'v44.00 – 5 déc. 2026', None,
-      "Tous les effets de soin soignent davantage."),
-    s('fixem', 'Fixem', 'IS1', "Esprit Fixem", 'Fixem', 'rare', 1250, 'is1', 'v44.00 – 5 déc. 2026', None,
-      "Vos véhicules ont plus de PV et consomment moins de carburant."),
-    s('burdie', 'Burdie', 'IS1', "Esprit Burdie", 'Burdie', 'epic', 1500, 'is1', 'v44.00 – 5 déc. 2026', None,
-      "Les alliés proches reçoivent une partie de chaque consommable de soin que vous utilisez."),
-    s('maddival', 'Maddival', 'IS1', "Esprit Maddival", 'Maddival', 'epic', 1500, 'is1', 'v44.00 – 5 déc. 2026', None,
-      "Quand votre bouclier casse, une Bulle-bouclier Jr. apparaît sur vous."),
-    s('durrry', 'Durrry', 'IS1', "Esprit Durrry", 'Durrry', 'epic', 1500, 'is1', 'v44.00 – 5 déc. 2026', None,
-      "Chance de trouver de la nourriture dans les contenants ; la nourriture soigne davantage."),
-    s('cammo', 'Cammo', 'IS1', "Esprit Cammo", 'Cammo', 'legendary', 1750, 'is1', 'v44.00 – 5 déc. 2026', None,
-      "Des munitions à chaque niveau ; au niveau max, chaque élimination en donne."),
-    s('dirk', 'Dirk', 'IS1', "Esprit Dirk", 'Dirk', 'legendary', 1750, 'is1', 'v44.00 – 5 déc. 2026', None,
-      "Rester accroupi quelques secondes accorde un camouflage temporaire."),
+    # ───────── Infinité – Saison 1 ─────────
+    # Noms, numéros, talents et textes FR relevés dans le Codex des esprits du jeu (captures du 9 déc. 2026).
+    s('nox', 'Nox', 'IS1', "Nox", 'Nox', 'legendary', 100, 'is1', 'v44.00 – 5 déc. 2026', None,
+      "Tous les délais de récupération et de rechargement sont réduits ! La réduction augmente à chaque gain de niveau !",
+      ["Offert à la première connexion de la saison.", C7_OBTAIN], ['Départ'], ability="Vitesse de Nox", vnames={'outoftime': "Nox (Requiem)", 'infinite': "Nox de l'Infinité"}),
+    s('specks', 'Specks', 'IS1', "Miss Malice", 'Specks', 'rare', 1250, 'is1', 'v44.00 – 5 déc. 2026', None,
+      "Les esprits dans votre inventaire reçoivent un pourcentage de l'EXP d'esprit que vous gagnez. Le pourcentage augmente à chaque gain de niveau !",
+      ability="Sagesse partagée", vnames={'infinite': "Miss Malice de l'Infinité"}),
+    s('stitchup', 'Stitchup', 'IS1', "Dr Bobo", 'Stitchup', 'rare', 1250, 'is1', 'v44.00 – 5 déc. 2026', None,
+      "Tous les effets de soin soignent désormais plus ! Le bonus augmente à chaque gain de niveau !",
+      ability="Premiers soins", vnames={'infinite': "Dr Bobo de l'Infinité"}),
+    s('fixem', 'Fixem', 'IS1', "Mécanou", 'Fixem', 'rare', 1250, 'is1', 'v44.00 – 5 déc. 2026', None,
+      "Les véhicules que vous pilotez ont plus de PV et consomment moins de carburant. Le nombre de PV supplémentaires augmente à chaque gain de niveau !",
+      ability="Blindage", vnames={'infinite': "Mécanou de l'Infinité"}),
+    s('burdie', 'Burdie', 'IS1', "Burdies", 'Burdie', 'epic', 1500, 'is1', 'v44.00 – 5 déc. 2026', None,
+      "Les alliés à proximité reçoivent une partie des soins de n'importe quel objet à usage unique de soin que vous utilisez. Le montant partagé augmente à chaque gain de niveau !",
+      ability="Collation partagée", vnames={'infinite': "Burdies de l'Infinité"}),
+    s('maddival', 'Maddival', 'IS1', "Mehdival", 'Maddival', 'epic', 1500, 'is1', 'v44.00 – 5 déc. 2026', None,
+      "Quand votre bouclier se brise, une mini bulle protectrice apparaît sur vous ! La durée de la bulle augmente à chaque gain de niveau !",
+      ability="Détermination du chevalier", vnames={'infinite': "Mehdival de l'Infinité"}),
+    s('durrry', 'Durrry', 'IS1', "Durrr", 'Durrry', 'epic', 1500, 'is1', 'v44.00 – 5 déc. 2026', None,
+      "Chance de trouver de la nourriture en fouillant des contenants. La nourriture confère un bonus de soins ! Les chances augmentent à chaque gain de niveau !",
+      ability="5 fruits et légumes par jour", vnames={'infinite': "Durrr de l'Infinité"}),
+    s('cammo', 'Cammo', 'IS1', "Cammo", 'Cammo', 'legendary', 1750, 'is1', 'v44.00 – 5 déc. 2026', None,
+      "Vous octroie des munitions à chaque gain de niveau ! Au niveau max, vous octroie des munitions à chaque élimination !",
+      ability="Arsenal complet", vnames={'infinite': "Arty de l'Infinité"}),
+    s('dirk', 'Dirk', 'IS1', "Roublarde", 'Dirk', 'legendary', 1750, 'is1', 'v44.00 – 5 déc. 2026', None,
+      "Accroupissez-vous pendant quelques secondes pour bénéficier de l'effet Camouflage pendant une certaine durée. La durée augmente à chaque gain de niveau !",
+      ability="Infiltration silencieuse", vnames={'infinite': "Roublarde de l'Infinité"}),
     s('fin', 'Fin', 'IS1', "Esprit Fin", 'Fin', 'mythic', 2000, 'is1', 'v44.00 – 5 déc. 2026', None,
       "Quand vous êtes un Infinite au niveau max, vous pouvez équiper 2 objets de rareté Infinie."),
 ]

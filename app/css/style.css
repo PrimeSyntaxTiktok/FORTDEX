@@ -346,6 +346,7 @@ a.stat:hover { border-color: var(--line2); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .block h4 { margin: 0 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--dim); }
 .block p { margin: 0; line-height: 1.6; color: #d5dae4; }
+.block p.ability { margin-bottom: 4px; font-weight: 700; color: #fff; }
 .block ul { margin: 0; padding-left: 18px; color: #d5dae4; line-height: 1.6; }
 .block a.lk { color: var(--cyan); font-weight: 600; }
 .facts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1px; border-radius: 12px; overflow: hidden; background: var(--line); border: 1px solid var(--line); }

@@ -74,7 +74,11 @@ def main():
     season_ids = [x['id'] for x in S.SEASONS]
     sprites, missing = [], []
     unmatched = []
+    code = 0  # numéro du Codex des esprits du jeu (commence avec la Saison 3 du Chapitre 7)
     for n, sp in enumerate(S.SPRITES, 1):
+        cx = None
+        if not sp['intro'].startswith('c6'):
+            code += 1; cx = code
         vs = variants_for(sp)
         off = official(sp)
         if sp['intro'] in FGG_SEASON.values() and not off:
@@ -94,6 +98,8 @@ def main():
                 except Exception as e:
                     print('  ✗', key, file, e)
             vd = dict(id=vid, img=key if os.path.exists(path) else None)
+            if sp['vnames'].get(vid):
+                vd['name'] = sp['vnames'][vid]
             if off and vid in off:
                 o = off[vid]
                 vd.update(name_en=o['name'], cost=o['cost'] or None)
@@ -114,7 +120,7 @@ def main():
         if base:
             extra = dict(effect_en=' '.join(base['desc']), location_en=base['location'] or None)
         sprites.append(dict(
-            id=sp['id'], num=n, name=sp['name'], name_en=base['name'] if base else sp['name_en'], rarity=sp['rarity'],
+            id=sp['id'], num=n, code=cx, name=sp['name'], **({'ability': sp['ability']} if sp['ability'] else {}), name_en=base['name'] if base else sp['name_en'], rarity=sp['rarity'],
             cost=(base['cost'] if base and base['cost'] else sp['cost']), **extra,
             season=sp['intro'], seasons=seasons, date=sp['date'], vaulted=sp['vaulted'], effect=sp['effect'],
             obtain=sp['obtain'], tags=sp['tags'], related=sp['related'], img=img, variants=variants))
