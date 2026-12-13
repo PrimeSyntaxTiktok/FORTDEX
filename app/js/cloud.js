@@ -499,6 +499,52 @@
     return () => { clearInterval(tick); unsubs.forEach(u => u()); };
   }
 
+  /* ───────────── Gestion ───────────── */
+  async function checkAdmin() {
+    if (!user) return false;
+    if (MOCK) { if (/[?&]admin\b/.test(location.search)) ls.set('fortdex.mock.admin', true); return !!ls.get('fortdex.mock.admin', false); }
+    try { const s = await db.collection('fortdexAdmins').doc(user.uid).get(); return s.exists && s.data().active === true; } catch (e) { return false; }
+  }
+  async function adminMembers() {
+    if (MOCK) {
+      const me = Object.assign({}, profile || {}, mockMe());
+      return MOCK_MEMBERS.map((m, i) => Object.assign({ firstName: 'Membre', lastName: m.pseudo, birthDate: `200${i}-0${i + 1}-1${i}`, gender: i % 2 ? 'f' : 'm', city: ['Paris', 'Lyon', 'Nancy', 'Metz', 'Lille'][i], country: 'France', firstPlatform: ['web', 'android', 'windows'][i % 3], createdAt: Date.now() - (i + 2) * 86400000 * 9 }, m)).concat([me]).sort((a, b) => a.regNumber - b.regNumber);
+    }
+    const q = await db.collection('fortdexUsers').get();
+    return q.docs.map(d => Object.assign(plain(d.data()), { uid: d.id })).sort((a, b) => (a.regNumber || 0) - (b.regNumber || 0));
+  }
+  async function adminMember(uid) {
+    if (MOCK) return { mock: true, rw: ls.get('fortdex.mock.rw.' + uid, null), platforms: ['web'] };
+    const ref = db.collection('fortdexUsers').doc(uid);
+    const [s, pl] = await Promise.all([ref.collection('data').doc('state').get(), ref.collection('platforms').get().catch(() => null)]);
+    const d = s.exists ? s.data() : {};
+    return { coll: d.coll || {}, rw: (d.prefs || {}).rw || null, updatedAtMs: d.updatedAtMs || 0, platforms: pl ? pl.docs.map(x => x.id) : [] };
+  }
+  async function giveShards(uid, amount) {
+    amount = Math.round(amount);
+    if (!user || !(amount >= 1 && amount <= 1000000)) throw codeErr('invalid');
+    if (MOCK) {
+      if (uid === mockMe().uid) { ls.set('fortdex.mock.gifts', ls.get('fortdex.mock.gifts', []).concat([amount])); setTimeout(flushMockGifts, 400); }
+      return;
+    }
+    await db.collection('fortdexUsers').doc(uid).collection('gifts').add({ amount, at: FV.serverTimestamp() });
+  }
+  /* Éclats offerts : chaque envoi est récupéré une seule fois (transaction), puis supprimé. */
+  let mockGiftCb = null;
+  function flushMockGifts() { if (!mockGiftCb) return; const g = ls.get('fortdex.mock.gifts', []); ls.set('fortdex.mock.gifts', []); g.forEach(n => mockGiftCb(n)); }
+  function watchGifts(onGift) {
+    if (!user) return () => {};
+    if (MOCK) { mockGiftCb = onGift; setTimeout(flushMockGifts, 300); return () => { mockGiftCb = null; }; }
+    const busy = new Set();
+    return userRef().collection('gifts').onSnapshot(q => q.docs.forEach(d => {
+      if (busy.has(d.id) || d.metadata.hasPendingWrites) return;
+      busy.add(d.id);
+      db.runTransaction(async tx => { const s = await tx.get(d.ref); if (!s.exists) return 0; tx.delete(d.ref); return Math.max(0, s.data().amount | 0); })
+        .then(n => { if (n > 0) onGift(n); })
+        .catch(e => { busy.delete(d.id); console.warn('gift', e && e.code); });
+    }), e => console.warn('gifts', e && e.code));
+  }
+
   window.Cloud = {
     get user() { return user; },
     get profile() { return profile; },
@@ -512,5 +558,6 @@
     startSync, stopSync, queueSave, pushNow,
     trackSession, startPresence, watchStats, nowParts,
     ensurePublic, getMember, searchMembers, watchFriends, addFriend, removeFriend, watchMemberColl, myCode, mockMe,
+    checkAdmin, adminMembers, adminMember, giveShards, watchGifts,
   };
 })();

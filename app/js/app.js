@@ -874,12 +874,13 @@
     if (name === 'stats') startStats();
     if (name === 'amis') { paintFriends(); paintResults(); paintInvite(); }
     if (name === 'duo') paintDuo();
+    if (name === 'admin') paintAdmin();
     view.scrollTop = keepScroll ? st : 0;
     if (animate && PREFS.motion) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); }
   }
   function applyLang() {
     document.documentElement.lang = EN() ? 'en' : 'fr';
-    const names = { esprits: L('Esprits', 'Sprites'), saisons: L('Saisons', 'Seasons'), collection: L('Collection', 'Collection'), amis: L('Amis', 'Friends'), stats: L('Stats', 'Stats'), parametres: L('Réglages', 'Settings'), recompenses: L('Récompenses', 'Rewards') };
+    const names = { esprits: L('Esprits', 'Sprites'), saisons: L('Saisons', 'Seasons'), collection: L('Collection', 'Collection'), amis: L('Amis', 'Friends'), stats: L('Stats', 'Stats'), parametres: L('Réglages', 'Settings'), recompenses: L('Récompenses', 'Rewards'), admin: L('Membres', 'Members') };
     $$('#nav a').forEach(a => { const s = a.querySelector('span'); if (s && names[a.dataset.route]) s.textContent = names[a.dataset.route]; });
     $('#globalSearch').placeholder = L('Rechercher un esprit, un effet, une variante…', 'Search a sprite, an effect, a variant…');
     $('#sidebarFoot').innerHTML = `<b>FortDex ${esc(Platform.version)}</b><br>${L('Application de fan non officielle.', 'Unofficial fan app.')}`;
@@ -964,6 +965,11 @@
     if (href && !t.closest('a')) { location.hash = href.dataset.href; return; }
     const link = t.closest('[data-link]');
     if (link) { ev.preventDefault(); Platform.openExternal(link.dataset.link); return; }
+    const ag = t.closest('[data-adm-give]');
+    if (ag) { admGive(ag.dataset.admGive, ag); return; }
+    const aq = t.closest('[data-adm-quick]');
+    if (aq) { const i = $('#admAmt'); if (i) i.value = aq.dataset.admQuick; return; }
+    if (t.closest('[data-adm-refresh]')) { ADM.list = null; ADM.sel = {}; admLoad(true); paintAdmin(); return; }
     if (t.closest('[data-close]')) { closeModal(); return; }
     if (t.closest('[data-closeafter]')) { closeModal(); return; }
     const f = t.closest('[data-f]');
@@ -1268,11 +1274,136 @@
     if (!$('#modal').hidden) { setTimeout(rwMaybeOffer, 5000); return; }
     rwShownDay = today; rwDialog();
   }
+  let giftUnsub = null;
   function rwReady() {
     RW(); paintRwChip();
+    if (giftUnsub) giftUnsub();
+    giftUnsub = Cloud.watchGifts(rwGift);
+    initAdmin();
+    if (rwReady.done) return;
+    rwReady.done = true;
     setTimeout(rwMaybeOffer, 600);
     setInterval(() => { if (!document.hidden) rwMaybeOffer(); }, 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(rwMaybeOffer, 1500); });
+  }
+
+  /* ───────────── Membres (accès réservé) ───────────── */
+  let ADMIN = false;
+  const ADM = { list: null, err: null, loading: false, q: '', sel: {}, season: null };
+  async function initAdmin() {
+    ADMIN = await Cloud.checkAdmin();
+    const a = $('#navAdmin'); if (a) a.hidden = !ADMIN;
+    if (ROUTE.name === 'admin') render(true);
+  }
+  function admLoad(force) {
+    if (!ADMIN || ADM.loading || (ADM.list && !force)) return;
+    ADM.loading = true; ADM.err = null;
+    Cloud.adminMembers().then(l => { ADM.list = l; }).catch(e => { ADM.err = (e && e.code) || 'error'; })
+      .finally(() => { ADM.loading = false; if (ROUTE.name === 'admin') paintAdmin(); });
+  }
+  function admDetail(uid, force) {
+    if (ADM.sel[uid] && !force) return;
+    ADM.sel[uid] = { loading: true };
+    Cloud.adminMember(uid).then(d => { ADM.sel[uid] = d; }).catch(e => { ADM.sel[uid] = { error: (e && e.code) || 'error' }; })
+      .finally(() => { if (ROUTE.name === 'admin' && ROUTE.arg === uid) paintAdmin(); });
+  }
+  const msDate = ms => ms ? new Date(ms).toLocaleDateString(LOC(), { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  const ageOf = iso => { const d = new Date(iso + 'T12:00:00'); if (isNaN(d)) return null; const n = new Date(); let a = n.getFullYear() - d.getFullYear(); if (n < new Date(n.getFullYear(), d.getMonth(), d.getDate())) a--; return a; };
+  const PLAT_NAME = { web: 'Web', android: 'Android', windows: 'Windows' };
+  views.admin = function () {
+    if (!ADMIN) return notFound();
+    return '<div id="admBody"></div>';
+  };
+  function admRows() {
+    const q = norm(ADM.q.trim()), num = ADM.q.trim().match(/^#?(\d+)$/);
+    const l = (ADM.list || []).filter(m => !q || (num ? String(m.regNumber) === num[1] : norm([m.pseudo, m.firstName, m.lastName, m.city, m.country].join(' ')).includes(q)));
+    if (!l.length) return `<p class="muted fr-note">${L('Aucun membre', 'No members')}</p>`;
+    return l.map(m => `<a class="fr-row link adm-row" href="#/admin/${esc(m.uid)}">${avatar(m)}<div class="fr-id"><b>${esc(m.pseudo || '?')}</b><small>${regStr(m.regNumber)} · ${esc([m.firstName, m.lastName].filter(Boolean).join(' '))}</small></div><span class="adm-meta">${esc([m.city, m.country].filter(Boolean).join(', '))}</span><span class="adm-meta dim">${msDate(m.createdAt)}</span><span class="fr-go">${ICON.right}</span></a>`).join('');
+  }
+  function paintAdmin() {
+    const box = $('#admBody'); if (!box || !ADMIN) return;
+    const uid = ROUTE.arg;
+    if (!uid) {
+      admLoad();
+      const n = ADM.list ? ADM.list.length : null;
+      box.innerHTML = `${pageHead(L('Membres', 'Members'), `<div class="adm-head">${n != null ? `<span class="pill">${fmtNum(n)}</span>` : ''}<button class="btn sm" data-adm-refresh>${L('Actualiser', 'Refresh')}</button></div>`)}
+      <label class="search adm-search">${ICON.search || ''}<input type="search" data-admq value="${esc(ADM.q)}" placeholder="${L('Pseudo, nom, ville, #numéro…', 'Nickname, name, city, #number…')}"></label>
+      <section class="panel fr-list" id="admList">${ADM.err ? `<p class="muted fr-note">${L('Accès refusé', 'Access denied')} (${esc(ADM.err)})</p>` : ADM.list ? admRows() : '<div class="chart-wait fr-wait"></div>'}</section>`;
+      return;
+    }
+    if (!ADM.list) admLoad();
+    admDetail(uid);
+    const meUid = Cloud.user && Cloud.user.uid;
+    const m = (ADM.list || []).find(x => x.uid === uid) || (uid === meUid ? Object.assign({ uid }, Cloud.profile) : { uid, pseudo: '…' });
+    const d = ADM.sel[uid] || { loading: true };
+    const crumbs = `<div class="crumbs duo-crumbs"><a href="#/admin">${L('Membres', 'Members')}</a> › ${esc(m.pseudo || '?')}</div>`;
+    if (d.loading) { box.innerHTML = `${crumbs}<div class="panel"><div class="chart-wait fr-wait"></div></div>`; return; }
+    if (d.error) { box.innerHTML = `${crumbs}<div class="empty"><b>${L('Accès refusé', 'Access denied')}</b><small class="dim">${esc(d.error)}</small></div>`; return; }
+    const mine = uid === meUid;
+    const rw = Rewards.norm(mine ? RW() : d.rw);
+    const c = mine ? COLL.sprites : d.mock ? mockColl(uid) : migrateColl({ sprites: d.coll || {} }).sprites;
+    const ini = String(m.pseudo || '?').slice(0, 1).toUpperCase();
+    const age = m.birthDate ? ageOf(m.birthDate) : null;
+    const kv = (k, v) => `<div class="adm-kv"><span>${k}</span><b>${v}</b></div>`;
+    const plats = (d.platforms || []).map(p => PLAT_NAME[p] || p).join(', ') || (PLAT_NAME[m.firstPlatform] || '—');
+    if (!ADM.season) ADM.season = latestSeason();
+    const inSeason = sp => ADM.season === 'all' || sp.season === ADM.season;
+    let vt = 0, vf = 0, vm = 0, full = 0, spn = 0;
+    DB.sprites.forEach(sp => { let a = 0; sp.variants.forEach(v => { vt++; if (fHas(c, sp.id, v.id, 'f')) { vf++; a++; } if (fHas(c, sp.id, v.id, 'm')) vm++; }); spn++; if (a && a === sp.variants.length) full++; });
+    const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+    const rows = DB.sprites.filter(inSeason).map(sp => {
+      const got = sp.variants.filter(v => fHas(c, sp.id, v.id, 'f')).length;
+      return `<div class="adm-sp"><div class="adm-spn"><b style="color:var(--${esc(sp.rarity)}, var(--text))">${esc(spName(sp))}</b><small class="dim">${got}/${sp.variants.length}</small></div><div class="adm-vs">${sp.variants.map(v => { const f = fHas(c, sp.id, v.id, 'f'), mm = fHas(c, sp.id, v.id, 'm'); return `<span class="adm-v ${f ? 'f' : ''} ${mm ? 'm' : ''}">${esc(vName(v.id))}</span>`; }).join('')}</div></div>`;
+    }).join('');
+    box.innerHTML = `${crumbs}
+    <div class="adm-top">
+      ${playerCard({ pseudo: m.pseudo || '?', reg: m.regNumber, initials: ini, sub: [m.firstName, m.lastName].filter(Boolean).join(' ') }, rw)}
+      <div class="panel adm-gift">
+        <div class="adm-gift-h"><span class="rw-wallet">${shardTxt(rw.p)}</span><div class="adm-st"><span>${RWICON.flame}<b>${Rewards.liveStreak(rw)}</b></span><small class="dim">${L('Record', 'Best')} ${rw.b} · ${L('Total', 'Total')} ${rw.t} · ${L('Dernière', 'Last')} ${rw.d ? fmtDate(rw.d) : '—'}</small></div></div>
+        <div class="adm-give">
+          <input class="adm-amt" type="number" min="1" max="1000000" step="1" id="admAmt" value="100" inputmode="numeric">
+          ${[50, 100, 500, 1000].map(n => `<button class="btn sm" data-adm-quick="${n}">${n}</button>`).join('')}
+          <button class="btn primary" data-adm-give="${esc(uid)}">${RWICON.shard} ${L('Donner', 'Give')}</button>
+        </div>
+      </div>
+    </div>
+    <div class="adm-grid">
+      <div class="panel adm-info">
+        ${kv(L('Prénom / nom', 'Name'), esc([m.firstName, m.lastName].filter(Boolean).join(' ') || '—'))}
+        ${kv(L('Naissance', 'Born'), m.birthDate ? `${fmtDate(m.birthDate)}${age != null ? ` · ${age} ${L('ans', 'y/o')}` : ''}` : '—')}
+        ${kv(L('Genre', 'Gender'), m.gender === 'f' ? L('Femme', 'Female') : m.gender === 'm' ? L('Homme', 'Male') : '—')}
+        ${kv(L('Lieu', 'Location'), esc([m.city, m.country].filter(Boolean).join(', ') || '—'))}
+        ${kv(L('Inscrit le', 'Joined'), msDate(m.createdAt))}
+        ${kv(L('Plateformes', 'Platforms'), esc(plats))}
+        ${kv(L('Dernière synchro', 'Last sync'), d.updatedAtMs ? new Date(d.updatedAtMs).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—')}
+        ${kv(L('Objets', 'Items'), `${rw.own.length}`)}
+      </div>
+      <div class="panel adm-kpis">
+        <div class="adm-k"><b>${vf}<small>/${vt}</small></b><span>${L('Variantes obtenues', 'Variants owned')}</span><i class="track"><i style="width:${pct(vf, vt)}%"></i></i></div>
+        <div class="adm-k"><b>${vm}<small>/${vt}</small></b><span>${L('Maîtrisées', 'Mastered')}</span><i class="track gold"><i style="width:${pct(vm, vt)}%"></i></i></div>
+        <div class="adm-k"><b>${full}<small>/${spn}</small></b><span>${L('Esprits complets', 'Complete sprites')}</span><i class="track"><i style="width:${pct(full, spn)}%"></i></i></div>
+      </div>
+    </div>
+    <section class="section">
+      <div class="sgroup-head"><h2 class="h-display">${L('Collection', 'Collection')}</h2><select class="select" data-adms><option value="all" ${ADM.season === 'all' ? 'selected' : ''}>${L('Toutes les saisons', 'All seasons')}</option>${spriteSeasons().slice().reverse().map(s => `<option value="${s.id}" ${ADM.season === s.id ? 'selected' : ''}>${esc(seasonShort(s.id))}</option>`).join('')}</select></div>
+      <div class="panel adm-coll">${rows || `<p class="muted fr-note">—</p>`}</div>
+    </section>`;
+  }
+  async function admGive(uid, btn) {
+    const inp = $('#admAmt'), n = Math.round(+(inp && inp.value));
+    if (!(n >= 1 && n <= 1000000)) { toast(L('Montant invalide', 'Invalid amount'), 'err'); return; }
+    const m = (ADM.list || []).find(x => x.uid === uid) || {};
+    btn.disabled = true;
+    try { await Cloud.giveShards(uid, n); toast(L(`+${fmtNum(n)} éclats envoyés à ${m.pseudo || '?'}`, `+${fmtNum(n)} shards sent to ${m.pseudo || '?'}`), 'ok'); }
+    catch (e) { toast(L('Envoi refusé', 'Sending refused') + ` (${(e && e.code) || 'error'})`, 'err'); }
+    btn.disabled = false;
+  }
+  function rwGift(n) {
+    const rw = RW(); rw.p += n;
+    savePrefs('rw'); Cloud.pushNow(); paintRwChip();
+    if (['recompenses', 'parametres'].includes(ROUTE.name)) render(true);
+    if (!$('#modal').hidden || Gate.open) { toast(L(`Cadeau : +${fmtNum(n)} éclats`, `Gift: +${fmtNum(n)} shards`), 'ok'); return; }
+    dialog(`<div class="rw-dlg done"><div class="rw-burst">${RWICON.chest}</div><h2 class="h-display">${L('Cadeau', 'Gift')}</h2><span class="rw-wallet">+${shardTxt(n)}</span><div class="row-btns"><button class="btn" data-close>${L('Fermer', 'Close')}</button><a class="btn primary" href="#/recompenses" data-closeafter>${L('Boutique', 'Shop')}</a></div></div>`);
   }
 
   /* ───────────── Démarrage ───────────── */
@@ -1289,6 +1420,8 @@
     });
     let frDeb;
     document.addEventListener('input', e => {
+      const aq = e.target.closest('[data-admq]');
+      if (aq) { ADM.q = aq.value; const l = $('#admList'); if (l && ADM.list) l.innerHTML = admRows(); return; }
       const fi = e.target.closest('[data-frsearch]');
       if (fi) { clearTimeout(frDeb); frQuery = fi.value; frDeb = setTimeout(() => runSearch(fi.value), 280); }
     });
@@ -1298,6 +1431,8 @@
       if (sel) { F[sel.dataset.fsel] = sel.value; saveFilters(); renderDexResults(); return; }
       const ds = e.target.closest('[data-duos]');
       if (ds) { DUO.season = ds.value; paintDuo(); return; }
+      const as = e.target.closest('[data-adms]');
+      if (as) { ADM.season = as.value; paintAdmin(); return; }
       const pref = e.target.closest('[data-pref]');
       if (pref) {
         const k = pref.dataset.pref;
