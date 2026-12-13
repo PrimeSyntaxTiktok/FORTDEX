@@ -843,6 +843,14 @@
     if (ROUTE.name === 'duo') paintDuo();
     if (ROUTE.name === 'amis') paintFriends();
   }
+  /* Téléphone : la barre du bas défile pour montrer l'onglet actif. */
+  function navCenter(smooth) {
+    const sb = $('#sidebar'), act = $('#nav a.active');
+    if (!sb || !act || sb.scrollWidth <= sb.clientWidth + 2) return;
+    const sr = sb.getBoundingClientRect(), ar = act.getBoundingClientRect();
+    sb.scrollTo({ left: sb.scrollLeft + (ar.left - sr.left) - (sr.width - ar.width) / 2, behavior: smooth ? 'smooth' : 'auto' });
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => navCenter(false)).observe($('#sidebar'));
   function dialog(html) { openId = null; $('#modalPanel').innerHTML = `<button class="icon-btn modal-close" data-close>${ICON.close}</button><div class="dialog">${html}</div>`; $('#modal').classList.toggle('compact', html.includes('rw-dlg')); $('#modal').hidden = false; }
 
   /* ───────────── Routeur ───────────── */
@@ -871,6 +879,7 @@
     if (name !== 'stats') stopStats();
     view.innerHTML = fn(arg, params && [...params.keys()].length ? params : null);
     $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.route === (name === 'saison' ? 'saisons' : name === 'duo' ? 'amis' : name)));
+    navCenter(true);
     if (name === 'esprits') { renderDexResults(); const gs = $('#globalSearch'); if (document.activeElement !== gs) gs.value = F.q; }
     else if (name !== 'saison') VIEW_LIST = [];
     if (name === 'stats') startStats();
