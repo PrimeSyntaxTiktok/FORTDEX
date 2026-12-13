@@ -1,5 +1,5 @@
 // FortDex — processus principal Electron (Windows).
-const { app, BrowserWindow, ipcMain, protocol, net, shell, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, net, shell, Menu, Notification } = require('electron');
 const path = require('path');
 const http = require('http');
 const { execFile } = require('child_process');
@@ -7,7 +7,12 @@ const { pathToFileURL } = require('url');
 const { autoUpdater } = require('electron-updater');
 
 const APP_DIR = path.join(__dirname, '..', 'app');
+const APP_ID = 'com.primesyntax.fortdex';
+/* Lancement en arrière-plan par la tâche planifiée : vérifie la mise à jour, notifie, sans fenêtre. */
+const CHECK_MODE = process.argv.includes('--check-update');
+const TASK_NAME = 'FortDex Update';
 let win = null;
+app.setAppUserModelId(APP_ID);
 let updateState = { status: 'idle' };
 
 protocol.registerSchemesAsPrivileged([
@@ -17,8 +22,10 @@ protocol.registerSchemesAsPrivileged([
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
-    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+  app.on('second-instance', (_e, argv) => {
+    if (argv.includes('--check-update')) { if (app.isPackaged) autoUpdater.checkForUpdates().catch(() => {}); return; }
+    if (!win || win.isDestroyed()) { createWindow(); return; }
+    if (win.isMinimized()) win.restore(); win.show(); win.focus();
   });
 }
 
@@ -34,11 +41,55 @@ function setupUpdater() {
   autoUpdater.on('update-available', info => send({ status: 'downloading', version: info.version, percent: 0 }));
   autoUpdater.on('update-not-available', () => send({ status: 'uptodate' }));
   autoUpdater.on('download-progress', p => send({ status: 'downloading', percent: Math.round(p.percent) }));
-  autoUpdater.on('update-downloaded', info => send({ status: 'ready', version: info.version }));
+  autoUpdater.on('update-downloaded', info => { send({ status: 'ready', version: info.version }); notifyUpdate(info.version); });
   autoUpdater.on('error', err => send({ status: 'error', message: String(err && err.message || err).slice(0, 200) }));
+  if (CHECK_MODE) {
+    autoUpdater.on('update-not-available', () => quitIfIdle());
+    autoUpdater.on('error', () => quitIfIdle());
+  }
   const check = () => autoUpdater.checkForUpdates().catch(() => {});
-  setTimeout(check, 4000);
-  setInterval(check, 4 * 60 * 60 * 1000);
+  setTimeout(check, CHECK_MODE ? 0 : 4000);
+  setInterval(check, (CHECK_MODE ? 1 : 4) * 60 * 60 * 1000);
+}
+
+/* Notification Windows quand une nouvelle version est prête (une seule fois par version). */
+const notifiedFile = () => path.join(app.getPath('userData'), 'update-notified.txt');
+function notifyUpdate(version) {
+  const fs = require('fs');
+  let last = '';
+  try { last = fs.readFileSync(notifiedFile(), 'utf8').trim(); } catch (e) { /* jamais notifié */ }
+  if (last === version) { quitIfIdle(); return; }
+  try { fs.writeFileSync(notifiedFile(), version); } catch (e) { /* lecture seule */ }
+  if (!Notification.isSupported()) { quitIfIdle(); return; }
+  const en = !/^fr/i.test(app.getLocale());
+  const n = new Notification({
+    title: en ? `FortDex ${version} is available` : `FortDex ${version} est disponible`,
+    body: CHECK_MODE
+      ? (en ? 'Click to install and open it.' : 'Clique pour l’installer et l’ouvrir.')
+      : (en ? 'Click to restart and install.' : 'Clique pour redémarrer et installer.'),
+    icon: path.join(APP_DIR, 'img', 'brand', 'app-icon.png'),
+  });
+  n.on('click', () => {
+    if (CHECK_MODE && (!win || win.isDestroyed())) autoUpdater.quitAndInstall(true, true);
+    else if (win && !win.isDestroyed()) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+  });
+  n.show();
+  /* Sans clic, la mise à jour s'installe en silence à la fermeture du processus d'arrière-plan. */
+  if (CHECK_MODE) setTimeout(quitIfIdle, 20 * 60 * 1000);
+}
+function quitIfIdle() { if (CHECK_MODE && (!win || win.isDestroyed())) app.quit(); }
+
+/* Tâche planifiée Windows (compte de l'utilisateur, sans droits admin) : vérification toutes les 3 h, appli fermée. */
+function ensureUpdateTask() {
+  if (process.platform !== 'win32') return;
+  const fs = require('fs');
+  const flag = path.join(app.getPath('userData'), 'update-task.txt');
+  const sig = app.getVersion() + '|' + process.execPath;
+  try { if (fs.readFileSync(flag, 'utf8') === sig) return; } catch (e) { /* à créer */ }
+  const tr = `"${process.execPath}" --check-update`;
+  execFile('schtasks.exe', ['/Create', '/F', '/TN', TASK_NAME, '/TR', tr, '/SC', 'HOURLY', '/MO', '3'], { windowsHide: true }, err => {
+    if (!err) try { fs.writeFileSync(flag, sig); } catch (e) { /* tant pis, réessai au prochain lancement */ }
+  });
 }
 
 
@@ -168,8 +219,14 @@ app.whenReady().then(() => {
     return r;
   });
 
+  if (CHECK_MODE) {
+    if (!app.isPackaged) { app.quit(); return; }
+    setupUpdater();
+    setTimeout(quitIfIdle, 30 * 60 * 1000);
+    return;
+  }
   createWindow();
-  if (app.isPackaged) setupUpdater();
+  if (app.isPackaged) { setupUpdater(); ensureUpdateTask(); }
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 

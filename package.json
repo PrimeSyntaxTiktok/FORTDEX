@@ -1,7 +1,7 @@
 {
   "name": "fortdex",
   "productName": "FortDex",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "description": "FortDex — tous les esprits de Fortnite, saison par saison. Explore. Découvre. Collectionne.",
   "author": "PrimeSyntaxTiktok",
   "license": "UNLICENSED",
@@ -53,7 +53,8 @@
       "shortcutName": "FortDex",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
-      "language": "1036"
+      "language": "1036",
+      "include": "build/installer.nsh"
     },
     "publish": [{ "provider": "github", "owner": "PrimeSyntaxTiktok", "repo": "FORTDEX", "releaseType": "release" }]
   }
