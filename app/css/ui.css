@@ -625,3 +625,28 @@ body:not(.no-motion) .rw-dlg.done .rw-burst { animation: rwBurst .7s cubic-bezie
   .adm-meta { display: none; }
   .adm-sp { grid-template-columns: 1fr; gap: 6px; }
 }
+.pf.ref { grid-column: 1 / -1; }
+.pf.ref input { letter-spacing: 1px; font-weight: 700; }
+
+/* Parrainage */
+.rw-ref { display: grid; grid-template-columns: auto 1fr auto; gap: 22px; align-items: center; padding: 18px; margin-bottom: 26px; }
+.rw-ref-qr { width: 132px; height: 132px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; cursor: pointer; background: #fff; transition: transform .15s; }
+.rw-ref-qr:hover { transform: scale(1.03); }
+.qr { display: block; width: 100%; height: 100%; }
+.rw-ref-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rw-ref-main > small { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--dim); }
+.rw-ref-code { font-family: var(--display); font-style: italic; font-weight: 900; font-size: 40px; line-height: 1; letter-spacing: 1px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rw-ref-gain { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.rw-ref-gain svg { width: 15px; height: 15px; fill: var(--cyan); }
+.rw-ref-gain b { color: var(--text); }
+.rw-ref .row-btns { margin-top: 6px; justify-content: flex-start; flex-wrap: wrap; }
+.rw-ref .btn svg, .fr-code-btns .btn svg { width: 16px; height: 16px; fill: currentColor; }
+.rw-ref-stats { display: flex; flex-direction: column; gap: 14px; padding-left: 22px; border-left: 1px solid var(--line); }
+.ref-qr-big { width: min(260px, 70vw); aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 10px 40px rgba(0, 0, 0, .4); }
+.ref-dlg .rw-ref-code { font-size: 34px; }
+@media (max-width: 900px) {
+  .rw-ref { grid-template-columns: auto 1fr; gap: 16px; }
+  .rw-ref-qr { width: 96px; height: 96px; }
+  .rw-ref-code { font-size: 30px; }
+  .rw-ref-stats { grid-column: 1 / -1; flex-direction: row; gap: 28px; padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+}

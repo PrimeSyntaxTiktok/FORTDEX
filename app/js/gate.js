@@ -151,6 +151,7 @@
       }
       const today = new Date();
       const maxD = `${today.getFullYear() - 4}-12-31`;
+      const isNewAcc = !(existing && existing.regNumber);
       const field = (k, label, inner) => `<label class="pf ${k}"><span>${label}<em>*</em></span>${inner}<small class="pf-err" data-err="${k}"></small></label>`;
       const card = show(`${logo(true)}
         <h1 class="gate-title">${existing && existing.regNumber ? L('Mon profil', 'My profile') : L('Ton profil', 'Your profile')}</h1>
@@ -162,6 +163,7 @@
           <div class="pf gender"><span>${L('Genre', 'Gender')}<em>*</em></span><input type="hidden" name="gender" value="${esc(p.gender === 'm' || p.gender === 'f' ? p.gender : '')}"><div class="pf-seg" role="radiogroup" aria-label="${L('Genre', 'Gender')}">${[['m', L('Homme', 'Male')], ['f', L('Femme', 'Female')]].map(([v, t]) => `<button type="button" role="radio" data-g="${v}" aria-checked="${p.gender === v}" class="${p.gender === v ? 'on' : ''}">${t}</button>`).join('')}</div><small class="pf-err" data-err="gender"></small></div>
           ${field('country', L('Pays', 'Country'), `<div class="combo"><input name="country" value="${esc(p.country || '')}" data-code="${esc(p.countryCode || '')}" placeholder="${L('Rechercher un pays…', 'Search a country…')}" role="combobox" aria-expanded="false"><div class="combo-list" hidden></div></div>`)}
           ${field('city', L('Ville', 'City'), `<div class="combo"><input name="city" value="${esc(p.city || '')}" data-ok="${p.city ? '1' : ''}" placeholder="${L('Rechercher une ville…', 'Search a city…')}" data-min="2" role="combobox" aria-expanded="false" ${p.countryCode ? '' : 'disabled'}><div class="combo-list" hidden></div></div>`)}
+          ${isNewAcc ? `<label class="pf ref"><span>${L('Code d’invitation', 'Invite code')}</span><input name="ref" maxlength="8" inputmode="numeric" placeholder="#" value="${esc(Cloud.inviteCode() ? '#' + Cloud.inviteCode() : '')}"><small class="pf-err" data-err="ref"></small></label>` : ''}
           <p class="gate-err" hidden></p>
           <div class="gate-actions ${cancellable ? '' : 'one'}">
             ${cancellable ? `<button type="button" class="btn ghost" data-a="cancel">${L('Annuler', 'Cancel')}</button>` : ''}
@@ -181,6 +183,7 @@
         country: () => !!inp('country').dataset.code || L('Choisis un pays dans la liste.', 'Pick a country from the list.'),
         city: () => !!inp('city').dataset.ok || L('Choisis une ville dans la liste.', 'Pick a city from the list.'),
       };
+      if (isNewAcc) checks.ref = v => !v.trim() || /^#?\s*\d{1,7}$/.test(v.trim()) || L('Code invalide.', 'Invalid code.');
       function validate(show) {
         let ok = true;
         Object.keys(checks).forEach(k => {
@@ -268,12 +271,24 @@
         const btn = $('[data-a="ok"]', form);
         const err = $('.gate-err', form);
         btn.disabled = true; btn.classList.add('busy'); err.hidden = true;
+        let sponsor = null;
+        if (isNewAcc && inp('ref').value.trim()) {
+          try { sponsor = await Cloud.findByCode(inp('ref').value); } catch (e) { sponsor = undefined; }
+          if (!sponsor || (Cloud.user && sponsor.uid === Cloud.user.uid)) {
+            const el = form.querySelector('[data-err="ref"]');
+            el.textContent = sponsor === undefined ? L('Vérification impossible, réessaie.', 'Could not check, try again.') : L('Code introuvable.', 'Code not found.');
+            inp('ref').closest('.pf').classList.add('bad');
+            btn.classList.remove('busy'); btn.disabled = false;
+            return;
+          }
+        }
         try {
           const res = await Cloud.saveProfile({
             firstName: inp('firstName').value, lastName: inp('lastName').value, pseudo: inp('pseudo').value,
             birthDate: inp('birthDate').value, gender: inp('gender').value, country: cInput.value, countryCode: cInput.dataset.code, city: vInput.value,
             lang: C.PREFS.lang,
           });
+          if (res.isNew && sponsor) Cloud.applyReferral(sponsor.uid).then(ok => { if (ok) C.toast(L(`Invitation de ${sponsor.pseudo} validée.`, `${sponsor.pseudo}'s invite confirmed.`), 'ok'); });
           if (res.isNew && res.profile.regNumber) C.toast(L(`Bienvenue ! Tu es le ${res.profile.regNumber}${res.profile.regNumber === 1 ? 'er' : 'e'} inscrit sur FortDex.`, `Welcome! You are FortDex member #${res.profile.regNumber}.`), 'ok');
           resolve(res.profile);
         } catch (er) {

@@ -23,6 +23,12 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage plein */ } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignoré */ } },
   };
+  /* Code d'invitation reçu par lien ou QR (…/#/amis/42 ou ?ref=42) : gardé pour l'inscription. */
+  const REF_KEY = 'fortdex.ref';
+  (function captureRef() {
+    const m = /[?&]ref=#?(\d{1,7})\b/.exec(location.search) || /^#\/(?:amis|invite)\/#?(\d{1,7})\b/.exec(location.hash);
+    if (m) try { localStorage.setItem(REF_KEY, m[1]); } catch (e) {}
+  })();
   const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
 
   let auth = null, db = null, FV = null, ready = false;
@@ -531,7 +537,7 @@
   }
   /* Éclats offerts : chaque envoi est récupéré une seule fois (transaction), puis supprimé. */
   let mockGiftCb = null;
-  function flushMockGifts() { if (!mockGiftCb) return; const g = ls.get('fortdex.mock.gifts', []); ls.set('fortdex.mock.gifts', []); g.forEach(n => mockGiftCb(n)); }
+  function flushMockGifts() { if (!mockGiftCb) return; const g = ls.get('fortdex.mock.gifts', []); ls.set('fortdex.mock.gifts', []); g.forEach(x => typeof x === 'number' ? mockGiftCb(x) : mockGiftCb(x.amount, x.ref)); }
   function watchGifts(onGift) {
     if (!user) return () => {};
     if (MOCK) { mockGiftCb = onGift; setTimeout(flushMockGifts, 300); return () => { mockGiftCb = null; }; }
@@ -539,10 +545,55 @@
     return userRef().collection('gifts').onSnapshot(q => q.docs.forEach(d => {
       if (busy.has(d.id) || d.metadata.hasPendingWrites) return;
       busy.add(d.id);
-      db.runTransaction(async tx => { const s = await tx.get(d.ref); if (!s.exists) return 0; tx.delete(d.ref); return Math.max(0, s.data().amount | 0); })
-        .then(n => { if (n > 0) onGift(n); })
+      db.runTransaction(async tx => { const s = await tx.get(d.ref); if (!s.exists) return null; tx.delete(d.ref); return { n: Math.max(0, s.data().amount | 0), ref: s.data().ref || null }; })
+        .then(g => { if (g && g.n > 0) onGift(g.n, g.ref); })
         .catch(e => { busy.delete(d.id); console.warn('gift', e && e.code); });
     }), e => console.warn('gifts', e && e.code));
+  }
+
+  /* ───────────── Parrainage ───────────── */
+  const REF_GIFT = 500;
+  const refPendKey = () => 'fortdex.refpend.' + user.uid;
+  function inviteCode() { try { return localStorage.getItem(REF_KEY) || ''; } catch (e) { return ''; } }
+  /* Code → membre (uid, pseudo, numéro). */
+  async function findByCode(code) {
+    const m = /^#?\s*(\d{1,7})$/.exec(String(code || '').trim());
+    if (!m || !user) return null;
+    const n = +m[1];
+    if (MOCK) return n === mockMe().regNumber ? mockMe() : (MOCK_MEMBERS.find(x => x.regNumber === n) || null);
+    const s = await withTimeout(db.collection('fortdexPublic').where('regNumber', '==', n).limit(1).get(), 12000);
+    if (s.empty) return null;
+    const mm = pubOf(s.docs[0]); PUB.set(mm.uid, mm); return mm;
+  }
+  /* Le nouveau membre enregistre son parrain : 500 éclats déposés chez le parrain, une seule fois par compte. */
+  async function applyReferral(by) {
+    if (!user || !by || by === user.uid) return false;
+    ls.set(refPendKey(), by);
+    if (MOCK) { ls.set('fortdex.mock.referral', { by, at: Date.now() }); ls.del(refPendKey()); try { localStorage.removeItem(REF_KEY); } catch (e) {} return true; }
+    const me = user.uid, ts = FV.serverTimestamp();
+    const refDoc = db.collection('fortdexReferrals').doc(me);
+    try {
+      const b = db.batch();
+      b.set(refDoc, { by, at: ts });
+      b.set(db.collection('fortdexUsers').doc(by).collection('gifts').doc('ref_' + me), { amount: REF_GIFT, at: ts, ref: me });
+      await withTimeout(b.commit(), 15000);
+    } catch (e) {
+      let done = false;
+      try { done = (await refDoc.get()).exists; } catch (e2) {}
+      if (!done) { console.warn('parrainage', e && e.code); return false; }
+    }
+    ls.del(refPendKey());
+    try { localStorage.removeItem(REF_KEY); } catch (e) {}
+    addFriend(by).catch(() => {});
+    return true;
+  }
+  /* Nouvelle tentative au lancement si l'enregistrement du parrain avait échoué (hors ligne…). */
+  function retryReferral() { if (user && !MOCK) { const by = ls.get(refPendKey(), null); if (by) applyReferral(by); } }
+  /* Filleuls du membre connecté (nombre en temps réel). */
+  function watchReferrals(cb) {
+    if (!user) return () => {};
+    if (MOCK) { setTimeout(() => cb(ls.get('fortdex.mock.filleuls', 3)), 150); return () => {}; }
+    return db.collection('fortdexReferrals').where('by', '==', user.uid).onSnapshot(q => cb(q.size), e => { console.warn('filleuls', e && e.code); cb(null); });
   }
 
   window.Cloud = {
@@ -559,5 +610,6 @@
     trackSession, startPresence, watchStats, nowParts,
     ensurePublic, getMember, searchMembers, watchFriends, addFriend, removeFriend, watchMemberColl, myCode, mockMe,
     checkAdmin, adminMembers, adminMember, giveShards, watchGifts,
+    inviteCode, findByCode, applyReferral, retryReferral, watchReferrals, REF_GIFT,
   };
 })();

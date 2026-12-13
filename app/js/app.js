@@ -32,6 +32,7 @@
     logout: '<svg viewBox="0 0 24 24"><path d="M10 17v-3H3v-4h7V7l5 5zm2-15h7a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-7v-2h7V4h-7z"/></svg>',
     plus: '<svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>',
     share: '<svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>',
+    qr: '<svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm2 2h2v2h-2zm-6 2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm2 2h2v2h-2z"/></svg>',
     search: '<svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>',
     edit: '<svg viewBox="0 0 24 24"><path d="M3 17.2V21h3.8l11-11-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z"/></svg>',
   };
@@ -657,7 +658,7 @@
     <div class="fr-top">
       <div class="panel fr-code">
         <div><small>${L('Ton code ami', 'Your friend code')}</small><b>${code ? '#' + esc(code) : '—'}</b></div>
-        <div class="fr-code-btns"><button class="btn primary" data-act="fr-share" ${code ? '' : 'disabled'}>${ICON.share} ${L('Partager mon lien', 'Share my link')}</button><button class="btn" data-act="fr-copy" ${code ? '' : 'disabled'}>${L('Copier', 'Copy')}</button></div>
+        <div class="fr-code-btns"><button class="btn primary" data-act="fr-share" ${code ? '' : 'disabled'}>${ICON.share} ${L('Partager mon lien', 'Share my link')}</button><button class="btn" data-act="fr-copy" ${code ? '' : 'disabled'}>${L('Copier', 'Copy')}</button><button class="btn" data-act="fr-qr" ${code ? '' : 'disabled'}>${ICON.qr} QR</button></div>
       </div>
       <div class="panel fr-search">
         <label class="search fr-input">${ICON.search}<input type="search" data-frsearch autocomplete="off" spellcheck="false" maxlength="40" placeholder="${L('Pseudo ou #numéro', 'Username or #number')}" value="${esc(frQuery)}"></label>
@@ -757,7 +758,7 @@
   async function shareInvite(copyOnly) {
     const code = Cloud.myCode(); if (!code) return;
     const url = INVITE_BASE + code;
-    const text = L(`Ajoute-moi en ami sur FortDex ! Mon code : #${code}`, `Add me as a friend on FortDex! My code: #${code}`);
+    const text = L(`Rejoins-moi sur FortDex ! Mon code d’invitation : #${code}`, `Join me on FortDex! My invite code: #${code}`);
     if (!copyOnly && navigator.share && Platform.kind !== 'windows') { try { await navigator.share({ title: 'FortDex', text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(`${text}\n${url}`); } catch (e) { const t = document.createElement('textarea'); t.value = `${text}\n${url}`; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
     toast(L('Lien copié.', 'Link copied.'), 'ok');
@@ -999,6 +1000,7 @@
       case 'no-forms': { const id = openId, snap = snapshot(id); const sp = IDX.sprite[id]; sp.variants.forEach(v => setForm(id, v.id, false)); saveColl(); afterChange(id); toast(L('Variantes retirées.', 'Variants cleared.'), '', { label: L('Annuler', 'Undo'), fn: () => restore(id, snap) }); break; }
       case 'fr-share': shareInvite(false); break;
       case 'fr-copy': shareInvite(true); break;
+      case 'fr-qr': inviteDialog(); break;
       case 'fr-unfriend': { const uid = (document.querySelector('[data-act="fr-unfriend"]') || {}).dataset.uid; const f = FR.friends.find(x => x.uid === uid); if (!f) break; dialog(`<h2 class="h-display">${L(`Retirer ${esc(f.pseudo)} ?`, `Remove ${esc(f.pseudo)}?`)}</h2><p class="muted">${L('Vous ne verrez plus vos collections.', 'You will no longer see each other’s collections.')}</p><div class="row-btns"><button class="btn" data-close>${L('Annuler', 'Cancel')}</button><button class="btn danger" data-act="fr-unfriend-ok" data-uid="${esc(uid)}">${L('Retirer', 'Remove')}</button></div>`); break; }
       case 'fr-unfriend-ok': { const uid = (document.querySelector('[data-act="fr-unfriend-ok"]') || {}).dataset.uid; closeModal(); if (uid) { await friendAct('remove', uid); location.hash = '#/amis'; } break; }
       case 'export': exportColl(); break;
@@ -1195,6 +1197,7 @@
         ${nm ? `<div class="rw-next"><span>${RWICON.lock} ${nm.days} ${L('jours', 'days')} · ${esc(itemName(Rewards.BY_ID[nm.item]))}</span><div class="track"><i style="width:${Math.min(100, Math.round(st / nm.days * 100))}%"></i></div></div>` : ''}
       </div>
     </div>
+    ${refPanel()}
     <section class="sgroup">
       <header class="sgroup-head"><h2 class="h-display">${L('Paliers', 'Milestones')}</h2></header>
       <div class="rw-miles">${ms.map(m => { const it = Rewards.BY_ID[m.item], got = rw.own.includes(m.item); return `<div class="rw-mile ${got ? 'got' : ''}">${itemPreview(it)}<b>${m.days} ${L('j', 'd')}</b><span>${esc(itemName(it))}</span>${got ? `<em>${ICON.chk}</em>` : `<em class="lk">${RWICON.lock}</em>`}</div>`; }).join('')}</div>
@@ -1279,12 +1282,55 @@
     RW(); paintRwChip();
     if (giftUnsub) giftUnsub();
     giftUnsub = Cloud.watchGifts(rwGift);
+    startReferrals();
     initAdmin();
     if (rwReady.done) return;
     rwReady.done = true;
     setTimeout(rwMaybeOffer, 600);
     setInterval(() => { if (!document.hidden) rwMaybeOffer(); }, 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(rwMaybeOffer, 1500); });
+  }
+
+  /* ───────────── Parrainage ───────────── */
+  let REFN = null, refUnsub = null;
+  function qrSvg(text) {
+    const q = qrcode(0, 'M'); q.addData(text); q.make();
+    const n = q.getModuleCount(), m = 2;
+    let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+    return `<svg class="qr" viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#0b0d14"/></svg>`;
+  }
+  const inviteUrl = () => { const c = Cloud.myCode(); return c ? INVITE_BASE + c : ''; };
+  function refPanel() {
+    const code = Cloud.myCode();
+    if (!code) return '';
+    const n = REFN || 0;
+    return `<section class="section"><header class="sgroup-head"><h2 class="h-display">${L('Parrainage', 'Referrals')}</h2></header>
+      <div class="panel rw-ref">
+        <button class="rw-ref-qr" data-act="fr-qr" title="QR">${qrSvg(inviteUrl())}</button>
+        <div class="rw-ref-main">
+          <small>${L('Ton code d’invitation', 'Your invite code')}</small>
+          <b class="rw-ref-code">#${esc(code)}</b>
+          <span class="rw-ref-gain">${shardTxt(Cloud.REF_GIFT)} ${L('par ami inscrit avec ton code', 'per friend who joins with your code')}</span>
+          <div class="row-btns"><button class="btn primary" data-act="fr-share">${ICON.share} ${L('Partager', 'Share')}</button><button class="btn" data-act="fr-copy">${L('Copier', 'Copy')}</button><button class="btn" data-act="fr-qr">${ICON.qr} QR</button></div>
+        </div>
+        <div class="rw-ref-stats"><div class="rw-kv"><span>${L('Filleuls', 'Referrals')}</span><b>${REFN == null ? '—' : fmtNum(n)}</b></div><div class="rw-kv"><span>${L('Gagnés', 'Earned')}</span><b>${REFN == null ? '—' : fmtNum(n * Cloud.REF_GIFT)}</b></div></div>
+      </div></section>`;
+  }
+  function inviteDialog() {
+    const code = Cloud.myCode(); if (!code) return;
+    dialog(`<div class="rw-dlg ref-dlg">
+      <h2 class="h-display">${L('Invite tes amis', 'Invite your friends')}</h2>
+      <div class="ref-qr-big">${qrSvg(inviteUrl())}</div>
+      <b class="rw-ref-code">#${esc(code)}</b>
+      <span class="rw-ref-gain">${shardTxt(Cloud.REF_GIFT)} ${L('par ami inscrit', 'per friend who joins')}</span>
+      <div class="row-btns"><button class="btn primary" data-act="fr-share">${ICON.share} ${L('Partager', 'Share')}</button><button class="btn" data-act="fr-copy">${L('Copier', 'Copy')}</button></div>
+    </div>`);
+  }
+  function startReferrals() {
+    if (refUnsub) refUnsub();
+    refUnsub = Cloud.watchReferrals(n => { REFN = n; if (ROUTE.name === 'recompenses') render(true); });
+    Cloud.retryReferral();
   }
 
   /* ───────────── Membres (accès réservé) ───────────── */
@@ -1398,12 +1444,14 @@
     catch (e) { toast(L('Envoi refusé', 'Sending refused') + ` (${(e && e.code) || 'error'})`, 'err'); }
     btn.disabled = false;
   }
-  function rwGift(n) {
+  async function rwGift(n, ref) {
     const rw = RW(); rw.p += n;
     savePrefs('rw'); Cloud.pushNow(); paintRwChip();
     if (['recompenses', 'parametres'].includes(ROUTE.name)) render(true);
-    if (!$('#modal').hidden || Gate.open) { toast(L(`Cadeau : +${fmtNum(n)} éclats`, `Gift: +${fmtNum(n)} shards`), 'ok'); return; }
-    dialog(`<div class="rw-dlg done"><div class="rw-burst">${RWICON.chest}</div><h2 class="h-display">${L('Cadeau', 'Gift')}</h2><span class="rw-wallet">+${shardTxt(n)}</span><div class="row-btns"><button class="btn" data-close>${L('Fermer', 'Close')}</button><a class="btn primary" href="#/recompenses" data-closeafter>${L('Boutique', 'Shop')}</a></div></div>`);
+    const who = ref ? await Cloud.getMember(ref) : null;
+    const nm = who ? who.pseudo : L('Un ami', 'A friend');
+    if (!$('#modal').hidden || Gate.open) { toast(ref ? L(`${nm} a rejoint FortDex grâce à toi : +${fmtNum(n)} éclats`, `${nm} joined FortDex thanks to you: +${fmtNum(n)} shards`) : L(`Cadeau : +${fmtNum(n)} éclats`, `Gift: +${fmtNum(n)} shards`), 'ok'); return; }
+    dialog(`<div class="rw-dlg done"><div class="rw-burst">${RWICON.chest}</div><h2 class="h-display">${ref ? L('Parrainage', 'Referral') : L('Cadeau', 'Gift')}</h2>${ref ? `<span class="muted">${L(`${esc(nm)} a rejoint FortDex grâce à toi`, `${esc(nm)} joined FortDex thanks to you`)}</span>` : ''}<span class="rw-wallet">+${shardTxt(n)}</span><div class="row-btns"><button class="btn" data-close>${L('Fermer', 'Close')}</button><a class="btn primary" href="#/recompenses" data-closeafter>${L('Boutique', 'Shop')}</a></div></div>`);
   }
 
   /* ───────────── Démarrage ───────────── */
