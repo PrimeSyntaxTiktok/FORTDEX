@@ -28,7 +28,7 @@ SEASONS = [
     dict(id='c7ms', chapter='Chapitre 7', label='Mini-saison', name='Chasse aux trésors', name_en='Treasure Hunters', start='2026-11-01', end='2026-12-05', version='v43.00', map='Côte Brisée',
          summary="Mini-saison pirate x ONE PIECE : 17 esprits, avis de recherche menant à des coffres à esprits enterrés et boss du « Jour du capitaine » chaque dimanche."),
     dict(id='is1', chapter='Infinité', label='Saison 1', name='Infinité', name_en='Infinite', start='2026-12-05', end='2027-03-03', version='v44.00', map='Baie enclavée',
-         summary="Nouvelle ère sur la Baie enclavée : 10 esprits, l'esprit Nox offert à la connexion et les formes de l'Infinité et Requiem qui génèrent de la poussière d'esprit."),
+         summary="Nouvelle ère sur la Baie enclavée : 10 esprits, l'esprit Nox offert à la connexion et les formes de l'Infinité et Requiem qui génèrent de la poussière d'esprit. 7 esprits de la Saison 3 reviennent : eau, fantôme et Banane dénicheur le 5 déc., vent, Sept, aura et point zéro le 12 déc."),
 ]
 
 RARITIES = [
@@ -67,9 +67,13 @@ C7_OBTAIN = "Dans la nature, les coffres, les coffres rares et les coffres à es
 STARTER = "Esprit de départ : proposé au choix parmi 3 esprits rares lors de la première connexion de la saison."
 
 # s(id, wiki, saison wiki, fr, en, rareté, coût, saison d'intro, date d'intro, retiré, effet, obtention[], tags[], related)
-def s(id, wiki, wseason, fr, en, rarity, cost, intro, date, vaulted, effect, obtain=None, tags=None, related=None, seasons=None, image=None, ability=None, vnames=None):
+def s(id, wiki, wseason, fr, en, rarity, cost, intro, date, vaulted, effect, obtain=None, tags=None, related=None, seasons=None, image=None, ability=None, vnames=None, back=None):
+    obtain, tags = list(obtain or [C7_OBTAIN]), list(tags or [])
+    if back:  # esprit remis en jeu (« Unvaulted ») dans une saison ultérieure
+        obtain.insert(0, back + '.')
+        tags.append('Retour')
     return dict(id=id, wiki=wiki, wseason=wseason, name=fr, name_en=en, rarity=rarity, cost=cost, intro=intro, date=date, vaulted=vaulted,
-                effect=effect, obtain=obtain or [C7_OBTAIN], tags=tags or [], related=related, seasons=seasons, image=image, ability=ability, vnames=vnames or {})
+                effect=effect, obtain=obtain, tags=tags, related=related, seasons=seasons, image=image, ability=ability, vnames=vnames or {})
 
 SPRITES = [
     # ───────── Chapitre 6 ─────────
@@ -93,9 +97,9 @@ SPRITES = [
       ["Trouvé autour des sanctuaires d'esprits de la saison Super."], ['Collab', 'DC']),
 
     # ───────── Chapitre 7 – Saison 3 ─────────
-    s('eau-c7', 'Water Sprite', 'C7S3', "Esprit de l'eau", 'Water Sprite', 'rare', 100, 'c7s3', 'v41.00 – 6 juin 2026', 'c7s4',
+    s('eau-c7', 'Water Sprite', 'C7S3', "Esprit de l'eau", 'Water Sprite', 'rare', 100, 'c7s3', 'v41.00 – 6 juin 2026', None,
       "Recharge le bouclier de son porteur et de ses coéquipiers lorsqu'ils sont dans l'eau.",
-      [STARTER, "Erre dans les zones humides : océan, rivières, lacs, bassin souterrain du Bosquet brillant.", C7_OBTAIN], ['Départ'], 'eau-c6'),
+      [STARTER, "Erre dans les zones humides : océan, rivières, lacs, bassin souterrain du Bosquet brillant.", C7_OBTAIN], ['Départ'], 'eau-c6', seasons=['c7s3', 'is1'], back="Retour Infinité – 5 déc. 2026"),
     s('terre-c7', 'Earth Sprite', 'C7S3', "Esprit de la terre", 'Earth Sprite', 'rare', 100, 'c7s3', 'v41.00 – 6 juin 2026', 'c7s4',
       "Augmente les chances d'obtenir des objets rares supplémentaires en ouvrant des coffres.",
       [STARTER, C7_OBTAIN], ['Départ'], 'terre-c6'),
@@ -105,15 +109,15 @@ SPRITES = [
     s('poiscaille', 'Fishy Sprite', 'C7S3', "Esprit de Poiscaille", 'Fishy Sprite', 'rare', 1800, 'c7s3', 'v41.10', 'c7s4',
       "Nage plus vite et donne un bref regain de vitesse quand vous subissez des dégâts.",
       ["Se pêche !", C7_OBTAIN], ['Pêche']),
-    s('air-c7', 'Air Sprite', 'C7S3', "Esprit du vent", 'Air Sprite', 'rare', 1800, 'c7s3', 'v41.20', 'c7s4',
+    s('air-c7', 'Air Sprite', 'C7S3', "Esprit du vent", 'Air Sprite', 'rare', 1800, 'c7s3', 'v41.20', None,
       "Augmente la vitesse de sprint et la hauteur des sauts.",
-      ["Erre dans les zones montagneuses.", C7_OBTAIN], [], 'air-c6'),
+      ["Erre dans les zones montagneuses.", C7_OBTAIN], [], 'air-c6', seasons=['c7s3', 'is1'], back="Retour Infinité – 12 déc. 2026"),
     s('canard', 'Duck Sprite', 'C7S3', "Esprit de canard", 'Duck Sprite', 'epic', 2700, 'c7s3', 'v41.00 – 6 juin 2026', 'c7s4',
       "Faire une emote ou jouer une piste Jam recharge votre bouclier.",
       ["Erre autour des lieux Dirty Duck : Cluster Coast, la station de lavage, bassin du Bosquet brillant.", C7_OBTAIN]),
-    s('fantome', 'Ghost Sprite', 'C7S3', "Esprit fantôme", 'Ghost Sprite', 'epic', 2700, 'c7s3', 'v41.00 – 6 juin 2026', 'c7s4',
+    s('fantome', 'Ghost Sprite', 'C7S3', "Esprit fantôme", 'Ghost Sprite', 'epic', 2700, 'c7s3', 'v41.00 – 6 juin 2026', None,
       "Accorde une courte invisibilité (camouflage) pendant le rechargement.",
-      ["Erre sur toute l'île, la nuit uniquement.", C7_OBTAIN], ['Nuit']),
+      ["Erre sur toute l'île, la nuit uniquement.", C7_OBTAIN], ['Nuit'], seasons=['c7s3', 'is1'], back="Retour Infinité – 5 déc. 2026"),
     s('demon', 'Demon Sprite', 'C7S3', "Esprit démoniaque", 'Demon Sprite', 'epic', 2700, 'c7s3', 'v41.00 – 6 juin 2026', 'c7s4',
       "Accorde le siphon (PV et bouclier) quand vous éliminez un adversaire."),
     s('roi', 'King Sprite', 'C7S3', "Esprit royal", 'King Sprite', 'epic', 2700, 'c7s3', 'v41.00 – 6 juin 2026', 'c7s4',
@@ -121,8 +125,8 @@ SPRITES = [
     s('buteur', 'Striker Sprite', 'C7S3', "Esprit buteur", 'Striker Sprite', 'epic', 2700, 'c7s3', 'v41.10', 'c7s4',
       "Donne un boost Surrégime quand vous escaladez, sautez un obstacle ou grimpez un mur.",
       ["Marquez un but sur le terrain de football !", C7_OBTAIN], ['Football']),
-    s('aura', 'Aura Sprite', 'C7S3', "Esprit à aura", 'Aura Sprite', 'epic', 2700, 'c7s3', 'v41.10', 'c7s4',
-      "Gagne une charge de Roche de choc après avoir infligé assez de dégâts aux ennemis."),
+    s('aura', 'Aura Sprite', 'C7S3', "Esprit à aura", 'Aura Sprite', 'epic', 2700, 'c7s3', 'v41.10', None,
+      "Gagne une charge de Roche de choc après avoir infligé assez de dégâts aux ennemis.", seasons=['c7s3', 'is1'], back="Retour Infinité – 12 déc. 2026"),
     s('onirique', 'Dream Sprite', 'C7S3', "Esprit onirique", 'Dream Sprite', 'legendary', 4500, 'c7s3', 'v41.00 – 6 juin 2026', 'c7s4',
       "Donne un objet aléatoire à chaque niveau gagné. Au niveau max, il explose en butin légendaire, revient au niveau 1 et s'extrait tout seul."),
     s('punk', 'Punk Sprite', 'C7S3', "Esprit de punk", 'Punk Sprite', 'legendary', 4500, 'c7s3', 'v41.00 – 6 juin 2026', 'c7s4',
@@ -130,17 +134,17 @@ SPRITES = [
     s('boss', 'Boss Sprite', 'C7S3', "Esprit de boss", 'Boss Sprite', 'legendary', 4500, 'c7s3', 'v41.10', 'c7s4',
       "Augmente vos PV et votre bouclier maximum.",
       ["Lâché par les boss éliminés : Wolfe, The Voidblade, Skeletor.", C7_OBTAIN], ['Boss']),
-    s('seven', 'Seven Sprite', 'C7S3', "Esprit des Sept", 'Seven Sprite', 'legendary', 4500, 'c7s3', 'v41.20', 'c7s4',
+    s('seven', 'Seven Sprite', 'C7S3', "Esprit des Sept", 'Seven Sprite', 'legendary', 4500, 'c7s3', 'v41.20', None,
       "Révèle les traces de pas ennemies à tous les coéquipiers proches.",
-      ["Erre en forêt, en montagne, près de Dirty Duck et autour du Point Zéro.", C7_OBTAIN]),
-    s('peely-furtif', 'Peeky Peely Sprite', 'C7S3', "Esprit de Banane dénicheur", 'Peeky Peely Sprite', 'legendary', 4500, 'c7s3', 'v41.30', 'c7s4',
+      ["Erre en forêt, en montagne, près de Dirty Duck et autour du Point Zéro.", C7_OBTAIN], seasons=['c7s3', 'is1'], back="Retour Infinité – 12 déc. 2026"),
+    s('peely-furtif', 'Peeky Peely Sprite', 'C7S3', "Esprit de Banane dénicheur", 'Peeky Peely Sprite', 'legendary', 4500, 'c7s3', 'v41.30', None,
       "Quand vous pinguez, vos coéquipiers voient les esprits rares à proximité dans le rayon du ping.",
-      ["Quête d'août 2026 : finir dans le top 10 d'une partie.", C7_OBTAIN], ['Quête']),
+      ["Quête d'août 2026 : finir dans le top 10 d'une partie.", C7_OBTAIN], ['Quête'], seasons=['c7s3', 'is1'], back="Retour Infinité – 5 déc. 2026"),
     s('lama-pilleur', "Lootin' Llama Sprite", 'C7S3', "Esprit de lama veinard", "Lootin' Llama Sprite", 'legendary', 4500, 'c7s3', 'v41.30', 'c7s4',
       "Chance accrue d'obtenir une amélioration de rareté gratuite en ouvrant une caisse de munitions."),
-    s('point-zero', 'Zero Point Sprite', 'C7S3', "Esprit du point zéro", 'Zero Point Sprite', 'mythic', 6750, 'c7s3', 'v41.00 – 6 juin 2026', 'c7s4',
+    s('point-zero', 'Zero Point Sprite', 'C7S3', "Esprit du point zéro", 'Zero Point Sprite', 'mythic', 6750, 'c7s3', 'v41.00 – 6 juin 2026', None,
       "Fait apparaître une Bulle-bouclier Jr. autour de vous quand vous utilisez un soin.",
-      ["Erre autour du Point Zéro et du bassin du Bosquet brillant.", "Quête d'août 2026 : 20 extractions (30 pour la version Gemme).", C7_OBTAIN], ['Quête']),
+      ["Erre autour du Point Zéro et du bassin du Bosquet brillant.", "Quête d'août 2026 : 20 extractions (30 pour la version Gemme).", C7_OBTAIN], ['Quête'], seasons=['c7s3', 'is1'], back="Retour Infinité – 12 déc. 2026"),
     s('burnt-peanut', 'Burnt Peanut Sprite', 'C7S3', "Esprit TheBurntPeanut", 'Burnt Peanut', 'mythic', 6750, 'c7s3', '11 juin 2026', 'c7s4',
       "Faible chance de butin supplémentaire sur les éliminations, y compris du butin mythique.", None, ['Créateur']),
     s('faucheur', 'Grim Sprite', 'C7S3', "Esprit de la Faucheuse", 'Grim Sprite', 'mythic', 6750, 'c7s3', 'v41.10', 'c7s4',

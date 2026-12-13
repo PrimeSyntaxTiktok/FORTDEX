@@ -368,7 +368,8 @@
     const R = x => (IDX.rarity[x] || {}).order || 0;
     const fresh = s.sprites.slice().sort((x, y) => R(y.rarity) - R(x.rarity) || x.num - y.num);
     if (fresh.length) html += rowsSection('new', `${L('Nouveaux esprits', 'New sprites')} <span class="dim small">(${fresh.length})</span>`, fresh);
-    if (returning.length) html += rowsSection('back', `${L('Toujours disponibles', 'Still available')} <span class="dim small">(${returning.length})</span>`, returning);
+    const unvaulted = returning.length && returning.every(sp => sp.tags.includes('Retour'));
+    if (returning.length) html += rowsSection('back', `${unvaulted ? L('De retour', 'Back in the game') : L('Toujours disponibles', 'Still available')} <span class="dim small">(${returning.length})</span>`, returning);
     VIEW_LIST = fresh.concat(returning).map(x => x.id);
     return html;
   };
