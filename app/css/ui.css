@@ -650,3 +650,25 @@ body:not(.no-motion) .rw-dlg.done .rw-burst { animation: rwBurst .7s cubic-bezie
   .rw-ref-code { font-size: 30px; }
   .rw-ref-stats { grid-column: 1 / -1; flex-direction: row; gap: 28px; padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--line); }
 }
+
+/* Cartes courtes (connexion du jour, cadeau, parrainage) : centrées et entièrement visibles, aussi sur téléphone */
+.modal.compact { align-items: center; padding: calc(16px + var(--safe-t, 0px)) 14px calc(16px + var(--safe-b, 0px)); }
+.modal.compact .modal-panel { width: min(460px, 100%); max-height: calc(100dvh - 32px); border-radius: 20px; border-bottom: 1px solid var(--line2); padding-bottom: 0; }
+.modal.compact .dialog { padding: 24px 18px 20px; }
+.modal.compact .modal-close { top: 10px; right: 10px; }
+.modal.compact .rw-dlg { gap: 14px; }
+.modal.compact .rw-dlg h2 { font-size: 20px; padding: 0 34px; }
+.modal.compact .rw-track { gap: 4px; grid-template-columns: repeat(6, 1fr) 1.25fr; }
+.modal.compact .rw-step { padding: 8px 1px 7px; border-radius: 10px; }
+.modal.compact .rw-step .rw-day { font-size: 8.5px; letter-spacing: 0; white-space: nowrap; }
+.modal.compact .rw-step b { font-size: 12.5px; }
+.modal.compact .rw-step i svg { width: 17px; height: 17px; }
+.modal.compact .rw-step.big i svg { width: 22px; height: 22px; }
+.modal.compact .rw-step em .chk-svg { width: 13px; height: 13px; }
+.modal.compact .rw-step em { top: 2px; right: 2px; }
+.modal.compact .rw-burst { width: 68px; height: 68px; }
+.modal.compact .rw-burst svg { width: 42px; height: 42px; }
+.modal.compact .rw-big b { font-size: 34px; }
+.modal.compact .rw-dlg .row-btns { justify-content: center; width: 100%; }
+.modal.compact .rw-dlg .row-btns .btn { flex: 1; max-width: 220px; justify-content: center; }
+.modal.compact .ref-qr-big { width: min(220px, 62vw); }

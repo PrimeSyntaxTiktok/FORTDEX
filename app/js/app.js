@@ -833,6 +833,7 @@
     const st = panel.scrollTop;
     panel.innerHTML = detailHtml(sp);
     panel.scrollTop = keepVariant ? st : 0;
+    $('#modal').classList.remove('compact');
     $('#modal').hidden = false;
   }
   function closeModal() { $('#modal').hidden = true; openId = null; $('#modalPanel').innerHTML = ''; refreshViewSoft(); }
@@ -842,7 +843,7 @@
     if (ROUTE.name === 'duo') paintDuo();
     if (ROUTE.name === 'amis') paintFriends();
   }
-  function dialog(html) { openId = null; $('#modalPanel').innerHTML = `<button class="icon-btn modal-close" data-close>${ICON.close}</button><div class="dialog">${html}</div>`; $('#modal').hidden = false; }
+  function dialog(html) { openId = null; $('#modalPanel').innerHTML = `<button class="icon-btn modal-close" data-close>${ICON.close}</button><div class="dialog">${html}</div>`; $('#modal').classList.toggle('compact', html.includes('rw-dlg')); $('#modal').hidden = false; }
 
   /* ───────────── Routeur ───────────── */
   let ROUTE = { name: 'esprits' };
