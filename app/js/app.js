@@ -308,11 +308,18 @@
     $('#resultCount').textContent = `${list.length} ${L(list.length > 1 ? 'esprits' : 'esprit', list.length > 1 ? 'sprites' : 'sprite')}`;
     if (!list.length) { box.innerHTML = `<div class="empty"><b>${L('Aucun esprit trouvé', 'No sprite found')}</b></div>`; VIEW_LIST = []; return; }
     if (F.sort === 'season') {
+      /* Esprits d'anciennes saisons remis en jeu : affichés aussi sous la saison en cours */
+      const back = list.filter(sp => sp.season !== DB.current && sp.seasons.includes(DB.current));
       const by = {};
-      list.forEach(sp => (by[sp.season] = by[sp.season] || []).push(sp));
-      const order = DB.seasons.slice().reverse().filter(s => by[s.id]);
-      box.innerHTML = order.map(s => rowsSection(s.id, `<small class="chap">${esc(chapName(s))}</small>${esc(seasonTitle(s))}`, by[s.id], s.id === DB.current ? `<span class="pill live">${L('En cours', 'Current')}</span>` : '')).join('');
-      VIEW_LIST = order.flatMap(s => GROUPS[s.id]);
+      list.forEach(sp => { if (!(F.season === DB.current && back.includes(sp))) (by[sp.season] = by[sp.season] || []).push(sp); });
+      const order = DB.seasons.slice().reverse().filter(s => by[s.id] || (s.id === DB.current && back.length));
+      const cur = IDX.season[DB.current];
+      box.innerHTML = order.map(s => {
+        let h = by[s.id] ? rowsSection(s.id, `<small class="chap">${esc(chapName(s))}</small>${esc(seasonTitle(s))}`, by[s.id], s.id === DB.current ? `<span class="pill live">${L('En cours', 'Current')}</span>` : '') : '';
+        if (s.id === DB.current && back.length) h += rowsSection('back', `<small class="chap">${esc(chapName(cur))} · ${esc(seasonTitle(cur))}</small>${L('De retour', 'Back in the game')}`, back, `<span class="pill live">${L('En cours', 'Current')}</span>`);
+        return h;
+      }).join('');
+      VIEW_LIST = [...new Set(order.flatMap(s => (GROUPS[s.id] || []).concat(s.id === DB.current ? GROUPS.back || [] : [])))];
     } else {
       box.innerHTML = rowsSection('all', L('Résultats', 'Results'), list);
       VIEW_LIST = list.map(s => s.id);
