@@ -50,6 +50,7 @@
   const fmtNum = n => n == null ? '—' : Number(n).toLocaleString(LOC());
   const RW = () => (PREFS.rw = Rewards.norm(PREFS.rw));
   function savePrefs(syncKey) {
+    if (syncKey === 'rw') { const rw = RW(); rw.r += 1; }
     store.set(LS.prefs, PREFS);
     if (syncKey && SYNCED.includes(syncKey)) { COLL.updatedMs = Date.now(); store.set(LS.coll, COLL); Cloud.queueSave(); }
   }
@@ -1021,7 +1022,7 @@
       case 'reset': dialog(`<h2 class="h-display">${L('Tout réinitialiser ?', 'Reset everything?')}</h2><p class="muted">${L('Toutes tes variantes obtenues et maîtrisées seront effacées, sur tous tes appareils.', 'All your owned and mastered variants will be erased, on all your devices.')}</p><div class="row-btns"><button class="btn" data-close>${L('Annuler', 'Cancel')}</button><button class="btn danger" data-act="reset-ok">${L('Effacer', 'Erase')}</button></div>`); break;
       case 'reset-ok': COLL.sprites = {}; saveColl(); closeModal(); render(); toast(L('Collection réinitialisée.', 'Collection reset.')); break;
       case 'check-update': Platform.check(true); break;
-      case 'install-update': Platform.install(); break;
+      case 'install-update': Cloud.flush().then(() => Platform.install()); break;
       case 'update-later': closeModal(); break;
       case 'refresh-data': refreshRemote(true); break;
       case 'edit-profile': { const p = await Gate.editProfile(); if (p) toast(L('Profil enregistré.', 'Profile saved.'), 'ok'); render(true); break; }
@@ -1132,17 +1133,32 @@
     store.set(LS.owner, uid);
   }
   function syncedPrefs() { const o = {}; SYNCED.forEach(k => { if (PREFS[k] !== undefined) o[k] = PREFS[k]; }); return o; }
-  function applyRemote(d) {
+  /* newer : l'état du compte est plus récent que celui de l'appareil.
+     Les éclats ne suivent pas cet horodatage : on garde toujours la version la plus avancée des deux.
+     Renvoie true si l'appareil a des éclats plus récents que le compte (à renvoyer). */
+  function applyRemote(d, newer) {
+    const prefs = d.prefs && typeof d.prefs === 'object' ? d.prefs : {};
+    const local = RW(), remote = prefs.rw ? Rewards.norm(prefs.rw) : null;
+    const cmp = remote ? Rewards.newer(remote, local) : -1;
+    if (!newer) {
+      if (cmp <= 0) return cmp < 0 && !!remote;
+      PREFS.rw = remote; store.set(LS.prefs, PREFS);
+      paintRwChip(); applyTheme();
+      if (!Gate.open && ['recompenses', 'parametres', 'amis', 'duo', 'admin'].includes(ROUTE.name)) render(true);
+      return false;
+    }
     const langBefore = PREFS.lang, themeBefore = effectiveTheme(), motionBefore = PREFS.motion;
     COLL = migrateColl({ sprites: d.coll || {}, updatedMs: d.updatedAtMs || 0 });
     store.set(LS.coll, COLL);
-    if (d.prefs && typeof d.prefs === 'object') { SYNCED.forEach(k => { if (d.prefs[k] !== undefined) PREFS[k] = d.prefs[k]; }); store.set(LS.prefs, PREFS); }
+    SYNCED.forEach(k => { if (k !== 'rw' && prefs[k] !== undefined) PREFS[k] = prefs[k]; });
+    PREFS.rw = cmp >= 0 ? remote : local;
+    store.set(LS.prefs, PREFS);
+    const localAhead = cmp < 0 && (!!remote || local.r > 0 || local.p > 0 || local.t > 0);
     if (PREFS.lang !== langBefore) applyLang();
     if (effectiveTheme() !== themeBefore || PREFS.motion !== motionBefore) applyTheme();
     paintRwChip();
-    if (Gate.open) return;
-    if (openId) openDetail(openId, true);
-    render(true);
+    if (!Gate.open) { if (openId) openDetail(openId, true); render(true); }
+    return localAhead;
   }
 
   /* ───────────── Récompenses de connexion ───────────── */
@@ -1455,6 +1471,7 @@
     btn.disabled = false;
   }
   async function rwGift(n, ref) {
+    await Cloud.whenSynced();
     const rw = RW(); rw.p += n;
     savePrefs('rw'); Cloud.pushNow(); paintRwChip();
     if (['recompenses', 'parametres'].includes(ROUTE.name)) render(true);

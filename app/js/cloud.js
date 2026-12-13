@@ -273,36 +273,51 @@
   }
 
   /* ───────────── Synchronisation de la collection ───────────── */
-  let unsubState = null, saveTimer = null, syncApi = null;
+  let unsubState = null, saveTimer = null, syncApi = null, serverSynced = false;
+  const syncWaiters = [];
+  /* Résolu dès que l'état du compte a été lu sur le serveur (ou tout de suite sans compte). */
+  function whenSynced() { return (MOCK || !user || serverSynced) ? Promise.resolve() : new Promise(r => syncWaiters.push(r)); }
   function startSync(api) {
     syncApi = api;
-    /* ready() : appelé une fois, quand l'état du compte est connu (ou au bout de 4 s hors ligne). */
+    /* ready() : appelé une fois, quand l'état du compte est connu (ou au bout de 6 s hors ligne). */
     let readyDone = false;
     const ready = () => { if (readyDone) return; readyDone = true; if (api.ready) api.ready(); };
-    if (MOCK || !user) { setTimeout(ready, 300); return; }
+    if (MOCK || !user) { serverSynced = true; setTimeout(ready, 300); return; }
     stopSync();
-    setTimeout(ready, 4000);
+    serverSynced = false;
+    setTimeout(ready, 6000);
     const ref = userRef().collection('data').doc('state');
-    unsubState = ref.onSnapshot(snap => {
+    unsubState = ref.onSnapshot({ includeMetadataChanges: true }, snap => {
       if (snap.metadata.hasPendingWrites) return;
-      if (snap.metadata.fromCache && !readyDone) { setTimeout(ready, 1200); }
-      else Promise.resolve().then(ready);
+      const fromServer = !snap.metadata.fromCache;
       const local = syncApi.get();
-      if (!snap.exists) { if (local.updatedAtMs) pushNow(); return; }
-      const d = snap.data();
-      const r = d.updatedAtMs || 0, l = local.updatedAtMs || 0;
-      if (r > l) syncApi.apply(d);
-      else if (r < l) pushNow();
+      if (snap.exists) {
+        const d = snap.data();
+        const r = d.updatedAtMs || 0, l = local.updatedAtMs || 0;
+        /* apply() fusionne : la collection suit l'horodatage, les éclats suivent leur propre révision. */
+        const localAhead = syncApi.apply(d, r > l);
+        if (r < l || localAhead) pushNow();
+      } else if (local.updatedAtMs) pushNow();
+      if (fromServer && !serverSynced) { serverSynced = true; syncWaiters.splice(0).forEach(f => f()); Promise.resolve().then(ready); }
     }, e => console.warn('sync', e && e.code));
   }
-  function stopSync() { if (unsubState) unsubState(); unsubState = null; clearTimeout(saveTimer); }
+  function stopSync() { if (unsubState) unsubState(); unsubState = null; clearTimeout(saveTimer); saveTimer = null; }
   function queueSave() { if (MOCK || !user || !syncApi) return; clearTimeout(saveTimer); saveTimer = setTimeout(pushNow, 900); }
   function pushNow() {
-    if (MOCK || !user || !syncApi) return;
+    clearTimeout(saveTimer); saveTimer = null;
+    if (MOCK || !user || !syncApi) return Promise.resolve();
     const l = syncApi.get();
     const data = JSON.parse(JSON.stringify({ coll: l.coll || {}, prefs: l.prefs || {}, updatedAtMs: Math.round(l.updatedAtMs || Date.now()) }));
-    userRef().collection('data').doc('state').set(data).catch(e => console.warn('sauvegarde', e && e.code));
+    return userRef().collection('data').doc('state').set(data).catch(e => console.warn('sauvegarde', e && e.code));
   }
+  /* Envoie tout de suite ce qui attend, et attend la confirmation du serveur (avant une mise à jour). */
+  function flush(ms = 5000) {
+    if (MOCK || !user || !syncApi) return Promise.resolve();
+    return withTimeout(pushNow(), ms).catch(() => {});
+  }
+  /* L'appli passe en arrière-plan (installateur, changement d'appli) : rien ne doit rester en attente. */
+  document.addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) pushNow(); });
+  window.addEventListener('pagehide', () => { if (saveTimer) pushNow(); });
 
 
   /* ───────────── Amis & mode duo ───────────── */
@@ -606,7 +621,7 @@
     init, whenReady, signIn, cancelSignIn, signOut,
     onAuth(fn) { authSubs.add(fn); return () => authSubs.delete(fn); },
     loadProfile, saveProfile, isComplete: complete, ensurePlatform,
-    startSync, stopSync, queueSave, pushNow,
+    startSync, stopSync, queueSave, pushNow, flush, whenSynced,
     trackSession, startPresence, watchStats, nowParts,
     ensurePublic, getMember, searchMembers, watchFriends, addFriend, removeFriend, watchMemberColl, myCode, mockMe,
     checkAdmin, adminMembers, adminMember, giveShards, watchGifts,

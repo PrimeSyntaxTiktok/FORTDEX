@@ -1,5 +1,5 @@
 // FortDex — processus principal Electron (Windows).
-const { app, BrowserWindow, ipcMain, protocol, net, shell, Menu, Notification } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, net, shell, Menu, Notification, session } = require('electron');
 const path = require('path');
 const http = require('http');
 const { execFile } = require('child_process');
@@ -208,7 +208,7 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle('fortdex:check', () => { if (app.isPackaged) return autoUpdater.checkForUpdates().then(() => true).catch(e => { send({ status: 'error', message: String(e.message || e) }); return false; }); send({ status: 'uptodate' }); return true; });
-  ipcMain.handle('fortdex:install', () => { if (updateState.status === 'ready') setImmediate(() => autoUpdater.quitAndInstall(false, true)); });
+  ipcMain.handle('fortdex:install', () => { if (updateState.status === 'ready') { flushStorage(); setImmediate(() => autoUpdater.quitAndInstall(false, true)); } });
   ipcMain.handle('fortdex:state', () => updateState);
   ipcMain.handle('fortdex:open', (e, url) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); });
   ipcMain.handle('fortdex:signin', (e, opts) => signIn(opts));
@@ -230,4 +230,7 @@ app.whenReady().then(() => {
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 
+/* Écrit sur le disque les données de l'appli (éclats, collection) avant de fermer ou d'installer. */
+function flushStorage() { try { session.defaultSession.flushStorageData(); } catch (e) { /* rien à écrire */ } }
+app.on('before-quit', flushStorage);
 app.on('window-all-closed', () => app.quit());

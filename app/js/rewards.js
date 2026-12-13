@@ -1,7 +1,7 @@
 /* FortDex — récompenses de connexion : série journalière, éclats, objets à débloquer.
    L'état vit dans PREFS.rw (synchronisé avec le compte via prefs) :
    { s: série en cours, b: meilleure série, d: dernier jour récupéré (AAAA-MM-JJ), p: éclats, t: jours récupérés au total,
-     own: [objets possédés], eq: { bn: bannière, ti: titre } } */
+     own: [objets possédés], eq: { bn: bannière, ti: titre }, r: révision (+1 à chaque changement, sert à fusionner les appareils) } */
 (function () {
   'use strict';
 
@@ -62,10 +62,16 @@
   function norm(rw) {
     rw = rw && typeof rw === 'object' ? rw : {};
     return {
-      s: Math.max(0, rw.s | 0), b: Math.max(0, rw.b | 0), d: typeof rw.d === 'string' ? rw.d : '', p: Math.max(0, rw.p | 0), t: Math.max(0, rw.t | 0),
+      r: Math.max(0, rw.r | 0), s: Math.max(0, rw.s | 0), b: Math.max(0, rw.b | 0), d: typeof rw.d === 'string' ? rw.d : '', p: Math.max(0, rw.p | 0), t: Math.max(0, rw.t | 0),
       own: Array.isArray(rw.own) ? rw.own.filter(id => BY_ID[id]) : [],
       eq: Object.assign({ bn: 'bn-defaut', ti: 'ti-aucun' }, rw.eq && typeof rw.eq === 'object' ? rw.eq : {}),
     };
+  }
+  /* Entre deux états d'éclats, le plus récent : révision, puis jours récupérés, objets, solde. */
+  function newer(a, b) {
+    const ka = [a.r, a.t, a.own.length, a.p], kb = [b.r, b.t, b.own.length, b.p];
+    for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] > kb[i] ? 1 : -1;
+    return 0;
   }
   const owns = (rw, id) => FREE.includes(id) || rw.own.includes(id);
   const canClaim = (rw, today = dayKey()) => rw.d !== today;
@@ -102,5 +108,5 @@
     return MILESTONES.find(m => !rw.own.includes(m.item) && m.days > s) || null;
   }
 
-  window.Rewards = { STEPS, MILESTONES, ITEMS, BY_ID, dayKey, shift, norm, owns, canClaim, liveStreak, lostStreak, nextStep, claim, buy, nextMilestone };
+  window.Rewards = { STEPS, MILESTONES, ITEMS, BY_ID, dayKey, shift, norm, newer, owns, canClaim, liveStreak, lostStreak, nextStep, claim, buy, nextMilestone };
 })();

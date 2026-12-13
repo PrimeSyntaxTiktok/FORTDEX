@@ -1,1 +1,1 @@
-window.FORTDEX_VERSION = '1.8.5';
+window.FORTDEX_VERSION = '1.8.6';
