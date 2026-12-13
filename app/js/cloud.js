@@ -270,11 +270,17 @@
   let unsubState = null, saveTimer = null, syncApi = null;
   function startSync(api) {
     syncApi = api;
-    if (MOCK || !user) return;
+    /* ready() : appelé une fois, quand l'état du compte est connu (ou au bout de 4 s hors ligne). */
+    let readyDone = false;
+    const ready = () => { if (readyDone) return; readyDone = true; if (api.ready) api.ready(); };
+    if (MOCK || !user) { setTimeout(ready, 300); return; }
     stopSync();
+    setTimeout(ready, 4000);
     const ref = userRef().collection('data').doc('state');
     unsubState = ref.onSnapshot(snap => {
       if (snap.metadata.hasPendingWrites) return;
+      if (snap.metadata.fromCache && !readyDone) { setTimeout(ready, 1200); }
+      else Promise.resolve().then(ready);
       const local = syncApi.get();
       if (!snap.exists) { if (local.updatedAtMs) pushNow(); return; }
       const d = snap.data();
@@ -401,7 +407,7 @@
     if (MOCK) { setTimeout(() => cb({ mock: true }), 120); return () => {}; }
     if (!user) return () => {};
     return db.collection('fortdexUsers').doc(uid).collection('data').doc('state').onSnapshot(
-      s => cb(s.exists ? { coll: s.data().coll || {}, updatedAtMs: s.data().updatedAtMs || 0 } : { coll: {} }),
+      s => cb(s.exists ? { coll: s.data().coll || {}, updatedAtMs: s.data().updatedAtMs || 0, rw: (s.data().prefs || {}).rw || null } : { coll: {} }),
       e => cb({ error: (e && e.code) || 'error' }));
   }
   const myCode = () => (profile && profile.regNumber) || (MOCK ? 42 : null);

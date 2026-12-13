@@ -38,7 +38,7 @@
   const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="rgba(255,255,255,.22)" d="M50 12c18 0 30 13 30 30v40l-8-5-7 5-8-5-7 5-8-5-7 5-8-5-7 5V42c0-17 12-30 30-30z"/><text x="50" y="58" font-size="30" font-family="Arial" font-weight="900" text-anchor="middle" fill="rgba(255,255,255,.55)">?</text></svg>');
 
   /* ───────────── Préférences & langue ───────────── */
-  const SYNCED = ['lang', 'showEn', 'theme', 'motion', 'xmasAuto'];
+  const SYNCED = ['lang', 'showEn', 'theme', 'motion', 'xmasAuto', 'rw'];
   const savedPrefs = store.get(LS.prefs, {});
   let PREFS = Object.assign({ showEn: true, motion: true, theme: 'nuit', xmasAuto: true, autoUpdate: true, langChosen: false, lang: /^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en' }, savedPrefs);
   if ('reduceMotion' in savedPrefs && !('motion' in savedPrefs)) PREFS.motion = !savedPrefs.reduceMotion;
@@ -47,11 +47,14 @@
   const L = (fr, en) => (EN() ? en : fr);
   const LOC = () => (EN() ? 'en-GB' : 'fr-FR');
   const fmtNum = n => n == null ? '—' : Number(n).toLocaleString(LOC());
+  const RW = () => (PREFS.rw = Rewards.norm(PREFS.rw));
   function savePrefs(syncKey) {
     store.set(LS.prefs, PREFS);
     if (syncKey && SYNCED.includes(syncKey)) { COLL.updatedMs = Date.now(); store.set(LS.coll, COLL); Cloud.queueSave(); }
   }
-  const effectiveTheme = () => (PREFS.xmasAuto && FX.isDecember()) ? 'noel' : PREFS.theme;
+  /* Fonds à débloquer : un fond verrouillé non possédé retombe sur Nuit. */
+  const themeOwned = id => { const th = FX.THEMES.find(x => x.id === id); return !!th && (!th.lock || Rewards.owns(RW(), 'th-' + id)); };
+  const effectiveTheme = () => (PREFS.xmasAuto && FX.isDecember()) ? 'noel' : (themeOwned(PREFS.theme) ? PREFS.theme : 'nuit');
   const applyTheme = () => FX.apply(effectiveTheme(), PREFS.motion);
 
   /* ───────────── Données ───────────── */
@@ -509,8 +512,7 @@
     return `${pageHead(L('Réglages', 'Settings'))}
     <div class="settings">
       <div class="panel setting account">
-        <div class="acc-head"><div class="acc-av">${user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span>${esc(initials.toUpperCase() || 'F')}</span></div>
-          <div><b>${esc(p.pseudo || '')}</b><small>${esc([p.firstName, p.lastName].filter(Boolean).join(' '))}</small>${p.regNumber ? `<small class="reg">${L('Inscrit n°', 'Member #')}${fmtNum(p.regNumber)}</small>` : ''}</div></div>
+        ${playerCard({ pseudo: p.pseudo, reg: p.regNumber, photo: user.photoURL, initials: initials.toUpperCase(), sub: [p.firstName, p.lastName].filter(Boolean).join(' ') }, RW())}
         <div class="kv"><span>${L('Compte Google', 'Google account')}</span><b>${esc(user.email || '—')}</b></div>
         <div class="kv"><span>${L('Ville', 'City')}</span><b>${esc([p.city, p.country].filter(Boolean).join(', ') || '—')}</b></div>
         <div class="btns"><button class="btn" data-act="edit-profile">${ICON.edit} ${L('Modifier', 'Edit')}</button><button class="btn danger" data-act="signout">${ICON.logout} ${L('Se déconnecter', 'Sign out')}</button></div>
@@ -526,7 +528,7 @@
       </div>
       <div class="panel setting wide">
         <h3 class="h-display">${L('Thème', 'Theme')}</h3>
-        <div class="themes">${FX.THEMES.map(t => `<button class="theme-opt ${effectiveTheme() === t.id ? 'on' : ''}" data-theme="${t.id}" style="--a:${t.sw[0]};--b:${t.sw[1]}"><i></i><span>${esc(EN() ? t.en : t.fr)}</span></button>`).join('')}</div>
+        <div class="themes">${FX.THEMES.filter(t => themeOwned(t.id)).map(t => `<button class="theme-opt ${effectiveTheme() === t.id ? 'on' : ''}" data-theme="${t.id}" style="--a:${t.sw[0]};--b:${t.sw[1]}"><i></i><span>${esc(EN() ? t.en : t.fr)}</span></button>`).join('')}</div>
         <label class="switch"><span>${L('Animations', 'Animations')}</span><input type="checkbox" data-pref="motion" ${PREFS.motion ? 'checked' : ''}></label>
         <label class="switch"><span>${L('Noël automatique en décembre', 'Christmas theme in December')}</span><input type="checkbox" data-pref="xmasAuto" ${PREFS.xmasAuto ? 'checked' : ''}></label>
         ${dec && PREFS.xmasAuto ? '' : ''}
@@ -728,7 +730,9 @@
     const me = (Cloud.profile && Cloud.profile.pseudo) || L('Toi', 'You');
     if (!['ineed', 'heneeds', 'none'].includes(DUO.filter)) DUO.filter = 'heneeds';
     const card = (k, cls) => `<button class="panel kpi duo-k ${cls} ${DUO.filter === k ? 'on' : ''}" data-duof="${k}"><span class="duo-txt">${duoTxt(k, n[k], f.pseudo, x => `<b>${x}</b>`)}</span></button>`;
-    let html = `<div class="duo-bars panel">
+    const meP = Cloud.profile || {};
+    let html = `<div class="duo-cards">${playerCard({ pseudo: meP.pseudo || me, reg: meP.regNumber }, RW(), true)}${playerCard({ pseudo: f.pseudo, reg: f.regNumber }, Rewards.norm(w.rw), true)}</div>
+      <div class="duo-bars panel">
         <div class="duo-bar"><span class="lbl">${esc(me)}</span><div class="track"><i style="width:${pct(n.mine, n.total)}%"></i></div><span class="v">${n.mine}/${n.total}</span></div>
         <div class="duo-bar his"><span class="lbl">${esc(f.pseudo)}</span><div class="track"><i style="width:${pct(n.his, n.total)}%"></i></div><span class="v">${n.his}/${n.total}</span></div>
         <div class="duo-tools"><select class="select" data-duos><option value="all">${L('Toutes les saisons', 'All seasons')}</option>${spriteSeasons().slice().reverse().map(s => `<option value="${s.id}" ${season === s.id ? 'selected' : ''}>${esc(seasonShort(s.id))} — ${esc(seasonNm(s))}</option>`).join('')}</select><div class="seg duo-mode"><button class="${mode === 'f' ? 'on' : ''}" data-duom="f">${ICON.chk} ${L('Obtenues', 'Owned')}</button><button class="${mode === 'm' ? 'on' : ''}" data-duom="m">${ICON.crown} ${L('Maîtrisées', 'Mastered')}</button></div></div>
@@ -875,7 +879,7 @@
   }
   function applyLang() {
     document.documentElement.lang = EN() ? 'en' : 'fr';
-    const names = { esprits: L('Esprits', 'Sprites'), saisons: L('Saisons', 'Seasons'), collection: L('Collection', 'Collection'), amis: L('Amis', 'Friends'), stats: L('Stats', 'Stats'), parametres: L('Réglages', 'Settings') };
+    const names = { esprits: L('Esprits', 'Sprites'), saisons: L('Saisons', 'Seasons'), collection: L('Collection', 'Collection'), amis: L('Amis', 'Friends'), stats: L('Stats', 'Stats'), parametres: L('Réglages', 'Settings'), recompenses: L('Récompenses', 'Rewards') };
     $$('#nav a').forEach(a => { const s = a.querySelector('span'); if (s && names[a.dataset.route]) s.textContent = names[a.dataset.route]; });
     $('#globalSearch').placeholder = L('Rechercher un esprit, un effet, une variante…', 'Search a sprite, an effect, a variant…');
     $('#sidebarFoot').innerHTML = `<b>FortDex ${esc(Platform.version)}</b><br>${L('Application de fan non officielle.', 'Unofficial fan app.')}`;
@@ -948,6 +952,14 @@
       if (id !== 'noel' && PREFS.xmasAuto && FX.isDecember()) { PREFS.xmasAuto = false; }
       savePrefs('theme'); applyTheme(); render(true); return;
     }
+    const rwc = t.closest('[data-rw-claim]');
+    if (rwc) { ev.preventDefault(); rwClaim(); return; }
+    const rwb = t.closest('[data-rw-buy]');
+    if (rwb) { ev.preventDefault(); rwBuy(rwb.dataset.rwBuy); return; }
+    const rwe = t.closest('[data-rw-eq]');
+    if (rwe) { ev.preventDefault(); rwEquip(rwe.dataset.rwEq); return; }
+    const rwt = t.closest('[data-rw-tab]');
+    if (rwt) { RWTAB = rwt.dataset.rwTab; render(true); return; }
     const href = t.closest('[data-href]');
     if (href && !t.closest('a')) { location.hash = href.dataset.href; return; }
     const link = t.closest('[data-link]');
@@ -1109,9 +1121,158 @@
     if (d.prefs && typeof d.prefs === 'object') { SYNCED.forEach(k => { if (d.prefs[k] !== undefined) PREFS[k] = d.prefs[k]; }); store.set(LS.prefs, PREFS); }
     if (PREFS.lang !== langBefore) applyLang();
     if (effectiveTheme() !== themeBefore || PREFS.motion !== motionBefore) applyTheme();
+    paintRwChip();
     if (Gate.open) return;
     if (openId) openDetail(openId, true);
     render(true);
+  }
+
+  /* ───────────── Récompenses de connexion ───────────── */
+  const RWICON = {
+    flame: '<svg viewBox="0 0 24 24" class="rw-flame"><path d="M13.5 1.7s.7 2.6.7 4.7c0 2-1.3 3.7-3.4 3.7S7.4 8.5 7.4 6.4l.1-.4A10 10 0 0 0 4 13.6 8 8 0 0 0 12 21.6a8 8 0 0 0 8-8c0-5.4-2.6-10.2-6.5-11.9zM11.7 18.6a2.8 2.8 0 0 1-2.9-2.8c0-1.4.9-2.4 2.4-2.7 1.5-.3 3.1-1 3.9-2.2.4 1.2.6 2.5.6 3.8a3.9 3.9 0 0 1-4 3.9z"/></svg>',
+    shard: '<svg viewBox="0 0 24 24" class="rw-shard"><path d="M12 2 4 9l8 13 8-13zm0 3.2L16.8 9H7.2z"/></svg>',
+    chest: '<svg viewBox="0 0 24 24"><path d="M4 9a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v1H4zm0 3h7v2h2v-2h7v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h8V8a4 4 0 0 0-8 0z"/></svg>',
+  };
+  let RWTAB = 'bn', rwShownDay = '', rwConfirm = null;
+  const itemName = it => it ? L(it.fr, it.en) : '';
+  const shardTxt = n => `${RWICON.shard}<b>${fmtNum(n)}</b>`;
+  function playerCard(info, rw, compact) {
+    const bn = Rewards.owns(rw, rw.eq.bn) ? rw.eq.bn : 'bn-defaut';
+    const ti = Rewards.owns(rw, rw.eq.ti) && rw.eq.ti !== 'ti-aucun' ? Rewards.BY_ID[rw.eq.ti] : null;
+    const ini = (info.initials || String(info.pseudo || '?').slice(0, 1)).toUpperCase();
+    const st = Rewards.liveStreak(rw);
+    const sub = [info.sub, info.reg ? `${L('Inscrit n°', 'Member #')}${fmtNum(info.reg)}` : ''].filter(Boolean).join(' · ');
+    return `<div class="pcard bn ${bn} ${compact ? 'compact' : ''}">
+      <div class="pc-av">${info.photo ? `<img src="${esc(info.photo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span>${esc(ini)}</span></div>
+      <div class="pc-txt"><b>${esc(info.pseudo || '')}</b>${ti ? `<em class="pc-title">${esc(itemName(ti))}</em>` : ''}${sub ? `<small>${esc(sub)}</small>` : ''}</div>
+      <div class="pc-streak ${st ? 'on' : ''}" title="${L('Série de connexions', 'Login streak')}">${RWICON.flame}<b>${st}</b></div>
+    </div>`;
+  }
+  function stepTrack(rw, claimedToday) {
+    const cur = Rewards.nextStep(rw);
+    return `<div class="rw-track">${Rewards.STEPS.map((g, i) => {
+      const n = i + 1, done = n < cur || (n === cur && claimedToday), today = n === cur;
+      return `<div class="rw-step ${done ? 'done' : ''} ${today ? 'today' : ''} ${n === 7 ? 'big' : ''}"><span class="rw-day">${L('Jour', 'Day')} ${n}</span><i>${n === 7 ? RWICON.chest : RWICON.shard}</i><b>+${g}</b>${done ? `<em>${ICON.chk}</em>` : ''}</div>`;
+    }).join('')}</div>`;
+  }
+  function untilMidnight() {
+    const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.round((m - n) / 60000));
+    return `${Math.floor(s / 60)} h ${String(s % 60).padStart(2, '0')}`;
+  }
+  function itemPreview(it) {
+    if (it.type === 'bn') return `<div class="bn ${it.id} rw-prev"></div>`;
+    if (it.type === 'th') { const th = FX.THEMES.find(x => x.id === it.theme); return `<div class="rw-prev th-prev" style="--a:${th.sw[0]};--b:${th.sw[1]}"><i></i></div>`; }
+    return `<div class="rw-prev ti-prev"><em>${esc(itemName(it))}</em></div>`;
+  }
+  function isEquipped(rw, it) {
+    if (it.type === 'th') return effectiveTheme() === it.theme;
+    return rw.eq[it.type] === it.id;
+  }
+  views.recompenses = function () {
+    const rw = RW(), today = Rewards.dayKey(), can = Rewards.canClaim(rw, today), st = Rewards.liveStreak(rw, today);
+    const nm = Rewards.nextMilestone(rw, today), p = Cloud.profile || {}, user = Cloud.user || {};
+    const tabs = [['bn', L('Bannières', 'Banners')], ['th', L('Fonds', 'Backgrounds')], ['ti', L('Titres', 'Titles')]];
+    const items = Rewards.ITEMS.filter(it => it.type === RWTAB);
+    const ms = Rewards.MILESTONES;
+    return `${pageHead(L('Récompenses', 'Rewards'), `<div class="rw-wallet">${shardTxt(rw.p)}</div>`)}
+    <div class="rw-top">
+      ${playerCard({ pseudo: p.pseudo, reg: p.regNumber, photo: user.photoURL }, rw)}
+      <div class="panel rw-streak">
+        <div class="rw-sh">
+          <div class="rw-big ${st ? 'on' : ''}">${RWICON.flame}<b>${st}</b><span>${L(st > 1 ? 'jours' : 'jour', st > 1 ? 'days' : 'day')}</span></div>
+          <div class="rw-kv"><span>${L('Record', 'Best')}</span><b>${rw.b}</b></div>
+          <div class="rw-kv"><span>${L('Total', 'Total')}</span><b>${rw.t}</b></div>
+          ${can ? `<button class="btn primary rw-claim" data-rw-claim>${L('Récupérer', 'Claim')} +${Rewards.STEPS[Rewards.nextStep(rw, today) - 1]}</button>` : `<span class="pill rw-wait">${L('Prochaine dans', 'Next in')} ${untilMidnight()}</span>`}
+        </div>
+        ${stepTrack(rw, !can)}
+        ${nm ? `<div class="rw-next"><span>${RWICON.lock} ${nm.days} ${L('jours', 'days')} · ${esc(itemName(Rewards.BY_ID[nm.item]))}</span><div class="track"><i style="width:${Math.min(100, Math.round(st / nm.days * 100))}%"></i></div></div>` : ''}
+      </div>
+    </div>
+    <section class="sgroup">
+      <header class="sgroup-head"><h2 class="h-display">${L('Paliers', 'Milestones')}</h2></header>
+      <div class="rw-miles">${ms.map(m => { const it = Rewards.BY_ID[m.item], got = rw.own.includes(m.item); return `<div class="rw-mile ${got ? 'got' : ''}">${itemPreview(it)}<b>${m.days} ${L('j', 'd')}</b><span>${esc(itemName(it))}</span>${got ? `<em>${ICON.chk}</em>` : `<em class="lk">${RWICON.lock}</em>`}</div>`; }).join('')}</div>
+    </section>
+    <section class="sgroup">
+      <header class="sgroup-head"><h2 class="h-display">${L('Boutique', 'Shop')}</h2><div class="seg rw-tabs">${tabs.map(([k, l]) => `<button class="${RWTAB === k ? 'on' : ''}" data-rw-tab="${k}">${l}</button>`).join('')}</div></header>
+      <div class="rw-shop">${items.map(it => {
+        const own = Rewards.owns(rw, it.id), eq = own && isEquipped(rw, it);
+        let btn;
+        if (eq) btn = `<button class="btn sm on" disabled>${ICON.chk} ${L('Équipé', 'Equipped')}</button>`;
+        else if (own) btn = `<button class="btn sm" data-rw-eq="${it.id}">${L('Équiper', 'Equip')}</button>`;
+        else if (it.price == null) btn = `<span class="pill">${RWICON.lock} ${L('Palier', 'Milestone')}</span>`;
+        else btn = `<button class="btn sm ${rwConfirm === it.id ? 'primary' : ''} rw-buy" data-rw-buy="${it.id}" ${rw.p < it.price ? 'disabled' : ''}>${rwConfirm === it.id ? L('Confirmer', 'Confirm') : shardTxt(it.price)}</button>`;
+        return `<div class="rw-item ${own ? 'own' : ''} ${eq ? 'eq' : ''}">${itemPreview(it)}<div class="rw-it"><b>${esc(itemName(it))}</b>${btn}</div></div>`;
+      }).join('')}</div>
+    </section>`;
+  };
+  function paintRwChip() {
+    if (!DB || document.body.classList.contains('gated')) return;
+    const rw = RW(), can = Rewards.canClaim(rw), st = Rewards.liveStreak(rw);
+    const box = $('#topbarActions');
+    if (box) box.innerHTML = `<a class="rw-chip ${can ? 'ready' : ''} ${st ? 'on' : ''}" href="#/recompenses" title="${L('Récompenses', 'Rewards')}">${RWICON.flame}<b>${st}</b><span class="sep"></span>${shardTxt(rw.p)}</a>`;
+    const d = $('#navRwDot'); if (d) d.hidden = !can;
+  }
+  function rwDialog(res) {
+    const rw = RW();
+    if (res) {
+      const un = res.unlocked.map(id => Rewards.BY_ID[id]);
+      dialog(`<div class="rw-dlg done">
+        <div class="rw-burst">${res.step === 7 ? RWICON.chest : RWICON.shard}</div>
+        <h2 class="h-display">+${res.gain} ${L('éclats', 'shards')}</h2>
+        <div class="rw-big on">${RWICON.flame}<b>${res.streak}</b><span>${L(res.streak > 1 ? 'jours' : 'jour', res.streak > 1 ? 'days' : 'day')}</span></div>
+        ${stepTrack(rw, true)}
+        ${un.length ? `<div class="rw-unlock">${un.map(it => `<div class="rw-mile got">${itemPreview(it)}<span>${esc(itemName(it))}</span></div>`).join('')}</div>` : ''}
+        <div class="row-btns"><button class="btn" data-close>${L('Fermer', 'Close')}</button><a class="btn primary" href="#/recompenses" data-closeafter>${L('Boutique', 'Shop')}</a></div>
+      </div>`);
+      return;
+    }
+    const lost = Rewards.lostStreak(rw), step = Rewards.nextStep(rw);
+    dialog(`<div class="rw-dlg">
+      <h2 class="h-display">${L('Connexion du jour', 'Daily login')}</h2>
+      ${lost ? `<span class="pill rw-lost">${RWICON.flame} ${L(`Série perdue : ${lost} jours`, `Streak lost: ${lost} days`)}</span>` : ''}
+      ${stepTrack(rw, false)}
+      <div class="row-btns"><button class="btn primary rw-claim" data-rw-claim>${L('Récupérer', 'Claim')} +${Rewards.STEPS[step - 1]}</button></div>
+    </div>`);
+  }
+  function rwClaim() {
+    const res = Rewards.claim(RW());
+    if (!res) { paintRwChip(); return; }
+    rwShownDay = Rewards.dayKey();
+    savePrefs('rw'); paintRwChip();
+    if (['recompenses', 'parametres', 'duo'].includes(ROUTE.name)) render(true);
+    rwDialog(res);
+  }
+  function rwBuy(id) {
+    const it = Rewards.BY_ID[id], rw = RW();
+    if (rwConfirm !== id) { rwConfirm = id; render(true); clearTimeout(rwBuy.t); rwBuy.t = setTimeout(() => { if (rwConfirm === id) { rwConfirm = null; if (ROUTE.name === 'recompenses') render(true); } }, 4000); return; }
+    rwConfirm = null;
+    if (!Rewards.buy(rw, id)) { toast(L('Pas assez d’éclats.', 'Not enough shards.'), 'err'); render(true); return; }
+    savePrefs('rw'); rwEquip(id);
+    toast(L(`${itemName(it)} débloqué !`, `${itemName(it)} unlocked!`), 'ok');
+  }
+  function rwEquip(id) {
+    const it = Rewards.BY_ID[id], rw = RW();
+    if (!it || !Rewards.owns(rw, id)) return;
+    if (it.type === 'th') {
+      PREFS.theme = it.theme;
+      if (PREFS.xmasAuto && FX.isDecember()) PREFS.xmasAuto = false;
+      savePrefs('theme'); applyTheme();
+    } else { rw.eq[it.type] = id; savePrefs('rw'); }
+    paintRwChip(); render(true);
+  }
+  function rwMaybeOffer() {
+    paintRwChip();
+    const today = Rewards.dayKey();
+    if (Gate.open || !Rewards.canClaim(RW(), today) || rwShownDay === today) return;
+    if (!$('#modal').hidden) { setTimeout(rwMaybeOffer, 5000); return; }
+    rwShownDay = today; rwDialog();
+  }
+  function rwReady() {
+    RW(); paintRwChip();
+    setTimeout(rwMaybeOffer, 600);
+    setInterval(() => { if (!document.hidden) rwMaybeOffer(); }, 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(rwMaybeOffer, 1500); });
   }
 
   /* ───────────── Démarrage ───────────── */
@@ -1194,7 +1355,7 @@
     applyLang();
     adoptOwner(user.uid);
     COLL = migrateColl(store.get(LS.coll, {}));
-    Cloud.startSync({ get: () => ({ coll: COLL.sprites, prefs: syncedPrefs(), updatedAtMs: COLL.updatedMs || 0 }), apply: applyRemote });
+    Cloud.startSync({ get: () => ({ coll: COLL.sprites, prefs: syncedPrefs(), updatedAtMs: COLL.updatedMs || 0 }), apply: applyRemote, ready: rwReady });
     Cloud.ensurePlatform();
     Cloud.trackSession();
     Cloud.startPresence();

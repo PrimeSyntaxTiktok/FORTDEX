@@ -10,6 +10,11 @@
     { id: 'neon', fr: 'Néon', en: 'Neon', sw: ['#14041f', '#ff3fd2'] },
     { id: 'sunset', fr: 'Coucher de soleil', en: 'Sunset', sw: ['#2a0c12', '#ff8a3d'] },
     { id: 'glace', fr: 'Glace', en: 'Ice', sw: ['#071a26', '#7fe3ff'] },
+    /* Fonds à débloquer avec les récompenses (lock = id de l'objet dans Rewards) */
+    { id: 'abysses', fr: 'Abysses', en: 'Abyss', sw: ['#021219', '#19d3c5'], lock: true },
+    { id: 'matrice', fr: 'Matrice', en: 'Matrix', sw: ['#020d06', '#36f07a'], lock: true },
+    { id: 'royal', fr: 'Royal', en: 'Royal', sw: ['#140d02', '#ffcf4a'], lock: true },
+    { id: 'prisme', fr: 'Prisme', en: 'Prism', sw: ['#0d0a1c', '#ff6bd5'], lock: true },
   ];
   const isDecember = () => new Date().getMonth() === 11;
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -229,6 +234,107 @@
             c.y += c.vy * dt; c.rot += c.vr * dt;
             if (c.y - c.r > H) { c.y = -c.r; c.x = Math.random() * W; }
             drawCrystal(c.x, c.y, c.r, c.rot, c.a);
+          }
+          ctx.globalAlpha = 1;
+        },
+      };
+    },
+    abysses: () => {
+      let bubbles, motes;
+      return {
+        init() {
+          bubbles = Array.from({ length: density(2.5, 16, 50) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rnd(1.5, 6), vy: rnd(14, 38), p: rnd(0, TAU), a: rnd(.15, .45) }));
+          motes = starsLayer(density(4, 30, 90), .5);
+        },
+        frame(t, dt) {
+          ctx.clearRect(0, 0, W, H);
+          for (let i = 0; i < 4; i++) { /* rayons de lumière depuis la surface */
+            const x = W * (.15 + i * .25) + Math.sin(t * .2 + i) * 60, w = 90 + 40 * Math.sin(t * .3 + i * 2);
+            const g = ctx.createLinearGradient(0, 0, 0, H * .9);
+            g.addColorStop(0, 'rgba(90,240,220,.10)'); g.addColorStop(1, 'rgba(90,240,220,0)');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w * .3, 0); ctx.lineTo(x + w * .3, 0); ctx.lineTo(x + w * 1.6, H * .9); ctx.lineTo(x - w * .6, H * .9); ctx.closePath(); ctx.fill();
+          }
+          drawStars(motes, t, '#8ff5ea');
+          ctx.strokeStyle = '#aef8f0'; ctx.lineWidth = 1;
+          for (const b of bubbles) {
+            b.y -= b.vy * dt; if (b.y < -10) { b.y = H + 10; b.x = Math.random() * W; }
+            ctx.globalAlpha = b.a; ctx.beginPath(); ctx.arc(b.x + Math.sin(b.p + t * 1.3) * 8, b.y, b.r, 0, TAU); ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        },
+      };
+    },
+    matrice: () => {
+      let cols, fs;
+      const glyphs = 'アイウエオカキクケコサシスセソ0123456789FORTDEX';
+      return {
+        init() {
+          fs = Math.max(12, Math.round(Math.min(W, H) / 55));
+          cols = Array.from({ length: Math.ceil(W / (fs * 1.6)) }, (_, i) => ({ x: i * fs * 1.6, y: Math.random() * H, v: rnd(30, 90), len: Math.round(rnd(6, 18)), seed: Math.random() * 1000 }));
+        },
+        frame(t, dt) {
+          ctx.clearRect(0, 0, W, H);
+          ctx.font = `${fs}px monospace`; ctx.textAlign = 'center';
+          for (const c of cols) {
+            c.y += c.v * dt; if (c.y - c.len * fs > H) { c.y = -rnd(0, H * .5); c.v = rnd(30, 90); }
+            for (let k = 0; k < c.len; k++) {
+              const y = c.y - k * fs; if (y < -fs || y > H + fs) continue;
+              const g = glyphs[Math.floor(c.seed + k * 7 + t * (k === 0 ? 9 : 2)) % glyphs.length];
+              ctx.globalAlpha = k === 0 ? .55 : .28 * (1 - k / c.len);
+              ctx.fillStyle = k === 0 ? '#d8ffe4' : '#36f07a';
+              ctx.fillText(g, c.x, y);
+            }
+          }
+          ctx.globalAlpha = 1;
+        },
+      };
+    },
+    royal: () => {
+      let dust, stars;
+      return {
+        init() {
+          stars = starsLayer(density(3, 24, 70), .7);
+          dust = Array.from({ length: density(5, 36, 110) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rnd(.6, 2.2), vy: rnd(6, 22), vx: rnd(-8, 8), p: rnd(0, TAU), a: rnd(.3, .9) }));
+        },
+        frame(t, dt) {
+          ctx.clearRect(0, 0, W, H);
+          const g = ctx.createRadialGradient(W * .5, -H * .1, 0, W * .5, -H * .1, Math.max(W, H) * .8);
+          g.addColorStop(0, 'rgba(255,207,74,.16)'); g.addColorStop(1, 'rgba(255,207,74,0)');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          drawStars(stars, t, '#fff3c4');
+          for (const d of dust) {
+            d.y += d.vy * dt; d.x += d.vx * dt;
+            if (d.y > H + 6) { d.y = -6; d.x = Math.random() * W; }
+            const s = .5 + .5 * Math.sin(d.p + t * 3);
+            ctx.globalAlpha = d.a * s; ctx.fillStyle = s > .9 ? '#fffbe6' : '#ffcf4a';
+            ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        },
+      };
+    },
+    prisme: () => {
+      let shards, stars;
+      return {
+        init() {
+          stars = starsLayer(density(4, 30, 90), .8);
+          shards = Array.from({ length: density(1.6, 10, 28) }, () => ({ x: Math.random() * W, y: Math.random() * H, s: rnd(10, 34), rot: rnd(0, TAU), vr: rnd(-.25, .25), vy: rnd(-12, -4), h: rnd(0, 360) }));
+        },
+        frame(t, dt) {
+          ctx.clearRect(0, 0, W, H);
+          for (let i = 0; i < 3; i++) {
+            const x = W * (.2 + .3 * i) + Math.sin(t * .15 + i) * W * .1, y = H * (.3 + .2 * Math.cos(t * .12 + i * 2));
+            const g = ctx.createRadialGradient(x, y, 0, x, y, Math.min(W, H) * .55);
+            g.addColorStop(0, `hsla(${(t * 20 + i * 120) % 360},90%,65%,.10)`); g.addColorStop(1, 'hsla(0,0%,0%,0)');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          }
+          drawStars(stars, t, '#fff');
+          for (const s of shards) {
+            s.y += s.vy * dt; s.rot += s.vr * dt; if (s.y < -s.s) { s.y = H + s.s; s.x = Math.random() * W; }
+            ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+            ctx.globalAlpha = .18; ctx.fillStyle = `hsl(${(s.h + t * 30) % 360},90%,70%)`;
+            ctx.beginPath(); ctx.moveTo(0, -s.s); ctx.lineTo(s.s * .5, 0); ctx.lineTo(0, s.s * .7); ctx.lineTo(-s.s * .45, 0); ctx.closePath(); ctx.fill();
+            ctx.restore();
           }
           ctx.globalAlpha = 1;
         },
