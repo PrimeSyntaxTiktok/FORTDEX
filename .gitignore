@@ -31,3 +31,6 @@ relay/.admin-key
 FIREBASE-REGLES-ET-CHANGEMENTS.txt
 
 FIREBASE-REGLES-A-COLLER.txt
+
+# Images sources de la boutique (PNG d origine, trop lourdes)
+captures/

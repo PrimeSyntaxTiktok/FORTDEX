@@ -2,6 +2,30 @@
 (function () {
   'use strict';
 
+  /* [nom FR, nom EN, fond, accent, second, effets par-dessus l'image] */
+  const BR = [
+    ['Île sous la tempête', 'Stormy island', '#04121a', '#2fd3c8', '#b07bff', 'mist flash'],
+    ['Pluie de ravitaillement', 'Supply rain', '#041416', '#ff9a3d', '#4dc3ff', 'drift mist'],
+    ['Forêt au butin', 'Loot forest', '#040c08', '#ffc23d', '#5cff8a', 'fireflies'],
+    ['Grotte aux trésors', 'Treasure cave', '#08090a', '#ffc23d', '#4de0ff', 'sparkle drift'],
+    ['Saut au crépuscule', 'Sunset dive', '#120814', '#ff8a3d', '#c77bff', 'mist drift'],
+    ['Chantier', 'Building site', '#0a0a10', '#4d8cff', '#ffb347', 'dust'],
+    ['Ciel fracturé', 'Fractured sky', '#040818', '#3d8bff', '#b07bff', 'stars flash'],
+    ['Ville sous l’orage', 'Storm city', '#0a0614', '#b05bff', '#ff5a9a', 'rain flash'],
+    ['Tornade du désert', 'Desert twister', '#140804', '#ff8a3d', '#ffd08a', 'dust'],
+    ['Base des glaces', 'Ice base', '#040a14', '#4dc3ff', '#dbe8ff', 'snow'],
+    ['Marais lumineux', 'Glowing swamp', '#030c0a', '#5cffb0', '#b6ff5c', 'fireflies mist'],
+    ['Île volcanique', 'Volcanic island', '#120504', '#ff5a1f', '#ffc23d', 'embers'],
+    ['Plage des planeurs', 'Glider beach', '#140a0a', '#ff9a4d', '#2fd3c8', 'drift'],
+    ['Laboratoire', 'Laboratory', '#08061a', '#b07bff', '#3de0ff', 'bubbles'],
+    ['Après la bataille', 'Aftermath', '#0c0610', '#c77bff', '#ff6a3d', 'embers mist'],
+    ['Décollage nocturne', 'Night launch', '#040616', '#4d8cff', '#ff9a4d', 'stars'],
+    ['Vallée des ruines', 'Ruins valley', '#04100a', '#5cd67a', '#ffd08a', 'drift mist'],
+    ['Port au crépuscule', 'Dusk harbor', '#0c0816', '#ff7a3d', '#9a6bff', 'rain'],
+    ['Podium', 'Podium', '#0a0804', '#ffc23d', '#fff0b8', 'confetti sparkle'],
+    ['Dernière zone', 'Final zone', '#070616', '#2fe6d8', '#7a6bff', 'zone stars'],
+  ];
+
   const THEMES = [
     { id: 'nuit', fr: 'Nuit', en: 'Night', sw: ['#0c1424', '#3d8bff'] },
     { id: 'noel', fr: 'Noël', en: 'Christmas', sw: ['#3a0d14', '#e8384f'] },
@@ -59,6 +83,8 @@
       ['fnVictoire', 'Couronne de victoire', 'Victory crown', '#0f0a03', '#ffc83d', '#ff4d6d'],
       ['fnRecolte', 'Récolte', 'Harvesting', '#0d0906', '#d2894a', '#b8c4d6'],
     ].map(([id, fr, en, bg, a, b]) => ({ id, fr, en, sw: [bg, a], pal: [bg, a, b], lock: true, set: 'fn' })),
+    /* Fonds « Battle royale réaliste » : images (img/shop/fond-NN-*.webp) + effet de la scène */
+    ...BR.map(([fr, en, bg, a, b], i) => ({ id: 'br' + String(i + 1).padStart(2, '0'), fr, en, sw: [bg, a], pal: [bg, a, b], lock: true, set: 'br' })),
   ];
   const isDecember = () => new Date().getMonth() === 11;
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -1431,6 +1457,127 @@
       '--side': rgb(B, .55), '--side-m': rgb(B, .94),
     };
   }
+
+  /* Fonds photo : l'image respire (zoom et dérive lents), un voile garde l'interface lisible,
+     puis l'effet de la scène (braises, pluie, lucioles…) par-dessus. Petites tailles = miniature. */
+  const IMGS = new Map();
+  function pic(src) {
+    let i = IMGS.get(src);
+    if (!i) { i = new Image(); i.decoding = 'async'; i.src = src; IMGS.set(src, i); }
+    return i;
+  }
+  function photo(n, [, , bg, a, b, kinds]) {
+    const K = kinds.split(' '), has = k => K.includes(k);
+    const B = hex(bg), A = hex(a).join(','), S = hex(b).join(','), seed = rnd(0, 100);
+    let im = null, big = true, shade = null, ps = [], stars = [], mist = [], flash = 0, nextFlash = 0;
+    const add = (k, o) => ps.push(Object.assign({ k, x: Math.random(), y: Math.random(), p: rnd(0, TAU) }, o));
+    return {
+      init() {
+        big = Math.max(W, H) > 700;
+        im = pic(`img/shop/fond-${n}-${big ? (W >= H ? 'pc' : 'tel') : 'mini'}.webp`);
+        if (!im.complete) { const c0 = ctx; im.addEventListener('load', () => { if (!motion && canvas && c0 === ctx) drawOnce(); }, { once: true }); }
+        shade = ctx.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .15, W / 2, H / 2, Math.hypot(W, H) * .62);
+        shade.addColorStop(0, rgb(B, big ? .34 : .05)); shade.addColorStop(1, rgb(B, big ? .8 : .4));
+        ps = []; const m = big ? 1 : .3, N = (d, lo, hi) => Math.max(3, Math.round(density(d, lo, hi) * m));
+        if (has('embers')) for (let i = N(2.4, 24, 80); i--;) add('em', { r: rnd(.8, 2.4), v: rnd(25, 75), sw: rnd(8, 30) });
+        if (has('fireflies')) for (let i = N(1.4, 16, 46); i--;) add('ff', { r: rnd(1, 2.2), v: rnd(.3, .9) });
+        if (has('rain')) for (let i = N(9, 70, 300); i--;) add('rn', { l: rnd(12, 26), v: rnd(650, 950) });
+        if (has('snow')) for (let i = N(4, 40, 160); i--;) add('sn', { r: rnd(.7, 2.6), v: rnd(18, 60), sw: rnd(8, 30) });
+        if (has('dust')) for (let i = N(4, 40, 150); i--;) add('du', { r: rnd(.5, 1.6), v: rnd(30, 110) });
+        if (has('drift')) for (let i = N(1.6, 18, 60); i--;) add('dr', { r: rnd(.8, 2), v: rnd(6, 20) });
+        if (has('confetti')) for (let i = N(2, 24, 80); i--;) add('cf', { w: rnd(3, 6), h: rnd(6, 11), v: rnd(40, 95), rs: rnd(-3, 3), c: ['255,200,61', '255,240,184', '255,255,255', A][i % 4] });
+        if (has('sparkle')) for (let i = N(1, 10, 34); i--;) add('sp', { r: rnd(5, 12), v: rnd(.4, 1) });
+        if (has('bubbles')) for (let i = N(1.6, 16, 56); i--;) add('bu', { r: rnd(2, 6), v: rnd(18, 50), sw: rnd(6, 20) });
+        stars = has('stars') ? starsLayer(N(5, 40, 180), 1.2).map(s => (s.y *= .55, s)) : [];
+        mist = has('mist') ? [0, 1, 2].map(i => ({ x: rnd(0, 1), y: .35 + i * .22, v: rnd(.006, .014) * (i % 2 ? -1 : 1) })) : [];
+      },
+      frame(t, dt) {
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        if (im.complete && im.naturalWidth) {
+          const iw = im.naturalWidth, ih = im.naturalHeight, z = 1.07 + .04 * Math.sin(t * .06 + seed);
+          const s = Math.max(W / iw, H / ih) * z, dw = iw * s, dh = ih * s;
+          ctx.drawImage(im, (W - dw) / 2 + Math.sin(t * .045 + seed) * (dw - W) * .4, (H - dh) / 2 + Math.cos(t * .037 + seed) * (dh - H) * .4, dw, dh);
+        }
+        ctx.fillStyle = shade; ctx.fillRect(0, 0, W, H);
+        if (stars.length) drawStars(stars, t);
+        for (const g of mist) {
+          g.x += g.v * dt; if (g.x > 1.4) g.x = -.4; if (g.x < -.4) g.x = 1.4;
+          const r = Math.max(W, H) * .42; ctx.globalAlpha = .16;
+          ctx.drawImage(glow('230,235,255', r), g.x * W - r, g.y * H - r);
+        }
+        ctx.globalAlpha = 1;
+        if (has('rain')) { ctx.strokeStyle = 'rgba(205,215,255,.26)'; ctx.lineWidth = 1; ctx.beginPath(); }
+        for (const q of ps) {
+          switch (q.k) {
+            case 'em': {
+              q.y -= q.v * dt / H; if (q.y < -.05) { q.y = 1.05; q.x = Math.random(); }
+              const x = q.x * W + Math.sin(t * .9 + q.p) * q.sw, y = q.y * H, f = .5 + .5 * Math.sin(t * 3 + q.p);
+              ctx.globalAlpha = .35 + .5 * f * Math.min(1, q.y * 2); ctx.drawImage(glow('255,140,50', q.r * 6), x - q.r * 6, y - q.r * 6);
+              ctx.fillStyle = '#ffd08a'; ctx.fillRect(x - q.r / 2, y - q.r / 2, q.r, q.r); break;
+            }
+            case 'ff': {
+              const x = (q.x + Math.sin(t * q.v * .3 + q.p) * .04) * W, y = (q.y + Math.cos(t * q.v * .23 + q.p * 2) * .04) * H;
+              ctx.globalAlpha = Math.max(0, Math.sin(t * q.v * 2 + q.p)) * .9; ctx.drawImage(glow(S, q.r * 7), x - q.r * 7, y - q.r * 7); break;
+            }
+            case 'rn': {
+              q.y += q.v * dt / H; if (q.y > 1.05) { q.y = -.05; q.x = Math.random(); }
+              const x = q.x * W, y = q.y * H; ctx.moveTo(x, y); ctx.lineTo(x - q.l * .18, y + q.l); break;
+            }
+            case 'sn': {
+              q.y += q.v * dt / H; if (q.y > 1.02) { q.y = -.02; q.x = Math.random(); }
+              ctx.globalAlpha = .4 + q.r * .18; ctx.fillStyle = '#fff';
+              ctx.beginPath(); ctx.arc(q.x * W + Math.sin(t * .8 + q.p) * q.sw, q.y * H, q.r, 0, TAU); ctx.fill(); break;
+            }
+            case 'du': {
+              q.x += q.v * dt / W; if (q.x > 1.02) { q.x = -.02; q.y = Math.random(); }
+              ctx.globalAlpha = .3; ctx.fillStyle = '#ffd6a0'; ctx.fillRect(q.x * W, q.y * H + Math.sin(t + q.p) * 6, q.r * 2, q.r); break;
+            }
+            case 'dr': {
+              q.y -= q.v * dt / H; if (q.y < -.03) { q.y = 1.03; q.x = Math.random(); }
+              ctx.globalAlpha = .25 + .35 * (.5 + .5 * Math.sin(t * 1.5 + q.p));
+              ctx.drawImage(glow('255,236,200', q.r * 4), q.x * W + Math.sin(t * .4 + q.p) * 14 - q.r * 4, q.y * H - q.r * 4); break;
+            }
+            case 'cf': {
+              q.y += q.v * dt / H; if (q.y > 1.03) { q.y = -.03; q.x = Math.random(); }
+              ctx.save(); ctx.translate(q.x * W + Math.sin(t * 1.3 + q.p) * 18, q.y * H); ctx.rotate(t * q.rs + q.p);
+              ctx.globalAlpha = .85; ctx.fillStyle = `rgb(${q.c})`; ctx.fillRect(-q.w / 2, -q.h / 2 * Math.abs(Math.cos(t * 3 + q.p)), q.w, q.h * Math.abs(Math.cos(t * 3 + q.p)));
+              ctx.restore(); break;
+            }
+            case 'sp': {
+              const f = Math.pow(Math.max(0, Math.sin(t * q.v + q.p)), 8); if (f < .02) { if (f === 0 && Math.sin(t * q.v + q.p) < -.99) { q.x = Math.random(); q.y = rnd(.3, 1); } break; }
+              const x = q.x * W, y = q.y * H, r = q.r * f; ctx.globalAlpha = f;
+              ctx.drawImage(glow('255,220,140', r * 2.5), x - r * 2.5, y - r * 2.5);
+              ctx.fillStyle = '#fff6dc'; ctx.fillRect(x - r, y - .6, r * 2, 1.2); ctx.fillRect(x - .6, y - r, 1.2, r * 2); break;
+            }
+            case 'bu': {
+              q.y -= q.v * dt / H; if (q.y < -.03) { q.y = 1.03; q.x = Math.random(); }
+              const x = q.x * W + Math.sin(t * 1.1 + q.p) * q.sw, y = q.y * H; ctx.globalAlpha = .55;
+              ctx.strokeStyle = `rgba(${q.p > 3 ? A : S},.8)`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, q.r, 0, TAU); ctx.stroke();
+              ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(x - q.r * .45, y - q.r * .5, 1.5, 1.5); break;
+            }
+          }
+        }
+        if (has('rain')) ctx.stroke();
+        ctx.globalAlpha = 1;
+        if (has('zone')) {
+          const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .34, k = (t * .25) % 1;
+          ctx.strokeStyle = `rgba(${A},${.5 + .2 * Math.sin(t * 2)})`; ctx.lineWidth = 2;
+          ctx.setLineDash([10, 8]); ctx.lineDashOffset = -t * 20; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = `rgba(${A},${.45 * (1 - k)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, R * (1.9 - k * .9), 0, TAU); ctx.stroke();
+        }
+        if (has('flash')) {
+          if (!nextFlash || t < nextFlash - 20) nextFlash = t + rnd(1, 4);
+          if (t > nextFlash) { flash = 1; nextFlash = t + rnd(3.5, 8); }
+          if (flash > .01) {
+            const f = flash * (.6 + .4 * Math.sin(t * 40));
+            ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${S},${f * .22})`; ctx.fillRect(0, 0, W, H);
+            ctx.globalCompositeOperation = 'source-over'; flash *= Math.exp(-dt * 4.5);
+          }
+        }
+      },
+    };
+  }
+  BR.forEach((row, i) => { const n = String(i + 1).padStart(2, '0'); EFFECTS['br' + n] = () => photo(n, row); });
 
   /* Aperçus animés de la boutique : chaque petit canvas fait tourner son propre fond. */
   const PREVIEWS = new Set();

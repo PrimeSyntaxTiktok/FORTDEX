@@ -65,6 +65,16 @@
       ['tempete', 'Mur de tempête', 'Storm wall', 1200], ['lingots', 'Lingots', 'Gold bars', 1300], ['legendaire', 'Légendaire', 'Legendary', 1500],
       ['top1', 'Top 1', 'Number one', 1800], ['mythique', 'Mythique', 'Mythic', null],
     ].map(([k, fr, en, price]) => ({ id: 'bn-fn-' + k, type: 'bn', fr, en, price, set: 'fn' })),
+    /* Battle royale réaliste : images img/shop/bn-NN.webp (même ordre que les fichiers) */
+    ...[
+      ['Tempête violette', 'Purple storm', 1400], ['Ravitaillement', 'Supply balloon', 1000], ['Coffre au trésor', 'Treasure chest', 1500],
+      ['Faille céleste', 'Sky rift', 1300], ['En ligne de mire', 'In the crosshairs', 1100], ['Explosion', 'Blast', 1200],
+      ['Île en zone', 'Island zone', 1300], ['Fort', 'Fort', 900], ['Couronne d’or', 'Golden crown', 2200],
+      ['Butin peu commun', 'Uncommon loot', 900], ['Butin rare', 'Rare loot', 1100], ['Butin épique', 'Epic loot', 1400],
+      ['Butin légendaire', 'Legendary loot', 1800], ['Butin mythique', 'Mythic loot', 2400], ['Dôme bouclier', 'Shield dome', 1200],
+      ['Fiole bleue', 'Blue flask', 1000], ['Trésor d’or', 'Gold hoard', 1700], ['Bus volant', 'Flying bus', 1600],
+      ['Planeur', 'Glider', 1000], ['Décollage', 'Liftoff', 1500],
+    ].map(([fr, en, price], i) => ({ id: 'bn-br-' + String(i + 1).padStart(2, '0'), type: 'bn', fr, en, price, set: 'br' })),
 
     ...[
       ['brume', 400], ['lucioles', 450], ['sakura', 450], ['bulles', 500], ['ondes', 500], ['constellations', 550],
@@ -78,6 +88,8 @@
       ['fnLingots', 1300], ['fnFusee', 1400], ['fnCoffre', 1500], ['fnFaille', 1600], ['fnTourbillon', 1700], ['fnTempete', 1800],
       ['fnTop1', 2000], ['fnVictoire', 2200],
     ].map(([theme, price]) => ({ id: 'th-' + theme, type: 'th', theme, price, set: 'fn' })),
+    ...[1800, 1600, 1700, 2400, 2000, 1500, 2200, 2100, 1800, 2000, 1900, 2300, 1700, 2000, 2100, 2200, 1600, 1900, 3000, 3200]
+      .map((price, i) => { const theme = 'br' + String(i + 1).padStart(2, '0'); return { id: 'th-' + theme, type: 'th', theme, price, set: 'br' }; }),
 
     { id: 'ti-aucun', type: 'ti', fr: 'Aucun titre', en: 'No title', price: 0 },
     { id: 'ti-zen', type: 'ti', fr: 'Esprit zen', en: 'Zen spirit', price: 100 },

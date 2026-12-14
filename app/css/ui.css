@@ -676,6 +676,57 @@ body.no-motion .bn, body.no-motion .bn::before, body.no-motion .bn::after { anim
 @keyframes fnHit { 0% { transform: scale(1.6); opacity: 0; } 12% { transform: scale(1); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(.9); opacity: 0; } }
 @keyframes fnHitGlow { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: .2; } }
 
+/* Bannières « Battle royale réaliste » : image qui respire + effet de la scène */
+.bn[class*="bn-br-"] { background: #0a0d16; }
+.bn[class*="bn-br-"]::before { background: var(--img) 70% 50% / cover no-repeat; transform-origin: 72% 50%; animation: brKen 18s ease-in-out infinite alternate; }
+.rw-prev.bn[class*="bn-br-"]::before { background-image: var(--mini); }
+.bn[class*="bn-br-"]::after { --fc: 255,255,255; }
+.bn-br-01 { --img: url(../img/shop/bn-01.webp); --mini: url(../img/shop/bn-01-mini.webp); }
+.bn-br-01::after { background: radial-gradient(55% 95% at 72% 30%, rgba(200,140,255,.75), transparent 70%); mix-blend-mode: screen; opacity: 0; animation: brFlash 6s linear infinite; }
+.bn-br-02 { --img: url(../img/shop/bn-02.webp); --mini: url(../img/shop/bn-02-mini.webp); }
+.bn-br-02::after { background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.26) 50%, transparent 58%) 0 0 / 260% 100% no-repeat; mix-blend-mode: screen; animation: brShine 7s ease-in-out infinite; }
+.bn-br-03 { --img: url(../img/shop/bn-03.webp); --mini: url(../img/shop/bn-03-mini.webp); }
+.bn-br-03::after { background-image: radial-gradient(circle, rgba(255,210,120,.95) 0 1.3px, transparent 2.4px), radial-gradient(circle, rgba(255,210,120,.6) 0 1px, transparent 1.8px), radial-gradient(circle, rgba(255,210,120,.8) 0 1.6px, transparent 3px); background-size: 47px 53px, 71px 61px, 113px 89px; -webkit-mask: linear-gradient(90deg, transparent 30%, #000 65%); mask: linear-gradient(90deg, transparent 30%, #000 65%); animation: brRise 4s linear infinite; }
+.bn-br-04 { --img: url(../img/shop/bn-04.webp); --mini: url(../img/shop/bn-04-mini.webp); }
+.bn-br-04::after { background: radial-gradient(55% 95% at 75% 35%, rgba(120,190,255,.75), transparent 70%); mix-blend-mode: screen; opacity: 0; animation: brFlash 6s linear infinite; }
+.bn-br-05 { --img: url(../img/shop/bn-05.webp); --mini: url(../img/shop/bn-05-mini.webp); }
+.bn-br-05::after { background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.26) 50%, transparent 58%) 0 0 / 260% 100% no-repeat; mix-blend-mode: screen; animation: brShine 7s ease-in-out infinite; }
+.bn-br-06 { --img: url(../img/shop/bn-06.webp); --mini: url(../img/shop/bn-06-mini.webp); }
+.bn-br-06::after { background-image: radial-gradient(circle, rgba(255,140,50,.95) 0 1.3px, transparent 2.4px), radial-gradient(circle, rgba(255,140,50,.6) 0 1px, transparent 1.8px), radial-gradient(circle, rgba(255,140,50,.8) 0 1.6px, transparent 3px); background-size: 47px 53px, 71px 61px, 113px 89px; -webkit-mask: linear-gradient(90deg, transparent 30%, #000 65%); mask: linear-gradient(90deg, transparent 30%, #000 65%); animation: brRise 4s linear infinite; }
+.bn-br-07 { --img: url(../img/shop/bn-07.webp); --mini: url(../img/shop/bn-07-mini.webp); }
+.bn-br-07::after { background: radial-gradient(28% 70% at 70% 50%, rgba(80,240,255,.55), transparent 72%); mix-blend-mode: screen; animation: brPulse 3.6s ease-in-out infinite; }
+.bn-br-08 { --img: url(../img/shop/bn-08.webp); --mini: url(../img/shop/bn-08-mini.webp); }
+.bn-br-08::after { background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.26) 50%, transparent 58%) 0 0 / 260% 100% no-repeat; mix-blend-mode: screen; animation: brShine 7s ease-in-out infinite; }
+.bn-br-09 { --img: url(../img/shop/bn-09.webp); --mini: url(../img/shop/bn-09-mini.webp); }
+.bn-br-09::after { background: radial-gradient(28% 70% at 63% 45%, rgba(255,200,80,.55), transparent 72%); mix-blend-mode: screen; animation: brPulse 3.0s ease-in-out infinite; }
+.bn-br-10 { --img: url(../img/shop/bn-10.webp); --mini: url(../img/shop/bn-10-mini.webp); }
+.bn-br-10::after { background: radial-gradient(28% 70% at 70% 40%, rgba(90,255,120,.55), transparent 72%); mix-blend-mode: screen; animation: brPulse 3.6s ease-in-out infinite; }
+.bn-br-11 { --img: url(../img/shop/bn-11.webp); --mini: url(../img/shop/bn-11-mini.webp); }
+.bn-br-11::after { background: radial-gradient(28% 70% at 70% 40%, rgba(80,160,255,.55), transparent 72%); mix-blend-mode: screen; animation: brPulse 4.2s ease-in-out infinite; }
+.bn-br-12 { --img: url(../img/shop/bn-12.webp); --mini: url(../img/shop/bn-12-mini.webp); }
+.bn-br-12::after { background: radial-gradient(28% 70% at 72% 40%, rgba(190,90,255,.55), transparent 72%); mix-blend-mode: screen; animation: brPulse 3.0s ease-in-out infinite; }
+.bn-br-13 { --img: url(../img/shop/bn-13.webp); --mini: url(../img/shop/bn-13-mini.webp); }
+.bn-br-13::after { background: radial-gradient(28% 70% at 62% 45%, rgba(255,200,60,.55), transparent 72%); mix-blend-mode: screen; animation: brPulse 3.6s ease-in-out infinite; }
+.bn-br-14 { --img: url(../img/shop/bn-14.webp); --mini: url(../img/shop/bn-14-mini.webp); }
+.bn-br-14::after { background: radial-gradient(28% 70% at 68% 40%, rgba(255,120,230,.55), transparent 72%); mix-blend-mode: screen; animation: brPulse 4.2s ease-in-out infinite; }
+.bn-br-15 { --img: url(../img/shop/bn-15.webp); --mini: url(../img/shop/bn-15-mini.webp); }
+.bn-br-15::after { background: linear-gradient(105deg, transparent 42%, rgba(180,220,255,.26) 50%, transparent 58%) 0 0 / 260% 100% no-repeat; mix-blend-mode: screen; animation: brShine 5s ease-in-out infinite; }
+.bn-br-16 { --img: url(../img/shop/bn-16.webp); --mini: url(../img/shop/bn-16-mini.webp); }
+.bn-br-16::after { background: radial-gradient(28% 70% at 72% 55%, rgba(90,170,255,.55), transparent 72%); mix-blend-mode: screen; animation: brPulse 3.6s ease-in-out infinite; }
+.bn-br-17 { --img: url(../img/shop/bn-17.webp); --mini: url(../img/shop/bn-17-mini.webp); }
+.bn-br-17::after { background-image: radial-gradient(circle, rgba(255,215,110,.95) 0 1.3px, transparent 2.4px), radial-gradient(circle, rgba(255,215,110,.6) 0 1px, transparent 1.8px), radial-gradient(circle, rgba(255,215,110,.8) 0 1.6px, transparent 3px); background-size: 47px 53px, 71px 61px, 113px 89px; -webkit-mask: linear-gradient(90deg, transparent 30%, #000 65%); mask: linear-gradient(90deg, transparent 30%, #000 65%); animation: brRise 6s linear infinite; }
+.bn-br-18 { --img: url(../img/shop/bn-18.webp); --mini: url(../img/shop/bn-18-mini.webp); }
+.bn-br-18::after { background: linear-gradient(105deg, transparent 42%, rgba(255,230,200,.26) 50%, transparent 58%) 0 0 / 260% 100% no-repeat; mix-blend-mode: screen; animation: brShine 5s ease-in-out infinite; }
+.bn-br-19 { --img: url(../img/shop/bn-19.webp); --mini: url(../img/shop/bn-19-mini.webp); }
+.bn-br-19::after { background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.26) 50%, transparent 58%) 0 0 / 260% 100% no-repeat; mix-blend-mode: screen; animation: brShine 6s ease-in-out infinite; }
+.bn-br-20 { --img: url(../img/shop/bn-20.webp); --mini: url(../img/shop/bn-20-mini.webp); }
+.bn-br-20::after { background-image: radial-gradient(circle, rgba(255,150,60,.95) 0 1.3px, transparent 2.4px), radial-gradient(circle, rgba(255,150,60,.6) 0 1px, transparent 1.8px), radial-gradient(circle, rgba(255,150,60,.8) 0 1.6px, transparent 3px); background-size: 47px 53px, 71px 61px, 113px 89px; -webkit-mask: linear-gradient(90deg, transparent 30%, #000 65%); mask: linear-gradient(90deg, transparent 30%, #000 65%); animation: brRise 6s linear infinite; }
+@keyframes brKen { from { transform: scale(1.02); } to { transform: scale(1.13) translateX(-2.5%); } }
+@keyframes brFlash { 0%, 55%, 100% { opacity: 0; } 57% { opacity: .9; } 59% { opacity: .15; } 61% { opacity: 1; } 70% { opacity: 0; } }
+@keyframes brPulse { 0%, 100% { opacity: .35; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes brShine { 0% { background-position: 130% 0; } 60%, 100% { background-position: -30% 0; } }
+@keyframes brRise { from { background-position: 0 0, 20px 30px, 60px 10px; } to { background-position: 0 -53px, 20px -31px, 60px -79px; } }
+
 @keyframes bnSlide { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }
 @keyframes bnLava { 0% { transform: translate(-6%, 4%) rotate(0deg) scale(1); } 100% { transform: translate(6%, -4%) rotate(25deg) scale(1.15); } }
 @keyframes bnRise { to { background-position: 0 -90px; } }
