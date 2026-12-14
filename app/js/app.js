@@ -1214,7 +1214,17 @@
     lock: '<svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h8V8a4 4 0 0 0-8 0z"/></svg>',
   };
   let RWTAB = 'bn', rwShownDay = '', rwConfirm = null;
-  const itemName = it => it ? L(it.fr, it.en) : '';
+  const itemName = it => {
+    if (!it) return '';
+    if (it.type === 'th') { const th = FX.THEMES.find(x => x.id === it.theme); return th ? L(th.fr, th.en) : it.theme; }
+    return L(it.fr, it.en);
+  };
+  /* Titre animé : <em class="tt ti-…"> ; « lettre par lettre » = un span par lettre. */
+  function titleHtml(it, cls) {
+    const n = itemName(it);
+    const inner = it.fx === 'l' ? [...n].map((c, i) => `<span style="--i:${i}">${esc(c)}</span>`).join('') : esc(n);
+    return `<em class="${cls || ''} tt ${it.id} ${it.fx === 'grad' ? 'grad' : ''}">${inner}</em>`;
+  }
   const shardTxt = n => `${RWICON.shard}<b>${fmtNum(n)}</b>`;
   function playerCard(info, rw, compact) {
     const bn = Rewards.owns(rw, rw.eq.bn) ? rw.eq.bn : 'bn-defaut';
@@ -1224,7 +1234,7 @@
     const sub = [info.sub, info.reg ? `${L('Inscrit n°', 'Member #')}${fmtNum(info.reg)}` : ''].filter(Boolean).join(' · ');
     return `<div class="pcard bn ${bn} ${compact ? 'compact' : ''}">
       <div class="pc-av">${info.photo ? `<img src="${esc(info.photo)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<span>${esc(ini)}</span></div>
-      <div class="pc-txt"><b>${esc(info.pseudo || '')}</b>${ti ? `<em class="pc-title">${esc(itemName(ti))}</em>` : ''}${sub ? `<small>${esc(sub)}</small>` : ''}</div>
+      <div class="pc-txt"><b>${esc(info.pseudo || '')}</b>${ti ? titleHtml(ti, 'pc-title') : ''}${sub ? `<small>${esc(sub)}</small>` : ''}</div>
       <div class="pc-streak ${st ? 'on' : ''}" title="${L('Série de connexions', 'Login streak')}">${RWICON.flame}<b>${st}</b></div>
     </div>`;
   }
@@ -1241,9 +1251,11 @@
   }
   function itemPreview(it) {
     if (it.type === 'bn') return `<div class="bn ${it.id} rw-prev"></div>`;
-    if (it.type === 'th') { const th = FX.THEMES.find(x => x.id === it.theme); return `<div class="rw-prev th-prev" style="--a:${th.sw[0]};--b:${th.sw[1]}"><i></i></div>`; }
-    return `<div class="rw-prev ti-prev"><em>${esc(itemName(it))}</em></div>`;
+    if (it.type === 'th') { const th = FX.THEMES.find(x => x.id === it.theme); return `<div class="rw-prev th-prev" style="--a:${th.sw[0]}"><canvas data-fx="${it.theme}" aria-hidden="true"></canvas></div>`; }
+    return `<div class="rw-prev ti-prev">${titleHtml(it)}</div>`;
   }
+  new MutationObserver(() => document.querySelectorAll('canvas[data-fx]:not([data-fx-on])').forEach(c => FX.preview(c, c.dataset.fx)))
+    .observe(document.body, { childList: true, subtree: true });
   function isEquipped(rw, it) {
     if (it.type === 'th') return effectiveTheme() === it.theme;
     return rw.eq[it.type] === it.id;
