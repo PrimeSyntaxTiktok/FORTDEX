@@ -590,11 +590,118 @@ body:not(.no-motion) .rw-big.on svg { animation: rwFlame 1.6s ease-in-out infini
 .ti-prev em { font-size: 13.5px; text-align: center; padding: 0 8px; }
 /* Titres animés : .tt + classe du titre ; les titres « lettre par lettre » ont un <span style="--i:n"> par lettre */
 .tt { display: inline-block; font-style: normal; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
-.tt > span { display: inline-block; white-space: pre; }
+.tt .w { display: inline-block; white-space: nowrap; font-weight: inherit; }
+.tt .w > span { display: inline-block; white-space: pre; }
 .tt.grad { background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; text-shadow: none !important; }
-body.no-motion .tt, body.no-motion .tt > span { animation: none !important; }
+body.no-motion .tt, body.no-motion .tt .w > span { animation: none !important; }
 
 .ti-aucun { color: rgba(255, 255, 255, .6); }
+/* Titres « Battle royale » : une animation par titre (grad = texte en dégradé, l = lettre par lettre) */
+.tt[class*="ti-br-"] .w > span { animation-delay: calc(var(--i) * .07s) !important; }
+/* Top 1 : or massif balayé par un reflet */
+.ti-br-top1 { background-image: linear-gradient(100deg, #a8740a 0%, #ffd75e 30%, #fffbe6 50%, #ffd75e 70%, #a8740a 100%); animation: tbSweep 2.4s linear infinite; filter: drop-shadow(0 0 6px rgba(255, 200, 60, .6)); }
+/* Roi de la zone : halo violet de tempête */
+.ti-br-zone { color: #e6ccff; --c: #a55bff; animation: tbGlow 2.2s ease-in-out infinite; }
+/* Dernier debout : battement rouge */
+.ti-br-debout { color: #ff5a6e; text-shadow: 0 0 10px rgba(255, 40, 70, .7); animation: tbBeat 1.3s ease-in-out infinite; }
+/* Maître de la tempête : éclairs lettre par lettre */
+.ti-br-tempete { color: #d9c2ff; }
+.ti-br-tempete .w > span { animation: tbZap 3.2s linear infinite; }
+/* Sniper fantôme : lettres qui apparaissent et s'effacent */
+.ti-br-fantome { color: #bfe9ff; }
+.ti-br-fantome .w > span { animation: tbGhost 3s ease-in-out infinite; }
+/* Bâtisseur éclair : lettres qui se posent une à une */
+.ti-br-batisseur { color: #7fc4ff; text-shadow: 0 0 8px rgba(60, 150, 255, .7); }
+.ti-br-batisseur .w > span { animation: tbBuild 2.8s cubic-bezier(.2, 1.4, .4, 1) infinite; }
+/* Pro du 90 : escalier qui monte */
+.ti-br-90 { color: #ffd27a; }
+.ti-br-90 .w > span { animation: tbStair 2s ease-in-out infinite; }
+/* Roi du butin : couleurs des raretés qui défilent */
+.ti-br-butin .w > span { animation: tbRarity 3s linear infinite; }
+/* Légende mythique : arc-en-ciel qui coule */
+.ti-br-mythique { background-image: linear-gradient(90deg, #ff5ad8, #ffb347, #fff15a, #5aff9c, #5ad2ff, #b45aff, #ff5ad8); animation: tbFlow 3s linear infinite; filter: drop-shadow(0 0 6px rgba(255, 120, 220, .5)); }
+/* Chasseur de coffres : or chaud et étincelle */
+.ti-br-coffres { background-image: linear-gradient(100deg, #d9902a 0%, #ffcf5c 40%, #ffffff 50%, #ffcf5c 60%, #d9902a 100%); animation: tbSweep 3.2s ease-in-out infinite; }
+/* Premier au sol : chute et rebond */
+.ti-br-atterri { color: #9cf0c0; }
+.ti-br-atterri .w > span { animation: tbDrop 2.6s cubic-bezier(.3, 1.6, .5, 1) infinite; }
+/* As du planeur : vague dans le vent */
+.ti-br-planeur { color: #8fe7ff; }
+.ti-br-planeur .w > span { animation: tbWave 1.8s ease-in-out infinite; }
+/* Intouchable : bouclier bleu qui pulse */
+.ti-br-intouchable { color: #dff3ff; --c: #3da5ff; animation: tbGlow 1.8s ease-in-out infinite; letter-spacing: 1.2px; }
+/* Faucheur : rouge sombre qui fume */
+.ti-br-faucheur { color: #ff4d5a; animation: tbSmoke 2.6s ease-in-out infinite; }
+/* Survivant : vert toxique qui grésille */
+.ti-br-survivant { color: #9dff4d; animation: tbNeon 3.4s linear infinite; --c: #5cff1a; text-shadow: 0 0 6px #5cff1a, 0 0 16px #2fbf00; }
+/* Prédateur : glitch rouge */
+.ti-br-predateur { color: #ff3355; animation: tbGlitch 2.4s steps(1) infinite; }
+/* Invaincu : chrome poli */
+.ti-br-invaincu { background-image: linear-gradient(100deg, #6c7a8c 0%, #e8eef7 30%, #ffffff 45%, #8d9bb0 55%, #f4f8ff 75%, #6c7a8c 100%); animation: tbSweep 3s linear infinite; }
+/* Briseur de murs : impact qui secoue */
+.ti-br-briseur { color: #ffae5c; }
+.ti-br-briseur .w > span { animation: tbSmash 1.6s ease-out infinite; }
+/* Tireur d'élite : mise au point de la lunette */
+.ti-br-elite { color: #ff7a7a; animation: tbFocus 2.6s ease-in-out infinite; }
+/* Fantôme de la zone : glitch RVB */
+.ti-br-glitch { color: #f2eaff; animation: tbRgb 2.2s steps(1) infinite; }
+/* Œil de lynx : balayage cyan */
+.ti-br-lynx { background-image: linear-gradient(90deg, #2a7c8f 0%, #2a7c8f 40%, #b8fbff 50%, #2a7c8f 60%, #2a7c8f 100%); animation: tbSweep 1.9s linear infinite; filter: drop-shadow(0 0 5px rgba(80, 230, 255, .6)); }
+/* Champion : flammes qui montent dans le texte */
+.ti-br-champion { background-image: linear-gradient(0deg, #ff3d1f 0%, #ff9a1f 35%, #ffe45c 60%, #fff7c2 80%, #ff9a1f 100%); background-size: 100% 300% !important; animation: tbBurn 1.4s linear infinite; filter: drop-shadow(0 0 7px rgba(255, 110, 30, .65)); }
+/* Mythe vivant : holographique irisé */
+.ti-br-mythe { background-image: linear-gradient(115deg, #9ef6ff, #c8a6ff, #ffb0e8, #fff2a6, #9ef6ff, #c8a6ff); animation: tbFlow 4s linear infinite; filter: drop-shadow(0 0 6px rgba(200, 170, 255, .6)); }
+/* Zéro dégât : cristal de glace */
+.ti-br-zero { background-image: linear-gradient(100deg, #5ab8ff 0%, #dff6ff 40%, #ffffff 50%, #dff6ff 60%, #5ab8ff 100%); animation: tbSweep 2.8s ease-in-out infinite; filter: drop-shadow(0 0 6px rgba(130, 210, 255, .7)); }
+/* Seigneur du ciel : flotte dans les nuages */
+.ti-br-ciel { background-image: linear-gradient(180deg, #ffffff 0%, #bfe6ff 45%, #ffb37a 100%); background-size: 100% 100% !important; animation: tbFloat 3s ease-in-out infinite; filter: drop-shadow(0 2px 6px rgba(120, 190, 255, .6)); }
+/* Machine à victoires : néon rose */
+.ti-br-machine { color: #ffe0f6; text-shadow: 0 0 4px #ff3fd2, 0 0 12px #ff3fd2, 0 0 24px #b5179e; animation: tbNeon 4s linear infinite; }
+/* Éclair de guerre : lettres qui foncent */
+.ti-br-eclair { color: #fff27a; text-shadow: -4px 0 6px rgba(255, 200, 0, .5); }
+.ti-br-eclair .w > span { animation: tbDash 2.2s ease-out infinite; }
+/* Pluie de balles : lettres qui tombent du ciel */
+.ti-br-pluie { color: #ffd9a6; }
+.ti-br-pluie .w > span { animation: tbRain 2.4s ease-in infinite; }
+/* Inarrêtable : magma qui pulse */
+.ti-br-inarretable { color: #ffb347; --c: #ff5a1f; animation: tbGlow 1.2s ease-in-out infinite; }
+/* Couronné : or royal qui respire */
+.ti-br-couronne { background-image: linear-gradient(100deg, #8a5a00, #ffd75e 30%, #fff 50%, #ffd75e 70%, #8a5a00); animation: tbSweep 2.6s linear infinite, tbBeat 2.6s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(255, 190, 40, .7)); }
+/* Ombre de la tempête : violet profond qui s'étire */
+.ti-br-ombre { color: #b98cff; animation: tbStretch 3s ease-in-out infinite; text-shadow: 0 0 10px rgba(140, 70, 255, .7); }
+/* Pilleur : lettres dorées qui scintillent */
+.ti-br-pilleur { color: #ffd46b; }
+.ti-br-pilleur .w > span { animation: tbTwinkle 1.6s ease-in-out infinite; }
+/* Légende de l'île : vert tropical et lagon */
+.ti-br-ile { background-image: linear-gradient(90deg, #2fd3c8, #6cf07a, #ffe36b, #6cf07a, #2fd3c8); animation: tbFlow 3.6s linear infinite; }
+/* Boss final : rouge et noir qui grondent */
+.ti-br-boss { color: #ff2b45; animation: tbRumble .35s linear infinite, tbGlowRed 2s ease-in-out infinite; }
+
+@keyframes tbSweep { from { background-position: 125% 0; } to { background-position: -125% 0; } }
+@keyframes tbFlow { to { background-position: -250% 0; } }
+@keyframes tbBurn { from { background-position: 0 0; } to { background-position: 0 -300%; } }
+@keyframes tbGlow { 0%, 100% { text-shadow: 0 0 3px var(--c), 0 0 6px var(--c); } 50% { text-shadow: 0 0 6px var(--c), 0 0 16px var(--c), 0 0 30px var(--c); } }
+@keyframes tbGlowRed { 0%, 100% { text-shadow: 0 0 4px #8a0014; } 50% { text-shadow: 0 0 10px #ff1a3d, 0 0 24px #8a0014; } }
+@keyframes tbBeat { 0%, 45%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1.04); } }
+@keyframes tbZap { 0%, 86%, 100% { opacity: .85; text-shadow: 0 0 4px #8a5cff; } 88% { opacity: 1; color: #fff; text-shadow: 0 0 6px #fff, 0 0 18px #b48cff, 0 0 30px #7a3dff; } 90% { opacity: .5; } 92% { opacity: 1; color: #fff; text-shadow: 0 0 10px #fff, 0 0 24px #b48cff; } }
+@keyframes tbGhost { 0%, 100% { opacity: 1; filter: blur(0); } 50% { opacity: .1; filter: blur(3px); } }
+@keyframes tbBuild { 0% { transform: translateY(10px) scaleY(.2); opacity: 0; } 18%, 85% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+@keyframes tbStair { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--i) * -.6px - 2px)); } }
+@keyframes tbRarity { 0%, 100% { color: #7ee05a; text-shadow: 0 0 6px #3fa81c; } 25% { color: #4db4ff; text-shadow: 0 0 6px #1a6ddb; } 50% { color: #c77bff; text-shadow: 0 0 6px #8a2fdb; } 75% { color: #ffc23d; text-shadow: 0 0 6px #db8a00; } }
+@keyframes tbDrop { 0% { transform: translateY(-12px); opacity: 0; } 20%, 85% { transform: none; opacity: 1; } 100% { transform: none; opacity: .2; } }
+@keyframes tbWave { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-5deg); } }
+@keyframes tbSmoke { 0%, 100% { text-shadow: 0 0 4px #5a0010, 0 -2px 8px rgba(80, 0, 20, .6); letter-spacing: .6px; } 50% { text-shadow: 0 0 10px #ff2040, 0 -6px 16px rgba(120, 0, 30, .8); letter-spacing: 1.4px; } }
+@keyframes tbNeon { 0%, 17%, 21%, 58%, 62%, 100% { opacity: 1; } 19%, 60% { opacity: .3; } }
+@keyframes tbGlitch { 0%, 100% { transform: none; text-shadow: 0 0 6px rgba(255, 40, 70, .6); clip-path: none; } 10% { transform: translateX(2px) skewX(-10deg); clip-path: inset(0 0 50% 0); text-shadow: -2px 0 #fff; } 12% { transform: translateX(-2px); clip-path: inset(50% 0 0 0); } 14% { transform: none; clip-path: none; } 70% { text-shadow: 2px 0 #300, -2px 0 #ff99aa; } 72% { text-shadow: 0 0 6px rgba(255, 40, 70, .6); } }
+@keyframes tbSmash { 0% { transform: scale(1.5) rotate(-6deg); opacity: 0; } 12% { transform: scale(.92) rotate(2deg); opacity: 1; } 22% { transform: scale(1.04) rotate(0); } 32%, 100% { transform: none; } }
+@keyframes tbFocus { 0%, 100% { filter: blur(2px); letter-spacing: 3px; opacity: .6; } 40%, 70% { filter: blur(0); letter-spacing: .6px; opacity: 1; text-shadow: 0 0 8px rgba(255, 60, 60, .8); } }
+@keyframes tbRgb { 0%, 100% { text-shadow: 2px 0 #ff2e88, -2px 0 #2ef2ff; transform: none; } 30% { text-shadow: -3px 0 #ff2e88, 3px 0 #2ef2ff; transform: translateX(1px); } 32% { transform: translateX(-2px) skewX(8deg); } 34% { transform: none; text-shadow: 2px 0 #ff2e88, -2px 0 #2ef2ff; } 80% { opacity: .4; } 82% { opacity: 1; } }
+@keyframes tbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes tbDash { 0% { transform: translateX(-14px) skewX(-20deg); opacity: 0; } 15% { transform: translateX(2px) skewX(-8deg); opacity: 1; } 25%, 80% { transform: none; opacity: 1; } 100% { transform: translateX(10px); opacity: 0; } }
+@keyframes tbRain { 0% { transform: translateY(-14px); opacity: 0; } 25%, 80% { transform: none; opacity: 1; } 100% { transform: translateY(6px); opacity: 0; } }
+@keyframes tbStretch { 0%, 100% { letter-spacing: .6px; transform: scaleX(1); } 50% { letter-spacing: 2.4px; transform: scaleX(1.02); } }
+@keyframes tbTwinkle { 0%, 100% { opacity: .7; text-shadow: none; } 50% { opacity: 1; text-shadow: 0 0 8px #fff3b0, 0 0 14px #ffb700; } }
+@keyframes tbRumble { 0% { transform: translate(0, 0); } 25% { transform: translate(.6px, -.4px); } 50% { transform: translate(-.5px, .5px); } 75% { transform: translate(.4px, .3px); } }
 
 /* Aperçus des fonds dans la boutique */
 .th-prev { background: var(--a); }

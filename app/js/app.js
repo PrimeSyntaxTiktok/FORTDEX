@@ -1222,7 +1222,9 @@
   /* Titre animé : <em class="tt ti-…"> ; « lettre par lettre » = un span par lettre. */
   function titleHtml(it, cls) {
     const n = itemName(it);
-    const inner = it.fx === 'l' ? [...n].map((c, i) => `<span style="--i:${i}">${esc(c)}</span>`).join('') : esc(n);
+    /* Lettre par lettre : chaque mot reste d'un bloc pour ne jamais être coupé au milieu. */
+    let k = 0;
+    const inner = it.fx === 'l' ? n.split(' ').map(w => `<b class="w">${[...w].map(c => `<span style="--i:${k++}">${esc(c)}</span>`).join('')}</b>`).join(' ') : esc(n);
     return `<em class="${cls || ''} tt ${it.id} ${it.fx === 'grad' ? 'grad' : ''}">${inner}</em>`;
   }
   const shardTxt = n => `${RWICON.shard}<b>${fmtNum(n)}</b>`;
@@ -1263,7 +1265,7 @@
   views.recompenses = function () {
     const rw = RW(), today = Rewards.dayKey(), can = Rewards.canClaim(rw, today), st = Rewards.liveStreak(rw, today);
     const nm = Rewards.nextMilestone(rw, today), p = Cloud.profile || {}, user = Cloud.user || {};
-    const tabs = [['bn', L('Bannières', 'Banners')], ['th', L('Fonds', 'Backgrounds')]];
+    const tabs = [['bn', L('Bannières', 'Banners')], ['th', L('Fonds', 'Backgrounds')], ['ti', L('Titres', 'Titles')]];
     const items = Rewards.ITEMS.filter(it => it.type === RWTAB);
     const ms = Rewards.MILESTONES;
     return `${pageHead(L('Récompenses', 'Rewards'), `<div class="rw-wallet">${shardTxt(rw.p)}</div>`)}

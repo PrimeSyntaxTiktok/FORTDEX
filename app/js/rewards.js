@@ -17,10 +17,12 @@
     { days: 14, item: 'th-br13' },
     { days: 21, item: 'bn-br-11' },
     { days: 30, item: 'bn-br-13' },
+    { days: 30, item: 'ti-br-mythe' },
     { days: 45, item: 'th-br07' },
     { days: 60, item: 'bn-br-09' },
     { days: 75, item: 'th-br19' },
     { days: 100, item: 'bn-br-14' },
+    { days: 100, item: 'ti-br-couronne' },
     { days: 150, item: 'th-br20' },
   ];
 
@@ -43,6 +45,26 @@
       .map((price, i) => { const theme = 'br' + String(i + 1).padStart(2, '0'); return { id: 'th-' + theme, type: 'th', theme, price, set: 'br' }; }),
 
     { id: 'ti-aucun', type: 'ti', fr: 'Aucun titre', en: 'No title', price: 0 },
+    /* Titres « Battle royale » (fx l = lettre par lettre, grad = dégradé) */
+    ...[
+      ['planeur', 'As du planeur', 'Glider ace', 200, 'l'], ['atterri', 'Premier au sol', 'First to land', 250, 'l'],
+      ['pluie', 'Pluie de balles', 'Bullet rain', 300, 'l'], ['survivant', 'Survivant', 'Survivor', 300],
+      ['batisseur', 'Bâtisseur éclair', 'Speed builder', 350, 'l'], ['pilleur', 'Pilleur', 'Looter', 350, 'l'],
+      ['90', 'Pro du 90', '90s pro', 400, 'l'], ['fantome', 'Sniper fantôme', 'Ghost sniper', 400, 'l'],
+      ['lynx', 'Œil de lynx', 'Eagle eye', 450, 'grad'], ['elite', 'Tireur d’élite', 'Sharpshooter', 450],
+      ['briseur', 'Briseur de murs', 'Wall breaker', 500, 'l'], ['eclair', 'Éclair de guerre', 'War flash', 500, 'l'],
+      ['butin', 'Roi du butin', 'Loot king', 550, 'l'], ['coffres', 'Chasseur de coffres', 'Chest hunter', 550, 'grad'],
+      ['intouchable', 'Intouchable', 'Untouchable', 600], ['zero', 'Zéro dégât', 'No damage', 650, 'grad'],
+      ['glitch', 'Fantôme de la zone', 'Zone phantom', 700], ['predateur', 'Prédateur', 'Predator', 700],
+      ['faucheur', 'Faucheur', 'Reaper', 750], ['ombre', 'Ombre de la tempête', 'Storm shadow', 750],
+      ['machine', 'Machine à victoires', 'Victory machine', 800], ['tempete', 'Maître de la tempête', 'Storm master', 850, 'l'],
+      ['ciel', 'Seigneur du ciel', 'Sky lord', 900, 'grad'], ['ile', 'Légende de l’île', 'Island legend', 950, 'grad'],
+      ['inarretable', 'Inarrêtable', 'Unstoppable', 1000], ['invaincu', 'Invaincu', 'Undefeated', 1100, 'grad'],
+      ['zone', 'Roi de la zone', 'Zone king', 1200], ['champion', 'Champion', 'Champion', 1300, 'grad'],
+      ['debout', 'Dernier debout', 'Last one standing', 1400], ['boss', 'Boss final', 'Final boss', 1500],
+      ['mythique', 'Légende mythique', 'Mythic legend', 1800, 'grad'], ['top1', 'Top 1', 'Number one', 2000, 'grad'],
+      ['mythe', 'Mythe vivant', 'Living myth', null, 'grad'], ['couronne', 'Couronné', 'Crowned', null, 'grad'],
+    ].map(([k, fr, en, price, fx]) => ({ id: 'ti-br-' + k, type: 'ti', fr, en, price, fx, set: 'br' })),
   ];
   const BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
   /* Les objets de palier ne s'achètent pas. */
