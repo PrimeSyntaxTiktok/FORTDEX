@@ -39,6 +39,8 @@
   const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="rgba(255,255,255,.22)" d="M50 12c18 0 30 13 30 30v40l-8-5-7 5-8-5-7 5-8-5-7 5-8-5-7 5V42c0-17 12-30 30-30z"/><text x="50" y="58" font-size="30" font-family="Arial" font-weight="900" text-anchor="middle" fill="rgba(255,255,255,.55)">?</text></svg>');
 
   /* ───────────── Préférences & langue ───────────── */
+  /* Page Carte retirée (1.9.7) : on efface la carte gardée sur l'appareil. */
+  ['fr', 'en'].forEach(l => { try { localStorage.removeItem('fortdex.map.' + l); } catch (e) { /* rien */ } });
   const SYNCED = ['lang', 'showEn', 'theme', 'motion', 'xmasAuto', 'rw', 'pt'];
   const savedPrefs = store.get(LS.prefs, {});
   let PREFS = Object.assign({ showEn: true, motion: true, theme: 'nuit', xmasAuto: true, autoUpdate: true, langChosen: false, lang: /^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en' }, savedPrefs);
@@ -886,7 +888,6 @@
     const fn = views[name] || notFound;
     const st = view.scrollTop;
     if (name !== 'stats') stopStats();
-    Carte.unmount(); view.classList.toggle('map-mode', name === 'carte');
     view.innerHTML = fn(arg, params && [...params.keys()].length ? params : null);
     $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.route === (name === 'saison' ? 'saisons' : name === 'duo' ? 'amis' : name)));
     navCenter(true);
@@ -896,13 +897,12 @@
     if (name === 'amis') { paintFriends(); paintResults(); paintInvite(); }
     if (name === 'duo') paintDuo();
     if (name === 'admin') paintAdmin();
-    if (name === 'carte') Carte.mount(PREFS.lang, L);
     view.scrollTop = keepScroll ? st : 0;
     if (animate && PREFS.motion) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); }
   }
   function applyLang() {
     document.documentElement.lang = EN() ? 'en' : 'fr';
-    const names = { esprits: L('Esprits', 'Sprites'), saisons: L('Saisons', 'Seasons'), collection: L('Collection', 'Collection'), amis: L('Amis', 'Friends'), carte: L('Carte', 'Map'), stats: L('Stats', 'Stats'), parametres: L('Réglages', 'Settings'), recompenses: L('Récompenses', 'Rewards'), admin: L('Membres', 'Members') };
+    const names = { esprits: L('Esprits', 'Sprites'), saisons: L('Saisons', 'Seasons'), collection: L('Collection', 'Collection'), amis: L('Amis', 'Friends'), stats: L('Stats', 'Stats'), parametres: L('Réglages', 'Settings'), recompenses: L('Récompenses', 'Rewards'), admin: L('Membres', 'Members') };
     $$('#nav a').forEach(a => { const s = a.querySelector('span'); if (s && names[a.dataset.route]) s.textContent = names[a.dataset.route]; });
     $('#globalSearch').placeholder = L('Rechercher un esprit, un effet, une variante…', 'Search a sprite, an effect, a variant…');
     $('#sidebarFoot').innerHTML = `<b>FortDex ${esc(Platform.version)}</b><br>${L('Application de fan non officielle.', 'Unofficial fan app.')}`;
@@ -1264,7 +1264,6 @@
     if (it.type === 'th') return effectiveTheme() === it.theme;
     return Rewards.shown(rw, it.type) === it.id;
   }
-  views.carte = () => Carte.html(L);
   views.recompenses = function () {
     const rw = RW(), today = Rewards.dayKey(), can = Rewards.canClaim(rw, today), st = Rewards.liveStreak(rw, today);
     const nm = Rewards.nextMilestone(rw, today), p = Cloud.profile || {}, user = Cloud.user || {};
