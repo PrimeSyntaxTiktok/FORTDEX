@@ -1229,8 +1229,8 @@
   }
   const shardTxt = n => `${RWICON.shard}<b>${fmtNum(n)}</b>`;
   function playerCard(info, rw, compact) {
-    const bn = Rewards.owns(rw, rw.eq.bn) ? rw.eq.bn : 'bn-defaut';
-    const ti = Rewards.owns(rw, rw.eq.ti) && rw.eq.ti !== 'ti-aucun' ? Rewards.BY_ID[rw.eq.ti] : null;
+    const bn = Rewards.shown(rw, 'bn'), tid = Rewards.shown(rw, 'ti');
+    const ti = tid !== 'ti-aucun' ? Rewards.BY_ID[tid] : null;
     const ini = (info.initials || String(info.pseudo || '?').slice(0, 1)).toUpperCase();
     const st = Rewards.liveStreak(rw);
     const sub = [info.sub, info.reg ? `${L('Inscrit n°', 'Member #')}${fmtNum(info.reg)}` : ''].filter(Boolean).join(' · ');
@@ -1260,7 +1260,7 @@
     .observe(document.body, { childList: true, subtree: true });
   function isEquipped(rw, it) {
     if (it.type === 'th') return effectiveTheme() === it.theme;
-    return rw.eq[it.type] === it.id;
+    return Rewards.shown(rw, it.type) === it.id;
   }
   views.recompenses = function () {
     const rw = RW(), today = Rewards.dayKey(), can = Rewards.canClaim(rw, today), st = Rewards.liveStreak(rw, today);
@@ -1507,7 +1507,7 @@
         ${kv(L('Inscrit le', 'Joined'), msDate(m.createdAt))}
         ${kv(L('Plateformes', 'Platforms'), esc(plats))}
         ${kv(L('Dernière synchro', 'Last sync'), d.updatedAtMs ? new Date(d.updatedAtMs).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—')}
-        ${kv(L('Objets', 'Items'), `${rw.own.length}`)}
+        ${kv(L('Objets', 'Items'), `${rw.own.filter(id => Rewards.BY_ID[id]).length}`)}
       </div>
       <div class="panel adm-kpis">
         <div class="adm-k"><b>${vf}<small>/${vt}</small></b><span>${L('Variantes obtenues', 'Variants owned')}</span><i class="track"><i style="width:${pct(vf, vt)}%"></i></i></div>

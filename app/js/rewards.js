@@ -78,8 +78,12 @@
   const num = x => Math.max(0, Math.round(+x) || 0);
   const numMap = m => { const o = {}; if (m && typeof m === 'object') Object.keys(m).forEach(k => { const n = num(m[k]); if (n) o[k] = n; }); return o; };
   const sum = m => Object.keys(m).reduce((a, k) => a + m[k], 0);
-  /* Achats d'objets retirés de la boutique : on les oublie, donc les éclats sont rendus. */
-  const known = m => { Object.keys(m).forEach(k => { if (!BY_ID[k]) delete m[k]; }); return m; };
+  /* Objets retirés de la boutique (anciennes versions) : leurs achats sont oubliés, donc les éclats sont rendus.
+     Tout autre objet inconnu est GARDÉ : il vient d'une version plus récente installée sur un autre appareil,
+     et un appareil pas encore à jour ne doit jamais l'effacer du compte. */
+  const RETIRED = new Set('bn-aurore bn-braise bn-code bn-couronne bn-cyber bn-eclipse bn-etincelle bn-fn-bouclier bn-fn-ciel bn-fn-coffre bn-fn-construction bn-fn-degats bn-fn-elim bn-fn-epique bn-fn-faille bn-fn-ile bn-fn-largage bn-fn-legendaire bn-fn-lingots bn-fn-lunette bn-fn-mythique bn-fn-peucommun bn-fn-potion bn-fn-rare bn-fn-tempete bn-fn-top1 bn-fn-xp bn-foudre bn-glace bn-holo bn-hypnose bn-infini bn-kaleido bn-lagon bn-laser bn-nebuleuse bn-or bn-pirate bn-pixel bn-plasma bn-radar bn-ruban bn-sakura bn-synth bn-toxique bn-warp th-abysses th-brume th-bulles th-concert th-constellations th-dunes th-feux th-fnAtterrissage th-fnBouclier th-fnCiel th-fnCoffre th-fnConstruction th-fnDegats th-fnFaille th-fnFusee th-fnIle th-fnLargage th-fnLingots th-fnLunette th-fnPotion th-fnRarete th-fnRecolte th-fnTempete th-fnTop1 th-fnTourbillon th-fnVictoire th-fnXp th-glitch th-lucioles th-matrice th-meteores th-ondes th-orage th-pixels th-plasma th-prisme th-royal th-ruche th-sakura th-spectres th-synthwave th-volcan th-vortex ti-arcade ti-braise ti-centurion ti-chaos ti-chasseur ti-collectionneur ti-cosmique ti-eclair ti-fidele ti-fn-90 ti-fn-atterri ti-fn-batisseur ti-fn-bot ti-fn-bouclier ti-fn-butin ti-fn-campeur ti-fn-coffres ti-fn-dernier ti-fn-elim ti-fn-faille ti-fn-ile ti-fn-or ti-fn-planeur ti-fn-rusher ti-fn-sniper ti-fn-sweat ti-fn-tempete ti-fn-top1 ti-fn-zone ti-givre ti-glitch ti-holo ti-legende ti-maitre ti-neon ti-nuit ti-pirate ti-roi ti-sakura ti-tempete ti-toxique ti-triche ti-vague ti-zen'.split(' '));
+  const keep = id => typeof id === 'string' && /^(bn|th|ti)-/.test(id) && !RETIRED.has(id);
+  const known = m => { Object.keys(m).forEach(k => { if (!keep(k)) delete m[k]; }); return m; };
   const balance = rw => Math.max(0, rw.p0 + sum(rw.c) + sum(rw.g) - sum(rw.bo));
 
   function norm(rw) {
@@ -90,12 +94,12 @@
       p0: v2 ? num(rw.p0) : num(rw.p),
       c: v2 ? numMap(rw.c) : {}, g: v2 ? numMap(rw.g) : {}, bo: v2 ? known(numMap(rw.bo)) : {},
       s: num(rw.s), b: num(rw.b), d: typeof rw.d === 'string' ? rw.d : '', t: num(rw.t),
-      own: Array.isArray(rw.own) ? rw.own.filter((id, i, a) => BY_ID[id] && a.indexOf(id) === i).sort() : [],
+      own: Array.isArray(rw.own) ? rw.own.filter((id, i, a) => keep(id) && a.indexOf(id) === i).sort() : [],
       eq: Object.assign({ bn: 'bn-defaut', ti: 'ti-aucun' }, rw.eq && typeof rw.eq === 'object' ? rw.eq : {}),
       et: num(rw.et),
     };
-    if (!BY_ID[o.eq.bn]) o.eq.bn = 'bn-defaut';
-    if (!BY_ID[o.eq.ti]) o.eq.ti = 'ti-aucun';
+    if (!keep(o.eq.bn)) o.eq.bn = 'bn-defaut';
+    if (!keep(o.eq.ti)) o.eq.ti = 'ti-aucun';
     o.p = balance(o);
     return o;
   }
@@ -120,6 +124,8 @@
   }
   const refresh = rw => { rw.p = balance(rw); return rw; };
   const owns = (rw, id) => FREE.includes(id) || rw.own.includes(id);
+  /* Équipement affiché : un objet inconnu de cette version (pas encore à jour) s'affiche comme l'objet par défaut. */
+  const shown = (rw, type) => { const id = rw.eq[type]; return BY_ID[id] && owns(rw, id) ? id : (type === 'bn' ? 'bn-defaut' : 'ti-aucun'); };
   const canClaim = (rw, today = dayKey()) => rw.d !== today;
   /* Série affichée : retombe à 0 dès qu'un jour a été manqué. */
   const liveStreak = (rw, today = dayKey()) => (rw.d === today || rw.d === shift(today, -1)) ? rw.s : 0;
@@ -159,5 +165,5 @@
     return MILESTONES.find(m => !rw.own.includes(m.item) && m.days > s) || null;
   }
 
-  window.Rewards = { STEPS, MILESTONES, ITEMS, BY_ID, dayKey, shift, norm, merge, gift, equip, owns, canClaim, liveStreak, lostStreak, nextStep, claim, buy, nextMilestone };
+  window.Rewards = { shown, STEPS, MILESTONES, ITEMS, BY_ID, dayKey, shift, norm, merge, gift, equip, owns, canClaim, liveStreak, lostStreak, nextStep, claim, buy, nextMilestone };
 })();
