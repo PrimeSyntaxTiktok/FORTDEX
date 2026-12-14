@@ -886,6 +886,7 @@
     const fn = views[name] || notFound;
     const st = view.scrollTop;
     if (name !== 'stats') stopStats();
+    Carte.unmount(); view.classList.toggle('map-mode', name === 'carte');
     view.innerHTML = fn(arg, params && [...params.keys()].length ? params : null);
     $$('#nav a').forEach(a => a.classList.toggle('active', a.dataset.route === (name === 'saison' ? 'saisons' : name === 'duo' ? 'amis' : name)));
     navCenter(true);
@@ -895,12 +896,13 @@
     if (name === 'amis') { paintFriends(); paintResults(); paintInvite(); }
     if (name === 'duo') paintDuo();
     if (name === 'admin') paintAdmin();
+    if (name === 'carte') Carte.mount(PREFS.lang, L);
     view.scrollTop = keepScroll ? st : 0;
     if (animate && PREFS.motion) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); }
   }
   function applyLang() {
     document.documentElement.lang = EN() ? 'en' : 'fr';
-    const names = { esprits: L('Esprits', 'Sprites'), saisons: L('Saisons', 'Seasons'), collection: L('Collection', 'Collection'), amis: L('Amis', 'Friends'), stats: L('Stats', 'Stats'), parametres: L('Réglages', 'Settings'), recompenses: L('Récompenses', 'Rewards'), admin: L('Membres', 'Members') };
+    const names = { esprits: L('Esprits', 'Sprites'), saisons: L('Saisons', 'Seasons'), collection: L('Collection', 'Collection'), amis: L('Amis', 'Friends'), carte: L('Carte', 'Map'), stats: L('Stats', 'Stats'), parametres: L('Réglages', 'Settings'), recompenses: L('Récompenses', 'Rewards'), admin: L('Membres', 'Members') };
     $$('#nav a').forEach(a => { const s = a.querySelector('span'); if (s && names[a.dataset.route]) s.textContent = names[a.dataset.route]; });
     $('#globalSearch').placeholder = L('Rechercher un esprit, un effet, une variante…', 'Search a sprite, an effect, a variant…');
     $('#sidebarFoot').innerHTML = `<b>FortDex ${esc(Platform.version)}</b><br>${L('Application de fan non officielle.', 'Unofficial fan app.')}`;
@@ -1262,6 +1264,7 @@
     if (it.type === 'th') return effectiveTheme() === it.theme;
     return Rewards.shown(rw, it.type) === it.id;
   }
+  views.carte = () => Carte.html(L);
   views.recompenses = function () {
     const rw = RW(), today = Rewards.dayKey(), can = Rewards.canClaim(rw, today), st = Rewards.liveStreak(rw, today);
     const nm = Rewards.nextMilestone(rw, today), p = Cloud.profile || {}, user = Cloud.user || {};
