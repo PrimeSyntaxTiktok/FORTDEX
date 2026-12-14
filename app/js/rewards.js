@@ -12,17 +12,17 @@
 
   /* Paliers de série : objets exclusifs, impossibles à acheter. */
   const MILESTONES = [
-    { days: 3, item: 'bn-etincelle' },
-    { days: 7, item: 'ti-fidele' },
-    { days: 14, item: 'th-prisme' },
-    { days: 21, item: 'ti-roi' },
-    { days: 30, item: 'bn-infini' },
-    { days: 30, item: 'ti-legende' },
-    { days: 45, item: 'th-feux' },
-    { days: 60, item: 'bn-eclipse' },
-    { days: 100, item: 'bn-couronne' },
+    { days: 3, item: 'bn-fn-peucommun' },
+    { days: 7, item: 'ti-fn-atterri' },
+    { days: 14, item: 'th-fnRarete' },
+    { days: 21, item: 'ti-fn-butin' },
+    { days: 30, item: 'bn-br-13' },
+    { days: 30, item: 'ti-fn-ile' },
+    { days: 45, item: 'th-fnVictoire' },
+    { days: 60, item: 'bn-br-09' },
     { days: 75, item: 'ti-fn-top1' },
-    { days: 100, item: 'ti-centurion' },
+    { days: 100, item: 'bn-br-14' },
+    { days: 100, item: 'ti-fn-dernier' },
     { days: 150, item: 'bn-fn-mythique' },
   ];
 
@@ -30,32 +30,6 @@
      Titres : fx 'grad' = texte en dégradé animé, 'l' = animé lettre par lettre. */
   const ITEMS = [
     { id: 'bn-defaut', type: 'bn', fr: 'Ardoise', en: 'Slate', price: 0 },
-    { id: 'bn-pixel', type: 'bn', fr: 'Arcade', en: 'Arcade', price: 150 },
-    { id: 'bn-lagon', type: 'bn', fr: 'Récif', en: 'Reef', price: 150 },
-    { id: 'bn-pirate', type: 'bn', fr: 'Tempête en mer', en: 'Stormy sea', price: 200 },
-    { id: 'bn-sakura', type: 'bn', fr: 'Hanami', en: 'Hanami', price: 200 },
-    { id: 'bn-toxique', type: 'bn', fr: 'Radioactif', en: 'Radioactive', price: 250 },
-    { id: 'bn-glace', type: 'bn', fr: 'Givre', en: 'Frost', price: 250 },
-    { id: 'bn-code', type: 'bn', fr: 'Pluie de code', en: 'Code rain', price: 300 },
-    { id: 'bn-radar', type: 'bn', fr: 'Radar', en: 'Radar', price: 300 },
-    { id: 'bn-braise', type: 'bn', fr: 'Coulée de lave', en: 'Lava flow', price: 350 },
-    { id: 'bn-cyber', type: 'bn', fr: 'Néon Tokyo', en: 'Neon Tokyo', price: 350 },
-    { id: 'bn-ruban', type: 'bn', fr: 'Rubans', en: 'Ribbons', price: 400 },
-    { id: 'bn-hypnose', type: 'bn', fr: 'Hypnose', en: 'Hypnosis', price: 400 },
-    { id: 'bn-aurore', type: 'bn', fr: "Rideaux d'aurore", en: 'Aurora curtains', price: 450 },
-    { id: 'bn-nebuleuse', type: 'bn', fr: 'Nébuleuse vivante', en: 'Living nebula', price: 500 },
-    { id: 'bn-foudre', type: 'bn', fr: 'Foudre', en: 'Lightning', price: 550 },
-    { id: 'bn-synth', type: 'bn', fr: 'Coucher synthwave', en: 'Synthwave sunset', price: 600 },
-    { id: 'bn-laser', type: 'bn', fr: 'Lasers', en: 'Lasers', price: 650 },
-    { id: 'bn-plasma', type: 'bn', fr: 'Plasma', en: 'Plasma', price: 700 },
-    { id: 'bn-kaleido', type: 'bn', fr: 'Kaléidoscope', en: 'Kaleidoscope', price: 800 },
-    { id: 'bn-holo', type: 'bn', fr: 'Holographique', en: 'Holographic', price: 900 },
-    { id: 'bn-warp', type: 'bn', fr: 'Hyperdrive', en: 'Hyperdrive', price: 1000 },
-    { id: 'bn-or', type: 'bn', fr: 'Lingot', en: 'Gold bar', price: 1500 },
-    { id: 'bn-etincelle', type: 'bn', fr: 'Étincelles', en: 'Sparks', price: null },
-    { id: 'bn-infini', type: 'bn', fr: 'Infini', en: 'Infinite', price: null },
-    { id: 'bn-eclipse', type: 'bn', fr: 'Éclipse', en: 'Eclipse', price: null },
-    { id: 'bn-couronne', type: 'bn', fr: 'Couronne céleste', en: 'Celestial crown', price: null },
     ...[
       ['peucommun', 'Peu commun', 'Uncommon', 300], ['xp', 'Expérience', 'Experience', 350], ['construction', 'Construction', 'Build mode', 400],
       ['rare', 'Rare', 'Rare', 450], ['ciel', 'Chute libre', 'Freefall', 500], ['bouclier', 'Bouclier', 'Shield', 550],
@@ -77,12 +51,6 @@
     ].map(([fr, en, price], i) => ({ id: 'bn-br-' + String(i + 1).padStart(2, '0'), type: 'bn', fr, en, price, set: 'br' })),
 
     ...[
-      ['brume', 400], ['lucioles', 450], ['sakura', 450], ['bulles', 500], ['ondes', 500], ['constellations', 550],
-      ['abysses', 600], ['dunes', 600], ['ruche', 650], ['orage', 700], ['matrice', 700], ['pixels', 750],
-      ['spectres', 800], ['meteores', 850], ['volcan', 900], ['glitch', 950], ['synthwave', 1000], ['concert', 1100],
-      ['plasma', 1200], ['vortex', 1300], ['royal', 1600], ['prisme', null], ['feux', null],
-    ].map(([theme, price]) => ({ id: 'th-' + theme, type: 'th', theme, price })),
-    ...[
       ['fnXp', 600], ['fnRecolte', 650], ['fnConstruction', 700], ['fnBouclier', 750], ['fnPotion', 800], ['fnCiel', 850],
       ['fnLargage', 900], ['fnIle', 950], ['fnDegats', 1000], ['fnLunette', 1050], ['fnAtterrissage', 1100], ['fnRarete', 1200],
       ['fnLingots', 1300], ['fnFusee', 1400], ['fnCoffre', 1500], ['fnFaille', 1600], ['fnTourbillon', 1700], ['fnTempete', 1800],
@@ -92,30 +60,6 @@
       .map((price, i) => { const theme = 'br' + String(i + 1).padStart(2, '0'); return { id: 'th-' + theme, type: 'th', theme, price, set: 'br' }; }),
 
     { id: 'ti-aucun', type: 'ti', fr: 'Aucun titre', en: 'No title', price: 0 },
-    { id: 'ti-zen', type: 'ti', fr: 'Esprit zen', en: 'Zen spirit', price: 100 },
-    { id: 'ti-chasseur', type: 'ti', fr: "Traqueur d'esprits", en: 'Sprite tracker', price: 100 },
-    { id: 'ti-vague', type: 'ti', fr: 'Surfeur', en: 'Surfer', price: 150, fx: 'l' },
-    { id: 'ti-toxique', type: 'ti', fr: 'Radioactif', en: 'Radioactive', price: 150 },
-    { id: 'ti-nuit', type: 'ti', fr: 'Ombre furtive', en: 'Silent shadow', price: 200 },
-    { id: 'ti-arcade', type: 'ti', fr: 'Joueur rétro', en: 'Retro gamer', price: 200 },
-    { id: 'ti-triche', type: 'ti', fr: 'Hors-la-loi', en: 'Outlaw', price: 250 },
-    { id: 'ti-pirate', type: 'ti', fr: 'Corsaire', en: 'Privateer', price: 250, fx: 'l' },
-    { id: 'ti-eclair', type: 'ti', fr: 'Éclair', en: 'Lightning', price: 300 },
-    { id: 'ti-sakura', type: 'ti', fr: 'Fleur de cerisier', en: 'Cherry blossom', price: 300, fx: 'l' },
-    { id: 'ti-collectionneur', type: 'ti', fr: 'Archiviste', en: 'Archivist', price: 350, fx: 'grad' },
-    { id: 'ti-neon', type: 'ti', fr: 'Néon', en: 'Neon', price: 350 },
-    { id: 'ti-tempete', type: 'ti', fr: "Fils de l'orage", en: 'Storm born', price: 400 },
-    { id: 'ti-givre', type: 'ti', fr: 'Cœur de glace', en: 'Heart of ice', price: 450, fx: 'grad' },
-    { id: 'ti-braise', type: 'ti', fr: 'Pyromane', en: 'Pyromaniac', price: 450, fx: 'l' },
-    { id: 'ti-glitch', type: 'ti', fr: 'Erreur 404', en: 'Error 404', price: 500 },
-    { id: 'ti-chaos', type: 'ti', fr: 'Chaos', en: 'Chaos', price: 550, fx: 'l' },
-    { id: 'ti-cosmique', type: 'ti', fr: 'Voyageur cosmique', en: 'Cosmic traveler', price: 650, fx: 'grad' },
-    { id: 'ti-holo', type: 'ti', fr: 'Hologramme', en: 'Hologram', price: 750, fx: 'grad' },
-    { id: 'ti-maitre', type: 'ti', fr: 'Grand maître', en: 'Grandmaster', price: 900, fx: 'grad' },
-    { id: 'ti-fidele', type: 'ti', fr: 'Inséparable', en: 'Inseparable', price: null },
-    { id: 'ti-roi', type: 'ti', fr: 'Roi des esprits', en: 'Sprite king', price: null, fx: 'grad' },
-    { id: 'ti-legende', type: 'ti', fr: 'Légende vivante', en: 'Living legend', price: null, fx: 'grad' },
-    { id: 'ti-centurion', type: 'ti', fr: 'Immortel', en: 'Immortal', price: null, fx: 'grad' },
     ...[
       ['bot', 'Bot', 'Bot', 200], ['campeur', 'Campeur', 'Camper', 250, 'grad'], ['rusher', 'Rusher', 'Rusher', 300],
       ['sweat', 'Sweat', 'Sweaty', 350, 'l'], ['atterri', 'Premier atterri', 'First to land', 400, 'l'], ['planeur', 'As du planeur', 'Glider ace', 450, 'l'],
@@ -127,6 +71,8 @@
     ].map(([k, fr, en, price, fx]) => ({ id: 'ti-fn-' + k, type: 'ti', fr, en, price, fx, set: 'fn' })),
   ];
   const BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+  /* Les objets de palier ne s'achètent pas. */
+  MILESTONES.forEach(m => { BY_ID[m.item].price = null; });
   const FREE = ITEMS.filter(i => i.price === 0).map(i => i.id);
 
   const pad = n => String(n).padStart(2, '0');
@@ -136,6 +82,8 @@
   const num = x => Math.max(0, Math.round(+x) || 0);
   const numMap = m => { const o = {}; if (m && typeof m === 'object') Object.keys(m).forEach(k => { const n = num(m[k]); if (n) o[k] = n; }); return o; };
   const sum = m => Object.keys(m).reduce((a, k) => a + m[k], 0);
+  /* Achats d'objets retirés de la boutique : on les oublie, donc les éclats sont rendus. */
+  const known = m => { Object.keys(m).forEach(k => { if (!BY_ID[k]) delete m[k]; }); return m; };
   const balance = rw => Math.max(0, rw.p0 + sum(rw.c) + sum(rw.g) - sum(rw.bo));
 
   function norm(rw) {
@@ -144,12 +92,14 @@
     const o = {
       v: 2,
       p0: v2 ? num(rw.p0) : num(rw.p),
-      c: v2 ? numMap(rw.c) : {}, g: v2 ? numMap(rw.g) : {}, bo: v2 ? numMap(rw.bo) : {},
+      c: v2 ? numMap(rw.c) : {}, g: v2 ? numMap(rw.g) : {}, bo: v2 ? known(numMap(rw.bo)) : {},
       s: num(rw.s), b: num(rw.b), d: typeof rw.d === 'string' ? rw.d : '', t: num(rw.t),
       own: Array.isArray(rw.own) ? rw.own.filter((id, i, a) => BY_ID[id] && a.indexOf(id) === i).sort() : [],
       eq: Object.assign({ bn: 'bn-defaut', ti: 'ti-aucun' }, rw.eq && typeof rw.eq === 'object' ? rw.eq : {}),
       et: num(rw.et),
     };
+    if (!BY_ID[o.eq.bn]) o.eq.bn = 'bn-defaut';
+    if (!BY_ID[o.eq.ti]) o.eq.ti = 'ti-aucun';
     o.p = balance(o);
     return o;
   }

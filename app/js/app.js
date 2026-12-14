@@ -1287,7 +1287,7 @@
     </section>
     <section class="sgroup">
       <header class="sgroup-head"><h2 class="h-display">${L('Boutique', 'Shop')}</h2><div class="seg rw-tabs">${tabs.map(([k, l]) => `<button class="${RWTAB === k ? 'on' : ''}" data-rw-tab="${k}">${l}</button>`).join('')}</div></header>
-      ${[['br', L('Battle royale réaliste', 'Realistic battle royale')], ['fn', 'Battle royale'],['', L('Classiques', 'Classics')]].map(([set, name]) => { const list = items.filter(it => (it.set || '') === set); return list.length ? `<h3 class="rw-set">${name}</h3><div class="rw-shop">${list.map(it => {
+      ${[['', 'br', 'fn']].map(order => { const name = 'Battle royale', list = order.flatMap(set => items.filter(it => (it.set || '') === set)); return list.length ? `<h3 class="rw-set">${name}</h3><div class="rw-shop">${list.map(it => {
         const own = Rewards.owns(rw, it.id), eq = own && isEquipped(rw, it);
         let btn;
         if (eq) btn = `<button class="btn sm on" disabled>${ICON.chk} ${L('Équipé', 'Equipped')}</button>`;
