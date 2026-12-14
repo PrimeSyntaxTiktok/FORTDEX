@@ -12,33 +12,22 @@
 
   /* Paliers de série : objets exclusifs, impossibles à acheter. */
   const MILESTONES = [
-    { days: 3, item: 'bn-fn-peucommun' },
-    { days: 7, item: 'ti-fn-atterri' },
-    { days: 14, item: 'th-fnRarete' },
-    { days: 21, item: 'ti-fn-butin' },
+    { days: 3, item: 'bn-br-10' },
+    { days: 7, item: 'bn-br-08' },
+    { days: 14, item: 'th-br13' },
+    { days: 21, item: 'bn-br-11' },
     { days: 30, item: 'bn-br-13' },
-    { days: 30, item: 'ti-fn-ile' },
-    { days: 45, item: 'th-fnVictoire' },
+    { days: 45, item: 'th-br07' },
     { days: 60, item: 'bn-br-09' },
-    { days: 75, item: 'ti-fn-top1' },
+    { days: 75, item: 'th-br19' },
     { days: 100, item: 'bn-br-14' },
-    { days: 100, item: 'ti-fn-dernier' },
-    { days: 150, item: 'bn-fn-mythique' },
+    { days: 150, item: 'th-br20' },
   ];
 
   /* type : bn = bannière, th = fond animé de l'appli, ti = titre. price : éclats (null = palier uniquement).
      Titres : fx 'grad' = texte en dégradé animé, 'l' = animé lettre par lettre. */
   const ITEMS = [
     { id: 'bn-defaut', type: 'bn', fr: 'Ardoise', en: 'Slate', price: 0 },
-    ...[
-      ['peucommun', 'Peu commun', 'Uncommon', 300], ['xp', 'Expérience', 'Experience', 350], ['construction', 'Construction', 'Build mode', 400],
-      ['rare', 'Rare', 'Rare', 450], ['ciel', 'Chute libre', 'Freefall', 500], ['bouclier', 'Bouclier', 'Shield', 550],
-      ['potion', 'Potion de bouclier', 'Shield potion', 600], ['largage', 'Largage', 'Supply drop', 650], ['ile', "Carte de l'île", 'Island map', 700],
-      ['epique', 'Épique', 'Epic', 750], ['lunette', 'Lunette de sniper', 'Sniper scope', 800], ['degats', 'Dégâts critiques', 'Critical damage', 850],
-      ['elim', 'Élimination', 'Elimination', 900], ['coffre', 'Coffre doré', 'Golden chest', 1000], ['faille', 'Faille', 'Rift', 1100],
-      ['tempete', 'Mur de tempête', 'Storm wall', 1200], ['lingots', 'Lingots', 'Gold bars', 1300], ['legendaire', 'Légendaire', 'Legendary', 1500],
-      ['top1', 'Top 1', 'Number one', 1800], ['mythique', 'Mythique', 'Mythic', null],
-    ].map(([k, fr, en, price]) => ({ id: 'bn-fn-' + k, type: 'bn', fr, en, price, set: 'fn' })),
     /* Battle royale réaliste : images img/shop/bn-NN.webp (même ordre que les fichiers) */
     ...[
       ['Tempête violette', 'Purple storm', 1400], ['Ravitaillement', 'Supply balloon', 1000], ['Coffre au trésor', 'Treasure chest', 1500],
@@ -50,25 +39,10 @@
       ['Planeur', 'Glider', 1000], ['Décollage', 'Liftoff', 1500],
     ].map(([fr, en, price], i) => ({ id: 'bn-br-' + String(i + 1).padStart(2, '0'), type: 'bn', fr, en, price, set: 'br' })),
 
-    ...[
-      ['fnXp', 600], ['fnRecolte', 650], ['fnConstruction', 700], ['fnBouclier', 750], ['fnPotion', 800], ['fnCiel', 850],
-      ['fnLargage', 900], ['fnIle', 950], ['fnDegats', 1000], ['fnLunette', 1050], ['fnAtterrissage', 1100], ['fnRarete', 1200],
-      ['fnLingots', 1300], ['fnFusee', 1400], ['fnCoffre', 1500], ['fnFaille', 1600], ['fnTourbillon', 1700], ['fnTempete', 1800],
-      ['fnTop1', 2000], ['fnVictoire', 2200],
-    ].map(([theme, price]) => ({ id: 'th-' + theme, type: 'th', theme, price, set: 'fn' })),
     ...[1800, 1600, 1700, 2400, 2000, 1500, 2200, 2100, 1800, 2000, 1900, 2300, 1700, 2000, 2100, 2200, 1600, 1900, 3000, 3200]
       .map((price, i) => { const theme = 'br' + String(i + 1).padStart(2, '0'); return { id: 'th-' + theme, type: 'th', theme, price, set: 'br' }; }),
 
     { id: 'ti-aucun', type: 'ti', fr: 'Aucun titre', en: 'No title', price: 0 },
-    ...[
-      ['bot', 'Bot', 'Bot', 200], ['campeur', 'Campeur', 'Camper', 250, 'grad'], ['rusher', 'Rusher', 'Rusher', 300],
-      ['sweat', 'Sweat', 'Sweaty', 350, 'l'], ['atterri', 'Premier atterri', 'First to land', 400, 'l'], ['planeur', 'As du planeur', 'Glider ace', 450, 'l'],
-      ['coffres', 'Chasseur de coffres', 'Chest hunter', 500, 'l'], ['bouclier', 'Bouclier max', 'Full shield', 550], ['batisseur', 'Bâtisseur fou', 'Mad builder', 600, 'l'],
-      ['90', 'Pro du 90', '90s pro', 650, 'l'], ['butin', 'Roi du butin', 'Loot king', 700], ['or', "Collecteur d'or", 'Gold collector', 750, 'grad'],
-      ['sniper', "Sniper d'élite", 'Elite sniper', 800, 'grad'], ['elim', 'Élimination', 'Eliminated', 850], ['faille', 'Maître des failles', 'Rift master', 900],
-      ['zone', 'Roi de la zone', 'Zone king', 950], ['ile', "Légende de l'île", 'Island legend', 1000, 'grad'], ['tempete', 'Survivant de la tempête', 'Storm survivor', 1100, 'grad'],
-      ['dernier', 'Dernier debout', 'Last one standing', 1200], ['top1', 'Top 1', 'Number one', null, 'grad'],
-    ].map(([k, fr, en, price, fx]) => ({ id: 'ti-fn-' + k, type: 'ti', fr, en, price, fx, set: 'fn' })),
   ];
   const BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
   /* Les objets de palier ne s'achètent pas. */

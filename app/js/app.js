@@ -1263,7 +1263,7 @@
   views.recompenses = function () {
     const rw = RW(), today = Rewards.dayKey(), can = Rewards.canClaim(rw, today), st = Rewards.liveStreak(rw, today);
     const nm = Rewards.nextMilestone(rw, today), p = Cloud.profile || {}, user = Cloud.user || {};
-    const tabs = [['bn', L('Bannières', 'Banners')], ['th', L('Fonds', 'Backgrounds')], ['ti', L('Titres', 'Titles')]];
+    const tabs = [['bn', L('Bannières', 'Banners')], ['th', L('Fonds', 'Backgrounds')]];
     const items = Rewards.ITEMS.filter(it => it.type === RWTAB);
     const ms = Rewards.MILESTONES;
     return `${pageHead(L('Récompenses', 'Rewards'), `<div class="rw-wallet">${shardTxt(rw.p)}</div>`)}
@@ -1287,7 +1287,7 @@
     </section>
     <section class="sgroup">
       <header class="sgroup-head"><h2 class="h-display">${L('Boutique', 'Shop')}</h2><div class="seg rw-tabs">${tabs.map(([k, l]) => `<button class="${RWTAB === k ? 'on' : ''}" data-rw-tab="${k}">${l}</button>`).join('')}</div></header>
-      ${[['', 'br', 'fn']].map(order => { const name = 'Battle royale', list = order.flatMap(set => items.filter(it => (it.set || '') === set)); return list.length ? `<h3 class="rw-set">${name}</h3><div class="rw-shop">${list.map(it => {
+      ${[['', 'br']].map(order => { const name = 'Battle royale', list = order.flatMap(set => items.filter(it => (it.set || '') === set)); return list.length ? `<h3 class="rw-set">${name}</h3><div class="rw-shop">${list.map(it => {
         const own = Rewards.owns(rw, it.id), eq = own && isEquipped(rw, it);
         let btn;
         if (eq) btn = `<button class="btn sm on" disabled>${ICON.chk} ${L('Équipé', 'Equipped')}</button>`;
