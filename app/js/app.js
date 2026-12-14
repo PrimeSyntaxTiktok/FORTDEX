@@ -1287,7 +1287,7 @@
     </section>
     <section class="sgroup">
       <header class="sgroup-head"><h2 class="h-display">${L('Boutique', 'Shop')}</h2><div class="seg rw-tabs">${tabs.map(([k, l]) => `<button class="${RWTAB === k ? 'on' : ''}" data-rw-tab="${k}">${l}</button>`).join('')}</div></header>
-      <div class="rw-shop">${items.map(it => {
+      ${[['fn', 'Battle royale'], ['', L('Classiques', 'Classics')]].map(([set, name]) => { const list = items.filter(it => (it.set || '') === set); return list.length ? `<h3 class="rw-set">${name}</h3><div class="rw-shop">${list.map(it => {
         const own = Rewards.owns(rw, it.id), eq = own && isEquipped(rw, it);
         let btn;
         if (eq) btn = `<button class="btn sm on" disabled>${ICON.chk} ${L('Équipé', 'Equipped')}</button>`;
@@ -1295,7 +1295,7 @@
         else if (it.price == null) btn = `<span class="pill">${RWICON.lock} ${L('Palier', 'Milestone')}</span>`;
         else btn = `<button class="btn sm ${rwConfirm === it.id ? 'primary' : ''} rw-buy" data-rw-buy="${it.id}" ${rw.p < it.price ? 'disabled' : ''}>${rwConfirm === it.id ? L('Confirmer', 'Confirm') : shardTxt(it.price)}</button>`;
         return `<div class="rw-item ${own ? 'own' : ''} ${eq ? 'eq' : ''}">${itemPreview(it)}<div class="rw-it"><b>${esc(itemName(it))}</b>${btn}</div></div>`;
-      }).join('')}</div>
+      }).join('')}</div>` : ''; }).join('')}
     </section>`;
   };
   function paintRwChip() {

@@ -21,7 +21,9 @@
     { days: 45, item: 'th-feux' },
     { days: 60, item: 'bn-eclipse' },
     { days: 100, item: 'bn-couronne' },
+    { days: 75, item: 'ti-fn-top1' },
     { days: 100, item: 'ti-centurion' },
+    { days: 150, item: 'bn-fn-mythique' },
   ];
 
   /* type : bn = bannière, th = fond animé de l'appli, ti = titre. price : éclats (null = palier uniquement).
@@ -54,6 +56,15 @@
     { id: 'bn-infini', type: 'bn', fr: 'Infini', en: 'Infinite', price: null },
     { id: 'bn-eclipse', type: 'bn', fr: 'Éclipse', en: 'Eclipse', price: null },
     { id: 'bn-couronne', type: 'bn', fr: 'Couronne céleste', en: 'Celestial crown', price: null },
+    ...[
+      ['peucommun', 'Peu commun', 'Uncommon', 300], ['xp', 'Expérience', 'Experience', 350], ['construction', 'Construction', 'Build mode', 400],
+      ['rare', 'Rare', 'Rare', 450], ['ciel', 'Chute libre', 'Freefall', 500], ['bouclier', 'Bouclier', 'Shield', 550],
+      ['potion', 'Potion de bouclier', 'Shield potion', 600], ['largage', 'Largage', 'Supply drop', 650], ['ile', "Carte de l'île", 'Island map', 700],
+      ['epique', 'Épique', 'Epic', 750], ['lunette', 'Lunette de sniper', 'Sniper scope', 800], ['degats', 'Dégâts critiques', 'Critical damage', 850],
+      ['elim', 'Élimination', 'Elimination', 900], ['coffre', 'Coffre doré', 'Golden chest', 1000], ['faille', 'Faille', 'Rift', 1100],
+      ['tempete', 'Mur de tempête', 'Storm wall', 1200], ['lingots', 'Lingots', 'Gold bars', 1300], ['legendaire', 'Légendaire', 'Legendary', 1500],
+      ['top1', 'Top 1', 'Number one', 1800], ['mythique', 'Mythique', 'Mythic', null],
+    ].map(([k, fr, en, price]) => ({ id: 'bn-fn-' + k, type: 'bn', fr, en, price, set: 'fn' })),
 
     ...[
       ['brume', 400], ['lucioles', 450], ['sakura', 450], ['bulles', 500], ['ondes', 500], ['constellations', 550],
@@ -61,6 +72,12 @@
       ['spectres', 800], ['meteores', 850], ['volcan', 900], ['glitch', 950], ['synthwave', 1000], ['concert', 1100],
       ['plasma', 1200], ['vortex', 1300], ['royal', 1600], ['prisme', null], ['feux', null],
     ].map(([theme, price]) => ({ id: 'th-' + theme, type: 'th', theme, price })),
+    ...[
+      ['fnXp', 600], ['fnRecolte', 650], ['fnConstruction', 700], ['fnBouclier', 750], ['fnPotion', 800], ['fnCiel', 850],
+      ['fnLargage', 900], ['fnIle', 950], ['fnDegats', 1000], ['fnLunette', 1050], ['fnAtterrissage', 1100], ['fnRarete', 1200],
+      ['fnLingots', 1300], ['fnFusee', 1400], ['fnCoffre', 1500], ['fnFaille', 1600], ['fnTourbillon', 1700], ['fnTempete', 1800],
+      ['fnTop1', 2000], ['fnVictoire', 2200],
+    ].map(([theme, price]) => ({ id: 'th-' + theme, type: 'th', theme, price, set: 'fn' })),
 
     { id: 'ti-aucun', type: 'ti', fr: 'Aucun titre', en: 'No title', price: 0 },
     { id: 'ti-zen', type: 'ti', fr: 'Esprit zen', en: 'Zen spirit', price: 100 },
@@ -87,6 +104,15 @@
     { id: 'ti-roi', type: 'ti', fr: 'Roi des esprits', en: 'Sprite king', price: null, fx: 'grad' },
     { id: 'ti-legende', type: 'ti', fr: 'Légende vivante', en: 'Living legend', price: null, fx: 'grad' },
     { id: 'ti-centurion', type: 'ti', fr: 'Immortel', en: 'Immortal', price: null, fx: 'grad' },
+    ...[
+      ['bot', 'Bot', 'Bot', 200], ['campeur', 'Campeur', 'Camper', 250, 'grad'], ['rusher', 'Rusher', 'Rusher', 300],
+      ['sweat', 'Sweat', 'Sweaty', 350, 'l'], ['atterri', 'Premier atterri', 'First to land', 400, 'l'], ['planeur', 'As du planeur', 'Glider ace', 450, 'l'],
+      ['coffres', 'Chasseur de coffres', 'Chest hunter', 500, 'l'], ['bouclier', 'Bouclier max', 'Full shield', 550], ['batisseur', 'Bâtisseur fou', 'Mad builder', 600, 'l'],
+      ['90', 'Pro du 90', '90s pro', 650, 'l'], ['butin', 'Roi du butin', 'Loot king', 700], ['or', "Collecteur d'or", 'Gold collector', 750, 'grad'],
+      ['sniper', "Sniper d'élite", 'Elite sniper', 800, 'grad'], ['elim', 'Élimination', 'Eliminated', 850], ['faille', 'Maître des failles', 'Rift master', 900],
+      ['zone', 'Roi de la zone', 'Zone king', 950], ['ile', "Légende de l'île", 'Island legend', 1000, 'grad'], ['tempete', 'Survivant de la tempête', 'Storm survivor', 1100, 'grad'],
+      ['dernier', 'Dernier debout', 'Last one standing', 1200], ['top1', 'Top 1', 'Number one', null, 'grad'],
+    ].map(([k, fr, en, price, fx]) => ({ id: 'ti-fn-' + k, type: 'ti', fr, en, price, fx, set: 'fn' })),
   ];
   const BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
   const FREE = ITEMS.filter(i => i.price === 0).map(i => i.id);
