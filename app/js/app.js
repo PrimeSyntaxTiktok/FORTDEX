@@ -39,7 +39,7 @@
   const PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="rgba(255,255,255,.22)" d="M50 12c18 0 30 13 30 30v40l-8-5-7 5-8-5-7 5-8-5-7 5-8-5-7 5V42c0-17 12-30 30-30z"/><text x="50" y="58" font-size="30" font-family="Arial" font-weight="900" text-anchor="middle" fill="rgba(255,255,255,.55)">?</text></svg>');
 
   /* ───────────── Préférences & langue ───────────── */
-  const SYNCED = ['lang', 'showEn', 'theme', 'motion', 'xmasAuto', 'rw'];
+  const SYNCED = ['lang', 'showEn', 'theme', 'motion', 'xmasAuto', 'rw', 'pt'];
   const savedPrefs = store.get(LS.prefs, {});
   let PREFS = Object.assign({ showEn: true, motion: true, theme: 'nuit', xmasAuto: true, autoUpdate: true, langChosen: false, lang: /^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en' }, savedPrefs);
   if ('reduceMotion' in savedPrefs && !('motion' in savedPrefs)) PREFS.motion = !savedPrefs.reduceMotion;
@@ -49,10 +49,15 @@
   const LOC = () => (EN() ? 'en-GB' : 'fr-FR');
   const fmtNum = n => n == null ? '—' : Number(n).toLocaleString(LOC());
   const RW = () => (PREFS.rw = Rewards.norm(PREFS.rw));
+  /* Chaque réglage synchronisé garde la date de sa dernière modification (PREFS.pt), pour la fusion entre appareils. */
   function savePrefs(syncKey) {
-    if (syncKey === 'rw') { const rw = RW(); rw.r += 1; }
+    if (syncKey && SYNCED.includes(syncKey)) {
+      const now = Date.now();
+      if (syncKey !== 'rw') { PREFS.pt = Object.assign({}, PREFS.pt); PREFS.pt[syncKey] = now; if (syncKey === 'theme') PREFS.pt.xmasAuto = now; }
+      COLL.updatedMs = now; store.set(LS.coll, COLL);
+    }
     store.set(LS.prefs, PREFS);
-    if (syncKey && SYNCED.includes(syncKey)) { COLL.updatedMs = Date.now(); store.set(LS.coll, COLL); Cloud.queueSave(); }
+    if (syncKey && SYNCED.includes(syncKey)) { if (syncKey === 'rw') Cloud.pushNow(); else Cloud.queueSave(); }
   }
   /* Fonds à débloquer : un fond verrouillé non possédé retombe sur Nuit. */
   const themeOwned = id => { const th = FX.THEMES.find(x => x.id === id); return !!th && (!th.lock || Rewards.owns(RW(), 'th-' + id)); };
@@ -119,7 +124,7 @@
     const sprites = c.sprites && typeof c.sprites === 'object' ? c.sprites : {};
     Object.keys(sprites).forEach(id => {
       const e = sprites[id] || {};
-      e.forms = e.forms || {}; e.mforms = e.mforms || {};
+      e.forms = e.forms || {}; e.mforms = e.mforms || {}; e.u = e.u && typeof e.u === 'object' ? e.u : {};
       if (e.mastered) {
         const sp = IDX.sprite[id];
         const owned = Object.keys(e.forms).filter(k => e.forms[k]);
@@ -136,7 +141,10 @@
   let COLL = { v: 2, sprites: {}, updatedMs: 0 };
   const saveColl = () => { COLL.updatedMs = Date.now(); store.set(LS.coll, COLL); Cloud.queueSave(); };
   const entry = id => COLL.sprites[id] || { forms: {}, mforms: {} };
-  const ensure = id => { const e = COLL.sprites[id] = COLL.sprites[id] || {}; e.forms = e.forms || {}; e.mforms = e.mforms || {}; return e; };
+  const ensure = id => { const e = COLL.sprites[id] = COLL.sprites[id] || {}; e.forms = e.forms || {}; e.mforms = e.mforms || {}; e.u = e.u || {}; return e; };
+  /* Date de modification d'une variante : sert à fusionner les appareils, même pour une variante retirée. */
+  const stamp = (id, vs) => { const e = ensure(id), now = Date.now(); vs.forEach(v => { e.u[v] = now; }); };
+  const variantKeys = e => e ? Object.keys(Object.assign({}, e.forms, e.mforms, e.u)) : [];
   const hasF = (id, v) => !!(entry(id).forms || {})[v];
   const hasM = (id, v) => !!(entry(id).mforms || {})[v];
   const ownedForms = sp => sp.variants.filter(v => hasF(sp.id, v.id)).length;
@@ -144,10 +152,10 @@
   const isOwned = sp => ownedForms(sp) > 0;
   const isComplete = sp => ownedForms(sp) === sp.variants.length;
   const isMastered = sp => masteredForms(sp) === sp.variants.length;
-  function setForm(id, v, on) { const e = ensure(id); if (on) e.forms[v] = true; else { delete e.forms[v]; delete e.mforms[v]; } }
-  function setMaster(id, v, on) { const e = ensure(id); if (on) { e.mforms[v] = true; e.forms[v] = true; } else delete e.mforms[v]; }
+  function setForm(id, v, on) { const e = ensure(id); stamp(id, [v]); if (on) e.forms[v] = true; else { delete e.forms[v]; delete e.mforms[v]; } }
+  function setMaster(id, v, on) { const e = ensure(id); stamp(id, [v]); if (on) { e.mforms[v] = true; e.forms[v] = true; } else delete e.mforms[v]; }
   const snapshot = id => JSON.parse(JSON.stringify(entry(id)));
-  const restore = (id, snap) => { COLL.sprites[id] = snap; saveColl(); afterChange(id); };
+  const restore = (id, snap) => { const keys = variantKeys(COLL.sprites[id]).concat(variantKeys(snap)); COLL.sprites[id] = snap; stamp(id, keys); saveColl(); afterChange(id); };
 
   function stats(list) {
     list = list || DB.sprites;
@@ -1020,7 +1028,7 @@
       case 'paste-ok': importColl($('#pasteBox').value); break;
       case 'copy-export': try { await navigator.clipboard.writeText($('#exportBox').value); toast(L('Copié.', 'Copied.'), 'ok'); } catch (e) { $('#exportBox').select(); document.execCommand('copy'); toast(L('Copié.', 'Copied.'), 'ok'); } break;
       case 'reset': dialog(`<h2 class="h-display">${L('Tout réinitialiser ?', 'Reset everything?')}</h2><p class="muted">${L('Toutes tes variantes obtenues et maîtrisées seront effacées, sur tous tes appareils.', 'All your owned and mastered variants will be erased, on all your devices.')}</p><div class="row-btns"><button class="btn" data-close>${L('Annuler', 'Cancel')}</button><button class="btn danger" data-act="reset-ok">${L('Effacer', 'Erase')}</button></div>`); break;
-      case 'reset-ok': COLL.sprites = {}; saveColl(); closeModal(); render(); toast(L('Collection réinitialisée.', 'Collection reset.')); break;
+      case 'reset-ok': Object.keys(COLL.sprites).forEach(id => { const keys = variantKeys(COLL.sprites[id]); COLL.sprites[id] = { forms: {}, mforms: {}, u: {} }; stamp(id, keys); }); saveColl(); closeModal(); render(); toast(L('Collection réinitialisée.', 'Collection reset.')); break;
       case 'check-update': Platform.check(true); break;
       case 'install-update': Cloud.flush().then(() => Platform.install()); break;
       case 'update-later': closeModal(); break;
@@ -1053,7 +1061,9 @@
       const c = d.collection || d;
       if (!c || typeof c.sprites !== 'object') throw new Error('format');
       const known = Object.keys(c.sprites).filter(id => IDX.sprite[id]).length;
-      COLL = migrateColl(c);
+      const old = COLL.sprites, imp = migrateColl(c).sprites;
+      COLL.sprites = imp;
+      new Set(Object.keys(old).concat(Object.keys(imp))).forEach(id => stamp(id, variantKeys(old[id]).concat(variantKeys(imp[id]))));
       saveColl(); closeModal(); render();
       toast(L(`Collection importée (${known} esprits).`, `Collection imported (${known} sprites).`), 'ok');
     } catch (e) { toast(L('Fichier de sauvegarde invalide.', 'Invalid backup file.'), 'err'); }
@@ -1133,32 +1143,67 @@
     store.set(LS.owner, uid);
   }
   function syncedPrefs() { const o = {}; SYNCED.forEach(k => { if (PREFS[k] !== undefined) o[k] = PREFS[k]; }); return o; }
-  /* newer : l'état du compte est plus récent que celui de l'appareil.
-     Les éclats ne suivent pas cet horodatage : on garde toujours la version la plus avancée des deux.
-     Renvoie true si l'appareil a des éclats plus récents que le compte (à renvoyer). */
-  function applyRemote(d, newer) {
-    const prefs = d.prefs && typeof d.prefs === 'object' ? d.prefs : {};
-    const local = RW(), remote = prefs.rw ? Rewards.norm(prefs.rw) : null;
-    const cmp = remote ? Rewards.newer(remote, local) : -1;
-    if (!newer) {
-      if (cmp <= 0) return cmp < 0 && !!remote;
-      PREFS.rw = remote; store.set(LS.prefs, PREFS);
-      paintRwChip(); applyTheme();
-      if (!Gate.open && ['recompenses', 'parametres', 'amis', 'duo', 'admin'].includes(ROUTE.name)) render(true);
-      return false;
-    }
+  /* Fusion avec le compte, appelée à chaque changement venu d'un autre appareil (et avant chaque envoi).
+     Esprits : variante par variante, la modification la plus récente gagne (une variante retirée garde sa date).
+     Réglages : réglage par réglage, idem. Éclats : fusion sans perte (voir rewards.js).
+     Renvoie true si l'appareil a quelque chose que le compte n'a pas encore (à envoyer). */
+  function mergeColl(a, b) {
+    const out = {};
+    new Set(Object.keys(a).concat(Object.keys(b))).forEach(id => {
+      const x = a[id] || {}, y = b[id] || {};
+      const xf = x.forms || {}, xm = x.mforms || {}, xu = x.u || {}, yf = y.forms || {}, ym = y.mforms || {}, yu = y.u || {};
+      const e = { forms: {}, mforms: {}, u: {} };
+      new Set([xf, xm, xu, yf, ym, yu].flatMap(Object.keys)).forEach(v => {
+        const tx = +xu[v] || 0, ty = +yu[v] || 0;
+        const f = tx > ty ? !!xf[v] : ty > tx ? !!yf[v] : !!(xf[v] || yf[v]);
+        const m = tx > ty ? !!xm[v] : ty > tx ? !!ym[v] : !!(xm[v] || ym[v]);
+        if (f || m) e.forms[v] = true;
+        if (m) e.mforms[v] = true;
+        const t = Math.max(tx, ty); if (t) e.u[v] = t;
+      });
+      out[id] = e;
+    });
+    return out;
+  }
+  function canon(x) {
+    if (Array.isArray(x)) return '[' + x.map(canon).join(',') + ']';
+    if (x && typeof x === 'object') return '{' + Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}';
+    return JSON.stringify(x);
+  }
+  const syncCanon = (coll, prefs) => canon({ coll, prefs });
+  function mergeRemote(d) {
+    const rPrefs = d.prefs && typeof d.prefs === 'object' ? d.prefs : {};
+    const rColl = d.coll && typeof d.coll === 'object' ? d.coll : {};
+    const rMs = d.updatedAtMs || 0, lMs = COLL.updatedMs || 0;
+    const before = syncCanon(COLL.sprites, syncedPrefs());
     const langBefore = PREFS.lang, themeBefore = effectiveTheme(), motionBefore = PREFS.motion;
-    COLL = migrateColl({ sprites: d.coll || {}, updatedMs: d.updatedAtMs || 0 });
-    store.set(LS.coll, COLL);
-    SYNCED.forEach(k => { if (k !== 'rw' && prefs[k] !== undefined) PREFS[k] = prefs[k]; });
-    PREFS.rw = cmp >= 0 ? remote : local;
-    store.set(LS.prefs, PREFS);
-    const localAhead = cmp < 0 && (!!remote || local.r > 0 || local.p > 0 || local.t > 0);
-    if (PREFS.lang !== langBefore) applyLang();
-    if (effectiveTheme() !== themeBefore || PREFS.motion !== motionBefore) applyTheme();
-    paintRwChip();
-    if (!Gate.open) { if (openId) openDetail(openId, true); render(true); }
-    return localAhead;
+    /* Collection */
+    COLL = migrateColl({ sprites: mergeColl(COLL.sprites, migrateColl({ sprites: JSON.parse(JSON.stringify(rColl)) }).sprites), updatedMs: Math.max(lMs, rMs) });
+    /* Réglages */
+    const lt = PREFS.pt = Object.assign({}, PREFS.pt), rt = rPrefs.pt && typeof rPrefs.pt === 'object' ? rPrefs.pt : {};
+    SYNCED.forEach(k => {
+      if (k === 'rw' || rPrefs[k] === undefined) return;
+      const tr = +rt[k] || 0, tl = +lt[k] || 0;
+      const takeRemote = tr > tl || (tr === tl && (rMs > lMs || (rMs === lMs && canon(rPrefs[k]) > canon(PREFS[k]))));
+      if (takeRemote) { PREFS[k] = rPrefs[k]; if (tr) lt[k] = tr; }
+    });
+    /* Éclats */
+    PREFS.rw = Rewards.merge(PREFS.rw, rPrefs.rw);
+    const after = syncCanon(COLL.sprites, syncedPrefs());
+    if (after !== before) {
+      store.set(LS.coll, COLL); store.set(LS.prefs, PREFS);
+      if (PREFS.lang !== langBefore) applyLang();
+      if (effectiveTheme() !== themeBefore || PREFS.motion !== motionBefore) applyTheme();
+      paintRwChip();
+      if (!Gate.open) { if (openId) openDetail(openId, true); render(true); }
+    }
+    return after !== syncCanon(migrateColl({ sprites: JSON.parse(JSON.stringify(rColl)) }).sprites, rPrefs);
+  }
+  /* Cadeau reçu : ajouté à l'état local (une seule fois par cadeau), puis enregistré avec le compte. */
+  function addGift(id, n) {
+    const rw = RW(), ok = Rewards.gift(rw, id, n);
+    if (ok) { store.set(LS.prefs, PREFS); paintRwChip(); if (['recompenses', 'parametres'].includes(ROUTE.name)) render(true); }
+    return ok || !!rw.g[id];
   }
 
   /* ───────────── Récompenses de connexion ───────────── */
@@ -1293,7 +1338,7 @@
       PREFS.theme = it.theme;
       if (PREFS.xmasAuto && FX.isDecember()) PREFS.xmasAuto = false;
       savePrefs('theme'); applyTheme();
-    } else { rw.eq[it.type] = id; savePrefs('rw'); }
+    } else { Rewards.equip(rw, it.type, id); savePrefs('rw'); }
     paintRwChip(); render(true);
   }
   function rwMaybeOffer() {
@@ -1470,11 +1515,8 @@
     catch (e) { toast(L('Envoi refusé', 'Sending refused') + ` (${(e && e.code) || 'error'})`, 'err'); }
     btn.disabled = false;
   }
+  /* Affichage d'un cadeau déjà ajouté et enregistré (voir addGift). */
   async function rwGift(n, ref) {
-    await Cloud.whenSynced();
-    const rw = RW(); rw.p += n;
-    savePrefs('rw'); Cloud.pushNow(); paintRwChip();
-    if (['recompenses', 'parametres'].includes(ROUTE.name)) render(true);
     const who = ref ? await Cloud.getMember(ref) : null;
     const nm = who ? who.pseudo : L('Un ami', 'A friend');
     if (!$('#modal').hidden || Gate.open) { toast(ref ? L(`${nm} a rejoint FortDex grâce à toi : +${fmtNum(n)} éclats`, `${nm} joined FortDex thanks to you: +${fmtNum(n)} shards`) : L(`Cadeau : +${fmtNum(n)} éclats`, `Gift: +${fmtNum(n)} shards`), 'ok'); return; }
@@ -1565,7 +1607,7 @@
     applyLang();
     adoptOwner(user.uid);
     COLL = migrateColl(store.get(LS.coll, {}));
-    Cloud.startSync({ get: () => ({ coll: COLL.sprites, prefs: syncedPrefs(), updatedAtMs: COLL.updatedMs || 0 }), apply: applyRemote, ready: rwReady });
+    Cloud.startSync({ get: () => ({ coll: COLL.sprites, prefs: syncedPrefs(), updatedAtMs: COLL.updatedMs || 0 }), merge: mergeRemote, addGift, ready: rwReady });
     Cloud.ensurePlatform();
     Cloud.trackSession();
     Cloud.startPresence();

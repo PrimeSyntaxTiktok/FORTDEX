@@ -1,7 +1,9 @@
 /* FortDex — récompenses de connexion : série journalière, éclats, objets à débloquer.
-   L'état vit dans PREFS.rw (synchronisé avec le compte via prefs) :
-   { s: série en cours, b: meilleure série, d: dernier jour récupéré (AAAA-MM-JJ), p: éclats, t: jours récupérés au total,
-     own: [objets possédés], eq: { bn: bannière, ti: titre }, r: révision (+1 à chaque changement, sert à fusionner les appareils) } */
+   L'état vit dans PREFS.rw (synchronisé avec le compte). Le solde n'est jamais écrasé d'un appareil à l'autre :
+   il se recalcule à partir de ce qui l'a fait bouger, et deux appareils se fusionnent sans rien perdre ni compter deux fois.
+   { v: 2, p0: solde repris de l'ancienne version, c: { jour: éclats récupérés }, g: { idCadeau: éclats }, bo: { objet: prix payé },
+     p: solde calculé, s: série, b: meilleure série, d: dernier jour récupéré, t: jours récupérés au total,
+     own: [objets possédés], eq: { bn: bannière, ti: titre }, et: date du dernier équipement } */
 (function () {
   'use strict';
 
@@ -59,20 +61,46 @@
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const shift = (key, n) => { const [y, m, d] = key.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
 
+  const num = x => Math.max(0, Math.round(+x) || 0);
+  const numMap = m => { const o = {}; if (m && typeof m === 'object') Object.keys(m).forEach(k => { const n = num(m[k]); if (n) o[k] = n; }); return o; };
+  const sum = m => Object.keys(m).reduce((a, k) => a + m[k], 0);
+  const balance = rw => Math.max(0, rw.p0 + sum(rw.c) + sum(rw.g) - sum(rw.bo));
+
   function norm(rw) {
     rw = rw && typeof rw === 'object' ? rw : {};
-    return {
-      r: Math.max(0, rw.r | 0), s: Math.max(0, rw.s | 0), b: Math.max(0, rw.b | 0), d: typeof rw.d === 'string' ? rw.d : '', p: Math.max(0, rw.p | 0), t: Math.max(0, rw.t | 0),
-      own: Array.isArray(rw.own) ? rw.own.filter(id => BY_ID[id]) : [],
+    const v2 = rw.v === 2;
+    const o = {
+      v: 2,
+      p0: v2 ? num(rw.p0) : num(rw.p),
+      c: v2 ? numMap(rw.c) : {}, g: v2 ? numMap(rw.g) : {}, bo: v2 ? numMap(rw.bo) : {},
+      s: num(rw.s), b: num(rw.b), d: typeof rw.d === 'string' ? rw.d : '', t: num(rw.t),
+      own: Array.isArray(rw.own) ? rw.own.filter((id, i, a) => BY_ID[id] && a.indexOf(id) === i).sort() : [],
       eq: Object.assign({ bn: 'bn-defaut', ti: 'ti-aucun' }, rw.eq && typeof rw.eq === 'object' ? rw.eq : {}),
+      et: num(rw.et),
     };
+    o.p = balance(o);
+    return o;
   }
-  /* Entre deux états d'éclats, le plus récent : révision, puis jours récupérés, objets, solde. */
-  function newer(a, b) {
-    const ka = [a.r, a.t, a.own.length, a.p], kb = [b.r, b.t, b.own.length, b.p];
-    for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] > kb[i] ? 1 : -1;
-    return 0;
+  /* Fusion de deux appareils : rien n'est perdu, rien n'est compté deux fois. */
+  function merge(a, b) {
+    const va = !!(a && a.v === 2), vb = !!(b && b.v === 2);
+    a = norm(a); b = norm(b);
+    /* Appareil encore sur une ancienne version : son solde inclut déjà ce que l'autre côté a gagné ou dépensé. */
+    const deltas = x => sum(x.c) + sum(x.g) - sum(x.bo);
+    if (va && !vb) b.p0 = Math.max(0, b.p0 - deltas(a));
+    if (vb && !va) a.p0 = Math.max(0, a.p0 - deltas(b));
+    const maxMap = (x, y) => { const o = Object.assign({}, x); Object.keys(y).forEach(k => { o[k] = Math.max(o[k] || 0, y[k]); }); return o; };
+    const later = (a.d > b.d || (a.d === b.d && (a.s > b.s || (a.s === b.s && a.t >= b.t)))) ? a : b;
+    const o = {
+      v: 2, p0: Math.max(a.p0, b.p0), c: maxMap(a.c, b.c), g: maxMap(a.g, b.g), bo: maxMap(a.bo, b.bo),
+      s: later.s, d: later.d, t: Math.max(later.t, Math.min(a.t, b.t)), b: Math.max(a.b, b.b, later.s),
+      own: a.own.concat(b.own.filter(id => !a.own.includes(id))).sort(),
+      eq: Object.assign({}, (a.et >= b.et ? a : b).eq), et: Math.max(a.et, b.et),
+    };
+    o.p = balance(o);
+    return o;
   }
+  const refresh = rw => { rw.p = balance(rw); return rw; };
   const owns = (rw, id) => FREE.includes(id) || rw.own.includes(id);
   const canClaim = (rw, today = dayKey()) => rw.d !== today;
   /* Série affichée : retombe à 0 dès qu'un jour a été manqué. */
@@ -89,24 +117,29 @@
     const lost = lostStreak(rw, today);
     rw.s = rw.d === shift(today, -1) ? rw.s + 1 : 1;
     const step = ((rw.s - 1) % 7) + 1, gain = STEPS[step - 1];
-    rw.p += gain; rw.t += 1; rw.b = Math.max(rw.b, rw.s); rw.d = today;
+    rw.c[today] = gain; rw.t += 1; rw.b = Math.max(rw.b, rw.s); rw.d = today; refresh(rw);
     const unlocked = [];
     MILESTONES.forEach(m => { if (rw.s >= m.days && !rw.own.includes(m.item)) { rw.own.push(m.item); unlocked.push(m.item); } });
+    rw.own.sort();
     return { step, gain, streak: rw.s, lost, unlocked };
   }
 
   function buy(rw, id) {
     const it = BY_ID[id];
     if (!it || it.price == null || owns(rw, id)) return false;
-    if (rw.p < it.price) return false;
-    rw.p -= it.price; rw.own.push(id);
+    if (refresh(rw).p < it.price) return false;
+    rw.bo[id] = it.price; rw.own.push(id); rw.own.sort(); refresh(rw);
     return true;
   }
+
+  /* Cadeau (admin ou parrainage) : identifié par son id, il ne peut être compté qu'une fois. */
+  function gift(rw, id, n) { if (!id || rw.g[id]) return false; rw.g[id] = num(n); refresh(rw); return rw.g[id] > 0; }
+  function equip(rw, type, id) { rw.eq[type] = id; rw.et = Date.now(); }
 
   function nextMilestone(rw, today = dayKey()) {
     const s = liveStreak(rw, today);
     return MILESTONES.find(m => !rw.own.includes(m.item) && m.days > s) || null;
   }
 
-  window.Rewards = { STEPS, MILESTONES, ITEMS, BY_ID, dayKey, shift, norm, newer, owns, canClaim, liveStreak, lostStreak, nextStep, claim, buy, nextMilestone };
+  window.Rewards = { STEPS, MILESTONES, ITEMS, BY_ID, dayKey, shift, norm, merge, gift, equip, owns, canClaim, liveStreak, lostStreak, nextStep, claim, buy, nextMilestone };
 })();

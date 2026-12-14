@@ -277,6 +277,16 @@
   const syncWaiters = [];
   /* Résolu dès que l'état du compte a été lu sur le serveur (ou tout de suite sans compte). */
   function whenSynced() { return (MOCK || !user || serverSynced) ? Promise.resolve() : new Promise(r => syncWaiters.push(r)); }
+  /* Synchronisation en direct entre appareils.
+     - Chaque changement venu du compte est fusionné avec l'appareil (syncApi.merge), jamais copié par-dessus.
+     - Chaque envoi relit le compte, fusionne puis écrit dans la même transaction : deux appareils qui enregistrent
+       en même temps ne s'écrasent pas.
+     - Si l'envoi échoue (hors ligne), tout reste sur l'appareil et repart à la reconnexion. */
+  const stateRef = () => userRef().collection('data').doc('state');
+  const payload = () => {
+    const l = syncApi.get();
+    return JSON.parse(JSON.stringify({ coll: l.coll || {}, prefs: l.prefs || {}, updatedAtMs: Math.round(l.updatedAtMs || Date.now()) }));
+  };
   function startSync(api) {
     syncApi = api;
     /* ready() : appelé une fois, quand l'état du compte est connu (ou au bout de 6 s hors ligne). */
@@ -286,38 +296,39 @@
     stopSync();
     serverSynced = false;
     setTimeout(ready, 6000);
-    const ref = userRef().collection('data').doc('state');
-    unsubState = ref.onSnapshot({ includeMetadataChanges: true }, snap => {
+    unsubState = stateRef().onSnapshot({ includeMetadataChanges: true }, snap => {
       if (snap.metadata.hasPendingWrites) return;
       const fromServer = !snap.metadata.fromCache;
-      const local = syncApi.get();
-      if (snap.exists) {
-        const d = snap.data();
-        const r = d.updatedAtMs || 0, l = local.updatedAtMs || 0;
-        /* apply() fusionne : la collection suit l'horodatage, les éclats suivent leur propre révision. */
-        const localAhead = syncApi.apply(d, r > l);
-        if (r < l || localAhead) pushNow();
-      } else if (local.updatedAtMs) pushNow();
+      if (snap.exists) { if (syncApi.merge(snap.data()) && fromServer) pushNow(); }
+      else if (fromServer) pushNow();
       if (fromServer && !serverSynced) { serverSynced = true; syncWaiters.splice(0).forEach(f => f()); Promise.resolve().then(ready); }
     }, e => console.warn('sync', e && e.code));
   }
   function stopSync() { if (unsubState) unsubState(); unsubState = null; clearTimeout(saveTimer); saveTimer = null; }
-  function queueSave() { if (MOCK || !user || !syncApi) return; clearTimeout(saveTimer); saveTimer = setTimeout(pushNow, 900); }
+  function queueSave() { if (MOCK || !user || !syncApi) return; clearTimeout(saveTimer); saveTimer = setTimeout(pushNow, 700); }
+  let pushing = null, pushAgain = false, dirty = false;
   function pushNow() {
     clearTimeout(saveTimer); saveTimer = null;
     if (MOCK || !user || !syncApi) return Promise.resolve();
-    const l = syncApi.get();
-    const data = JSON.parse(JSON.stringify({ coll: l.coll || {}, prefs: l.prefs || {}, updatedAtMs: Math.round(l.updatedAtMs || Date.now()) }));
-    return userRef().collection('data').doc('state').set(data).catch(e => console.warn('sauvegarde', e && e.code));
+    if (pushing) { pushAgain = true; return pushing; }
+    const ref = stateRef();
+    pushing = db.runTransaction(async tx => {
+      const cur = await tx.get(ref);
+      if (cur.exists) syncApi.merge(cur.data());
+      tx.set(ref, payload());
+    }).then(() => { dirty = false; }, e => { dirty = true; console.warn('sauvegarde', e && e.code); })
+      .then(() => { pushing = null; if (pushAgain) { pushAgain = false; return pushNow(); } });
+    return pushing;
   }
   /* Envoie tout de suite ce qui attend, et attend la confirmation du serveur (avant une mise à jour). */
-  function flush(ms = 5000) {
+  function flush(ms = 6000) {
     if (MOCK || !user || !syncApi) return Promise.resolve();
     return withTimeout(pushNow(), ms).catch(() => {});
   }
-  /* L'appli passe en arrière-plan (installateur, changement d'appli) : rien ne doit rester en attente. */
-  document.addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) pushNow(); });
-  window.addEventListener('pagehide', () => { if (saveTimer) pushNow(); });
+  /* Arrière-plan (installateur, changement d'appli) ou retour du réseau : rien ne doit rester en attente. */
+  document.addEventListener('visibilitychange', () => { if (document.hidden ? (saveTimer || dirty) : dirty) pushNow(); });
+  window.addEventListener('pagehide', () => { if (saveTimer || dirty) pushNow(); });
+  window.addEventListener('online', () => { if (dirty) pushNow(); });
 
 
   /* ───────────── Amis & mode duo ───────────── */
@@ -552,7 +563,11 @@
   }
   /* Éclats offerts : chaque envoi est récupéré une seule fois (transaction), puis supprimé. */
   let mockGiftCb = null;
-  function flushMockGifts() { if (!mockGiftCb) return; const g = ls.get('fortdex.mock.gifts', []); ls.set('fortdex.mock.gifts', []); g.forEach(x => typeof x === 'number' ? mockGiftCb(x) : mockGiftCb(x.amount, x.ref)); }
+  function flushMockGifts() {
+    if (!mockGiftCb) return;
+    const g = ls.get('fortdex.mock.gifts', []); ls.set('fortdex.mock.gifts', []);
+    g.forEach((x, i) => { const n = typeof x === 'number' ? x : x.amount, r = typeof x === 'number' ? null : x.ref || null; if (syncApi && syncApi.addGift('mock' + Date.now() + i, n)) mockGiftCb(n, r); });
+  }
   function watchGifts(onGift) {
     if (!user) return () => {};
     if (MOCK) { mockGiftCb = onGift; setTimeout(flushMockGifts, 300); return () => { mockGiftCb = null; }; }
@@ -560,7 +575,18 @@
     return userRef().collection('gifts').onSnapshot(q => q.docs.forEach(d => {
       if (busy.has(d.id) || d.metadata.hasPendingWrites) return;
       busy.add(d.id);
-      db.runTransaction(async tx => { const s = await tx.get(d.ref); if (!s.exists) return null; tx.delete(d.ref); return { n: Math.max(0, s.data().amount | 0), ref: s.data().ref || null }; })
+      /* Le cadeau est ajouté au solde et enregistré dans la même transaction qu'il est retiré : il ne peut ni se perdre ni compter deux fois. */
+      const sref = stateRef();
+      db.runTransaction(async tx => {
+        const s = await tx.get(d.ref); if (!s.exists) return null;
+        const st = await tx.get(sref);
+        if (st.exists && syncApi) syncApi.merge(st.data());
+        const g = { n: Math.max(0, s.data().amount | 0), ref: s.data().ref || null };
+        const added = syncApi ? syncApi.addGift(d.id, g.n) : false;
+        if (syncApi) tx.set(sref, payload());
+        tx.delete(d.ref);
+        return added ? g : null;
+      })
         .then(g => { if (g && g.n > 0) onGift(g.n, g.ref); })
         .catch(e => { busy.delete(d.id); console.warn('gift', e && e.code); });
     }), e => console.warn('gifts', e && e.code));
