@@ -50,6 +50,22 @@
     "name": "Fin",
     "file": "Fin - Item - Fortnite.png",
     "id": "ESD_InfinitySprite"
+   },
+   {
+    "name": "Pepp",
+    "file": "Pepp - Item - Fortnite.png"
+   },
+   {
+    "name": "Chiri",
+    "file": "Chiri - Item - Fortnite.png"
+   },
+   {
+    "name": "Snowbud",
+    "file": "Snowbud - Item - Fortnite.png"
+   },
+   {
+    "name": "Glitch",
+    "file": "Glitch - Item - Fortnite.png"
    }
   ],
   "Base": [
@@ -102,6 +118,22 @@
     "name": "Fin",
     "file": "Fin - Item - Fortnite.png",
     "id": "ESD_InfinitySprite_Variant_A"
+   },
+   {
+    "name": "Pepp",
+    "file": "Pepp - Item - Fortnite.png"
+   },
+   {
+    "name": "Chiri",
+    "file": "Chiri - Item - Fortnite.png"
+   },
+   {
+    "name": "Snowbud",
+    "file": "Snowbud - Item - Fortnite.png"
+   },
+   {
+    "name": "Glitch",
+    "file": "Glitch - Item - Fortnite.png"
    }
   ],
   "Infinite": [
@@ -154,6 +186,22 @@
     "name": "Fin",
     "file": "Infinite Fin - Item - Fortnite.png",
     "id": "ESD_InfinitySprite_Variant_I"
+   },
+   {
+    "name": "Pepp",
+    "file": "Infinite Pepp - Item - Fortnite.png"
+   },
+   {
+    "name": "Chiri",
+    "file": "Infinite Chiri - Item - Fortnite.png"
+   },
+   {
+    "name": "Snowbud",
+    "file": "Infinite Snowbud - Item - Fortnite.png"
+   },
+   {
+    "name": "Glitch",
+    "file": "Infinite Glitch - Item - Fortnite.png"
    }
   ],
   "Out of Time": [

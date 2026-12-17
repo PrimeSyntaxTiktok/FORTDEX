@@ -30,6 +30,17 @@ for r in FGG_LIST:
         name=d['name'] or r['name'], desc=d['desc'], bonus=' · '.join(x for x in d['special'] if x),
         location=(d['facts'].get('Location') or '').strip(), cost=int((d['facts'].get('Summon Cost') or '0').replace(',', '') or 0))
 
+# Esprits sortis après le relevé fortnite.gg : textes EN du Fortnite Wiki / notes Epic, coûts selon la rareté (règle du wiki).
+DUST = 'While in Infinite POIs, passively gain Sprite Dust every few seconds.'
+for name, cost, icost, desc in [
+    ('Pepp', 1250, 1500, ['When you sprint, gain Spicy for a few seconds.', 'Decreased cooldown with each Level Up!']),
+    ('Chiri', 1500, 1800, ['You get revived and revive your allies faster.', 'Revive speed increases with each Level Up!']),
+    ('Snowbud', 1750, 2100, ['Power up your sliding with ice, allowing you to slide faster.', 'Speed increases with each Level Up!']),
+    ('Glitch', 2000, 2400, ["Upgrades a random item in the player's inventory with each Level Up!"])]:
+    FGG.setdefault(('is1', name), {
+        'base': dict(name=name, desc=desc, bonus='', location='', cost=cost),
+        'infinite': dict(name='Infinite ' + name, desc=desc, bonus=DUST, location='', cost=icost)})
+
 def official(sp):
     key = (sp['intro'], sp['name_en'].replace(' Sprite', '').strip())
     return FGG.get(key)

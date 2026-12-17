@@ -28,7 +28,7 @@ SEASONS = [
     dict(id='c7ms', chapter='Chapitre 7', label='Mini-saison', name='Chasse aux trésors', name_en='Treasure Hunters', start='2026-11-01', end='2026-12-05', version='v43.00', map='Côte Brisée',
          summary="Mini-saison pirate x ONE PIECE : 17 esprits, avis de recherche menant à des coffres à esprits enterrés et boss du « Jour du capitaine » chaque dimanche."),
     dict(id='is1', chapter='Infinité', label='Saison 1', name='Infinité', name_en='Infinite', start='2026-12-05', end='2027-03-03', version='v44.00', map='Baie enclavée',
-         summary="Nouvelle ère sur la Baie enclavée : 10 esprits, l'esprit Nox offert à la connexion et les formes de l'Infinité et Requiem qui génèrent de la poussière d'esprit. 7 esprits de la Saison 3 reviennent : eau, fantôme et Banane dénicheur le 5 déc., vent, Sept, aura et point zéro le 12 déc."),
+         summary="Nouvelle ère sur la Baie enclavée : 14 esprits (dont 4 arrivés avec la Fête hivernale le 17 déc.), l'esprit Nox offert à la connexion et les formes de l'Infinité et Requiem qui génèrent de la poussière d'esprit. 7 esprits de la Saison 3 reviennent : eau, fantôme et Banane dénicheur le 5 déc., vent, Sept, aura et point zéro le 12 déc."),
 ]
 
 RARITIES = [
@@ -299,6 +299,21 @@ SPRITES = [
       ability="Infiltration silencieuse", vnames={'infinite': "Roublarde de l'Infinité"}),
     s('fin', 'Fin', 'IS1', "Esprit Fin", 'Fin', 'mythic', 2000, 'is1', 'v44.00 – 5 déc. 2026', None,
       "Quand vous êtes un Infinite au niveau max, vous pouvez équiper 2 objets de rareté Infinie."),
+
+    # v44.10 (Fête hivernale). Noms EN et visuels : Fortnite Wiki.
+    # Noms, numéros, raretés, talents et textes FR relevés dans le Codex des esprits du jeu (captures du 17 déc. 2026).
+    s('pepp', 'Pepp', 'IS1', "Carolina", 'Pepp', 'rare', 1250, 'is1', 'v44.10 – 17 déc. 2026', None,
+      "Quand vous sprintez, vous gagnez un effet pimenté pendant quelques secondes. Le temps de recharge est réduit à chaque gain de niveau !",
+      ability="Foulées épicées", vnames={'infinite': "Carolina de l'Infinité"}),
+    s('chiri', 'Chiri', 'IS1', "Pom-Pom", 'Chiri', 'epic', 1500, 'is1', 'v44.10 – 17 déc. 2026', None,
+      "Vous réanimez vos alliés plus rapidement et vice-versa. La vitesse de réanimation augmente à chaque gain de niveau !",
+      ability="Encouragements", vnames={'infinite': "Pom-Pom de l'Infinité"}),
+    s('snowbud', 'Snowbud', 'IS1', "Nieves", 'Snowbud', 'legendary', 1750, 'is1', 'v44.10 – 17 déc. 2026', None,
+      "Renforce vos glissades avec de la glace pour glisser plus vite. La vitesse augmente à chaque gain de niveau !",
+      ability="Surprise enneigée", vnames={'infinite': "Nieves de l'Infinité"}),
+    s('glitch', 'Glitch', 'IS1', "Glitch", 'Glitch', 'mythic', 2000, 'is1', 'v44.10 – 17 déc. 2026', None,
+      "À chaque gain de niveau, un objet aléatoire de l'inventaire du joueur est amélioré !",
+      ability="Erreur 404", vnames={'infinite': "Glitch de l'Infinité"}),
 ]
 
 GUIDE = {

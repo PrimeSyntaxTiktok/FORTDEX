@@ -56,7 +56,7 @@ LEAKS = [
       links=[L_FT, L_FI, L_NAC, L_AS],
       details=["Epic cible bien le 17 décembre pour la v44.10 dans son suivi des problèmes connus ; les dates de l'événement, elles, ne sont pas officielles.",
                "Cadeaux repérés : 2 tenues gratuites (chiffrées), 2 pioches collab, 2 accessoires de dos, 1 traînée, 1 emoji, 3 tags.",
-               "Aucun esprit hivernal n'a été repéré pour l'instant."]),
+               "4 esprits sont arrivés avec la v44.10 : Carolina, Pom-Pom, Nieves et Glitch. La forme de givre arrive le 24 décembre."]),
 
     # ── Esprits inédits trouvés dans les fichiers de la saison Infinite ──
     L('esprit-slurp', "Esprit Slurp", 'Esprit',
